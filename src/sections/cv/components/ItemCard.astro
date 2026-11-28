@@ -4,7 +4,9 @@
 // anchor, tabindex -1); the details its kind has (a change its dates in words, lane and thread; a
 // role its dates; a next item none); the axis row and bar (not for a next item); the card text; for a
 // value change a panel linking to its value story; for a change in a thread "Follow this thread";
-// then previous and next within the list, each naming the item, disabled at the ends.
+// then previous and next within the list, each naming the item, disabled at the ends. A role's card
+// also has "Zoom to these years", shown only on the landscape form with scripts (T074; FR-012 is
+// landscape-only).
 //
 // Without scripts, "Follow this thread" links to #thread-<id> and each card ends with "Back to
 // themes", so every href in the HTML resolves (contracts/routes.md *Anchors*). The script points
@@ -74,6 +76,15 @@ const parent = item.kind === 'change' ? anchor.theme(item.theme.id) : item.kind 
     )
   }
   <p class="cv-card-text" data-cv-field="card">{item.item.card}</p>
+  {
+    item.kind === 'role' && (
+      <p class="cv-zoom-control">
+        <button type="button" class="cv-land-button" data-zoom-to={item.id}>
+          Zoom to these years
+        </button>
+      </p>
+    )
+  }
   {
     item.kind === 'change' && item.story && (
       <p class="cv-value-panel">

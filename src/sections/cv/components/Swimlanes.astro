@@ -1,0 +1,175 @@
+---
+// The landscape form (spec 004 T071; research.md R7, R8; contracts/timeline-ui.md *The landscape
+// form*): one SVG built at build, shown from 1024 px (Timeline.astro). The axis on top (years, the
+// latest year month by month, joined), the roles across the top as a lane of bars, a lane per theme
+// with its name, changes as bars or dots in packed rows, and "Where next" in a column at the right.
+// domain/swimlanes.ts computes every position; this only draws them.
+//
+// Each change, role and next item is an <a href> to its card's anchor (the same addresses as the
+// drill), named by its label, dates and lane ("(adds value)" for a value change), so it works without
+// scripts. Value changes carry the star, rough dates a dashed edge, ongoing bars an arrow; the words
+// are in the names, the lists and the cards. Labels show where they fit (domain/labels.ts); a mark
+// whose label has no room carries data-label-room="false" and a tooltip shown on hover and focus,
+// drawn one row up so it paints over what came before it.
+//
+// The whole career is one layer; each role's zoom another (data-zoom="<role id>"), shown only with
+// the class is-shown, which the whole career's layer has at build. All are placed at
+// build, so a zoom only swaps layers (timeline.client.ts) and the browser never places anything. The
+// lanes' rules and names and the next column are drawn once, outside the layers.
+//
+// Each mark has a clear rectangle the height of its row behind it, so a small dot is easy to point at.
+// Marks are filled shapes (rect, circle), not stroked lines or zero-length paths: the SVG scales
+// evenly, so circles stay round, and a filled shape has a box (a stroke isn't in an SVG element's
+// box), which the browser tests click and measure.
+//
+// Coordinates go in attributes with commas and letters between them, never as a run of numbers the
+// privacy scan could read as a phone number (spec 004 slice 2): viewBox too.
+import type { TimelineView } from '../data/cv.ts';
+import { layout, LABEL_SIZE, ROW_H, NEXT_TEXT_X, NEXT_X, PLOT_X0, PLOT_X1, AXIS_Y, TIP_H, TIP_PAD, type ItemIn, type Mark } from '../domain/swimlanes.ts';
+import { anchor, laneStyle } from './words.ts';
+
+interface Props {
+  timeline: TimelineView;
+}
+
+const { timeline } = Astro.props;
+const { themes, roles, next, scale } = timeline;
+const span = scale.ticks();
+const range = span.length > 1 ? `Timeline from ${span[0]!.label} to ${span.at(-1)!.label}` : `Timeline up to ${span[0]!.label}`;
+
+const lanes = [
+  ...(roles.length > 0
+    ? [
+        {
+          id: 'roles',
+          kind: 'roles' as const,
+          name: 'Roles',
+          items: roles.map((r): ItemIn => ({ id: r.id, href: `#${anchor.role(r.id)}`, label: r.item.label, name: `${r.item.label}, ${r.when.text}, Role`, start: r.when.parsed.start, end: r.when.parsed.end, point: r.when.parsed.kind === 'point', rough: r.when.parsed.rough, ongoing: r.when.parsed.ongoing })),
+        },
+      ]
+    : []),
+  ...themes.map(({ theme, changes }) => ({
+    id: theme.id,
+    kind: 'theme' as const,
+    name: theme.name,
+    colour: theme.colour,
+    items: changes.map(
+      (c): ItemIn => ({
+        id: c.id,
+        href: `#${anchor.change(c.id)}`,
+        label: c.item.label,
+        name: `${c.item.label}, ${c.when.text}, ${theme.name}${c.story ? ' (adds value)' : ''}`,
+        start: c.when.parsed.start,
+        end: c.when.parsed.end,
+        point: c.when.parsed.kind === 'point',
+        rough: c.when.parsed.rough,
+        ongoing: c.when.parsed.ongoing,
+        value: Boolean(c.story),
+        thread: c.thread ? anchor.thread(c.thread.id) : undefined,
+      }),
+    ),
+  })),
+];
+const view = layout({
+  lanes,
+  next: next.map((n) => ({ id: n.id, href: `#${anchor.nextItem(n.id)}`, title: n.item.title, name: `${n.item.title}, Where next` })),
+  scale,
+  zooms: roles.map((r) => ({ id: r.id, from: r.when.parsed.start, to: r.when.parsed.end })),
+});
+const colourOf = new Map(view.lanes.map((l) => [l.id, l.colour]));
+const n = (v: number) => Number(v.toFixed(1));
+/** The star (Star.astro's shape) about its centre, about 11 units across. */
+const STAR = 'M0,-9.5L2.9,-3.4L9.5,-2.6L4.6,2L5.9,8.6L0,5.3L-5.9,8.6L-4.6,2L-9.5,-2.6L-2.9,-3.4Z';
+const classes = (m: Mark) =>
+  ['cv-sw-mark', m.lane === 'roles' ? 'is-role' : 'is-change', m.item.point ? 'is-point' : 'is-period', m.item.rough && 'is-rough', m.item.ongoing && 'is-ongoing', m.item.value && 'is-value'].filter(Boolean).join(' ');
+const byLane = (marks: Mark[]) => view.lanes.map((lane) => ({ lane, marks: marks.filter((m) => m.lane === lane.id).sort((a, b) => a.row - b.row || a.from - b.from) }));
+const plotBottom = view.lanes.length > 0 ? view.lanes.at(-1)!.bottom : AXIS_Y;
+---
+
+<svg class="cv-swimlanes" viewBox={`0,0,${view.width},${view.height}`} width={view.width} height={view.height} role="group" aria-label={range} data-swimlanes>
+  {
+    view.lanes.map((lane) => (
+      <g class="cv-sw-lane" style={lane.colour ? laneStyle(lane.colour) : undefined} aria-hidden="true">
+        <path class="cv-sw-rule" d={`M${PLOT_X0},${lane.top}H${PLOT_X1}`} />
+        {lane.kind === 'theme' ? <rect class="cv-sw-swatch" x={PLOT_X0} y={n(lane.nameY - 9.5)} width="10" height="10" rx="2" /> : <rect class="cv-sw-swatch is-role" x={PLOT_X0} y={n(lane.nameY - 7)} width="10" height="5" rx="1" />}
+        <text class="cv-sw-name" x={PLOT_X0 + 16} y={lane.nameY}>
+          {lane.name}
+        </text>
+      </g>
+    ))
+  }
+  {
+    view.layers.map((layer) => (
+      <g class={`cv-sw-layer${layer.zoom ? '' : ' is-shown'}`} data-zoom={layer.zoom}>
+        <g class="cv-sw-axis" aria-hidden="true">
+          {layer.grid.map((x) => (
+            <path class="cv-sw-grid" d={`M${x},${AXIS_Y}V${plotBottom}`} />
+          ))}
+          <path class="cv-sw-axis-line" d={`M${PLOT_X0},${AXIS_Y}H${PLOT_X1}`} />
+          {layer.ticks.map((t) => (
+            <>
+              <path class="cv-sw-tick-mark" d={`M${t.x},${AXIS_Y - 4}V${AXIS_Y}`} />
+              <text class={`cv-sw-tick${t.weight === '600' ? ' is-last' : ''}`} x={t.textX} y="15" text-anchor={t.anchor === 'end' ? 'end' : undefined}>
+                {t.text}
+              </text>
+            </>
+          ))}
+        </g>
+        {byLane(layer.marks).map(({ lane, marks }) => (
+          <g class="cv-sw-marks" style={colourOf.get(lane.id) ? laneStyle(colourOf.get(lane.id)!) : undefined}>
+            {marks.map((m) => {
+              const mid = n((m.from + m.to) / 2);
+              const h = m.lane === 'roles' ? 8 : 6;
+              return (
+                <a class={classes(m)} href={m.item.href} aria-label={m.item.name} data-thread={m.item.thread} data-label-room={m.label.room ? undefined : 'false'} data-from={m.from}>
+                  <rect class="cv-sw-hit" x={m.from} y={n(m.y - ROW_H / 2)} width={n(m.to - m.from)} height={ROW_H} />
+                  {m.item.point ? (
+                    m.item.rough ? <circle class="cv-sw-ring" cx={mid} cy={m.y} r="3.75" /> : m.item.value ? null : <circle class="cv-sw-dot" cx={mid} cy={m.y} r="4.5" />
+                  ) : m.item.rough ? (
+                    <rect class="cv-sw-ring" x={n(m.from + 0.75)} y={n(m.y - h / 2 + 0.75)} width={n(m.to - m.from - 1.5)} height={h - 1.5} rx="1" />
+                  ) : (
+                    <rect class="cv-sw-bar" x={m.from} y={n(m.y - h / 2)} width={n(m.to - m.from)} height={h} rx="1.5" />
+                  )}
+                  {m.item.ongoing && <path class="cv-sw-arrow" d={`M${m.to},${n(m.y - 5)}L${n(m.to + 6)},${m.y}L${m.to},${n(m.y + 5)}Z`} />}
+                  {m.item.value && <path class="cv-sw-star" d={STAR} transform={`translate(${m.item.point ? mid : n(m.from + 5.5)},${m.y}) scale(.58)`} />}
+                  {m.label.room && (
+                    <text class="cv-sw-label" x={m.label.x} y={m.labelY}>
+                      {m.item.label}
+                    </text>
+                  )}
+                  {m.tip && (
+                    <g class="cv-sw-tip" aria-hidden="true">
+                      <rect x={m.tip.x} y={m.tip.y} width={m.tip.width} height={TIP_H} rx="3" />
+                      <text x={n(m.tip.x + TIP_PAD)} y={n(m.tip.y + TIP_H / 2 + LABEL_SIZE * 0.35)}>
+                        {m.item.label}
+                      </text>
+                    </g>
+                  )}
+                </a>
+              );
+            })}
+          </g>
+        ))}
+      </g>
+    ))
+  }
+  {
+    view.next.length > 0 && (
+      <g class="cv-sw-next">
+        <text class="cv-sw-name" x={NEXT_X} y={view.nextHeadingY} aria-hidden="true">
+          Where next
+        </text>
+        {view.next.map((item) => (
+          <a class="cv-sw-mark is-next" href={item.item.href} aria-label={item.item.name} data-from={NEXT_X}>
+            <path class="cv-sw-arrow" d={`M${NEXT_X + 1},${n(item.y - 5)}L${NEXT_X + 8},${item.y}L${NEXT_X + 1},${n(item.y + 5)}Z`} />
+            {item.lines.map((line) => (
+              <text class="cv-sw-label" x={NEXT_TEXT_X} y={line.y}>
+                {line.text}
+              </text>
+            ))}
+          </a>
+        ))}
+      </g>
+    )
+  }
+</svg>

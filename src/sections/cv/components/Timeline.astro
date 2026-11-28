@@ -1,11 +1,20 @@
 ---
-// The timeline (<section id="cv">; contracts/timeline-ui.md): the phone drill's levels in reading
-// order, which is the whole timeline without scripts (the overview, then each list, then each card;
-// *Without scripts*), the crumbs, and the place for the landscape form (slice 3). The script turns
-// the levels into the drill, routed on the hash. Cards come grouped by theme in the themes' order,
-// oldest first, then the roles, then where next.
+// The timeline (<section id="cv">; contracts/timeline-ui.md): both forms in the HTML, one shown per
+// width (*Widths*). From 1024 px the landscape swimlanes (Swimlanes.astro) with the drill's lists and
+// cards beneath them, the phone overview hidden; below 1024 px the phone drill, the swimlanes hidden.
+// The drill's levels come in reading order, which is the whole timeline without scripts (the
+// overview, then each list, then each card; *Without scripts*). The script turns the levels into the
+// drill, routed on the hash, and on the landscape form opens a mark's card beneath the picture,
+// follows threads and zooms by role. Cards come grouped by theme in the themes' order, oldest first,
+// then the roles, then where next.
+//
+// The landscape bar holds what a followed thread or a zoom needs while no card is open ("Done",
+// "Whole career"); it sits beside the heading, so showing it moves nothing. The trail comes after the
+// picture, so on the landscape form it sits over the card it names; below 1024 px the picture isn't
+// shown, so it's under the heading as before.
 import type { TimelineView } from '../data/cv.ts';
 import Crumbs from './Crumbs.astro';
+import Swimlanes from './Swimlanes.astro';
 import ItemCard from './ItemCard.astro';
 import ThemeList from './ThemeList.astro';
 import ThemeOverview from './ThemeOverview.astro';
@@ -26,8 +35,19 @@ const cardThread = (threadId?: string) => {
 
 <section id={anchor.overview} class="cv-timeline" aria-labelledby="cv-heading" data-cv-timeline>
   <h2 id="cv-heading" tabindex="-1">Timeline</h2>
+  <div class="cv-landscape" data-landscape>
+    <div class="cv-land-bar">
+      <p class="cv-land-thread" data-thread-bar hidden>
+        <span data-thread-name></span>
+        <button type="button" class="cv-land-button" data-thread-done>Done</button>
+      </p>
+      <p data-zoom-bar hidden>
+        <button type="button" class="cv-land-button" data-zoom-out>Whole career</button>
+      </p>
+    </div>
+    <Swimlanes timeline={timeline} />
+  </div>
   <Crumbs />
-  {/* Slice 3: the landscape form (Swimlanes.astro) goes here, shown from 1024 px. */}
   <div class="cv-levels">
     <ThemeOverview timeline={timeline} />
     {
