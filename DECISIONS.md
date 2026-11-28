@@ -2662,3 +2662,15 @@ end. Add each new decision as a dated entry at the end, as it's made.
     drills. The skill gaps it found are fixed in the same PR (`pr-ready`'s verdict when the term search is
     skipped; `page-tests`, `gate-drill`, `preview-state`, `pr-screenshots`), and the Chart candidate
     counts up to 9 (the strips and axis rows, by hand).
+- **2026-11-28** — **Slice 2's three boxes kept** (#164, merged with them unticked). The owner, at the
+  next session's start: "SOrry, I mean to check them, so yes keep your recommendation" So the email
+  stays in words without scripts and a link with them, never joined in the HTML (Q4, T067); the visual
+  CV's palette stays the CV's own, with the three extra lane colours and the dark set; and the page's own
+  words stay as listed in the slice 2 entry above. `session-start.ts` lists #164 as settled.
+- **2026-11-28** — **Chart skill built** (skill candidate, 9 times by hand: the shared line, XY and bar
+  charts, the progress bar, and the CV's strips and axis rows): `.claude/skills/chart/`. It picks the form
+  from the precedents, keeps colour to the tokens (the dataviz series, the CV's lanes) with a contrast
+  test for each new one, places labels at build (HTML by percentage over a stretched SVG, or SVG text from
+  measured advance widths, deliberately wide), and makes the browser's overlap check the guarantee. Built
+  before spec 004 slice 3, whose brief names it. The candidate is removed from
+  `process/skill-candidates.yaml`.
