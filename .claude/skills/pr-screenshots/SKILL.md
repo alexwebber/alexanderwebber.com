@@ -34,6 +34,16 @@ triggers no workflow.
    in a `#hash` for a level a page's script shows (the CV's drill: `'/cv-preview/typical/#theme-theme-a=typical-theme'`):
    the shot waits until the element with that id is visible, so it shows the level, not the page
    before the script ran; quote it in Git Bash. Name hash shots: the default name joins the hash on.
+   `,hover=<selector>`, `,focus=<selector>` and `,click=<selector>` act on the page before the shot,
+   in the order given, each on the first element the CSS selector matches (no commas in it): a
+   tooltip on hover, a focused mark, a card opened, a zoom chosen (the CV's landscape form:
+   `'/cv-preview/typical/#role-role-c=zoomed,desktop=1280,click=.cv-level.is-current [data-zoom-to]'`).
+   A selector with nothing visible at that width (the landscape picture at 360 px) is skipped, and
+   the run says so. Selectors with quotes are mangled by PowerShell 5.1: use unquoted attribute values
+   (`[data-label-room=false]`) or run it from Git Bash with `MSYS_NO_PATHCONV=1`. An SVG mark's own box
+   leaves out its stroke, so click or hover a filled shape inside it (the CV's `.cv-sw-hit`), not the
+   link, whose box's centre can fall between a mark and its label. `,desktop=<px>` sets the desktop
+   shot's width (default 1280): the CV's landscape form is shown at 1024, 1280 and 1920.
    Files land in `spikes/screens/out/` (gitignored).
 3. **Look at every image** (Read them) before publishing: tests have passed with a broken layout
    that only a screenshot showed (a card overflowing its grid cell). Fix, rebuild, reshoot.

@@ -3,13 +3,21 @@
 // dark, and in forced colours on the phone project (boxes drawn by background keep a border); the
 // heading outline; the trail's navigation named; and a Tab sweep of each level from the timeline's
 // heading reaching every link and control of the level and the trail, each focused element fully in
-// view and clear of the sticky trail. Without scripts, axe over the whole page in reading order.
+// view and clear of the sticky trail. Without scripts, axe over the whole page in reading order. The
+// drill's checks run below 1024 px (the desktop project at 1023); the landscape form's (T080) at 1280:
+// axe in light and dark with a card open, a thread followed and a role zoomed; forced colours keeping
+// lanes, value and threads apart; every mark of the picture named.
 import { expect, test, type Page } from '@playwright/test';
 import { loadCv, type CvView } from '../../src/sections/cv/data/cv.ts';
 import { previewStore } from '../fixtures/cv-preview/store.ts';
 import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
 
 const STATES = ['typical', 'stress'] as const;
+
+/** The drill shows below 1024 px: the desktop project checks it at 1023 (the landscape form is below). */
+async function drillWidth(page: Page): Promise<void> {
+  if (test.info().project.name === 'desktop') await page.setViewportSize({ width: 1023, height: 720 });
+}
 
 /** Every level of the drill, by its address: the overview, lists, and cards of each kind. */
 function levels(cv: CvView): string[] {
@@ -28,6 +36,7 @@ function levels(cv: CvView): string[] {
 }
 
 async function open(page: Page, state: string, hash: string) {
+  await drillWidth(page);
   const response = await page.goto(`/cv-preview/${state}/${hash}`);
   expect(response?.status(), state).toBe(200);
   await expect(page.locator('html')).toHaveClass(/cv-ready/);
@@ -108,4 +117,85 @@ for (const state of STATES) {
       await outline(page);
     });
   }
+}
+
+// --- The landscape form (T080) -------------------------------------------------------------------------
+
+type Scene = 'card open' | 'thread followed' | 'role zoomed';
+
+/** The landscape form at 1280 px in one of the states a reader brings about. */
+async function landscape(page: Page, state: string, cv: CvView, scene: Scene): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const t = cv.timeline;
+  const thread = t.threads[0];
+  const hash = scene === 'card open' ? `#change-${t.changes[0]!.id}` : scene === 'thread followed' ? `#change-${thread!.changes[0]!.id}-in-${thread!.thread.id}` : `#role-${t.roles[0]!.id}`;
+  const response = await page.goto(`/cv-preview/${state}/${hash}`);
+  expect(response?.status(), state).toBe(200);
+  await expect(page.locator('html')).toHaveClass(/cv-ready/);
+  await expect(page.locator('#cv [data-swimlanes]')).toBeVisible();
+  if (scene === 'thread followed') await expect(page.locator('#cv [data-swimlanes]')).toHaveClass(/is-following/);
+  if (scene === 'role zoomed') {
+    await page.locator('#cv .cv-level.is-current [data-zoom-to]').click();
+    await expect(page.locator(`#cv .cv-sw-layer.is-shown`)).toHaveAttribute('data-zoom', t.roles[0]!.id);
+  }
+}
+
+/** A colour the browser resolves a system colour keyword to, read from a probe element. */
+const systemColour = (page: Page, keyword: string) =>
+  page.evaluate((k) => {
+    const probe = document.createElement('div');
+    probe.style.color = k;
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  }, keyword);
+
+for (const state of STATES) {
+  const cv = loadCv(previewStore(state))!;
+  for (const scene of ['card open', 'thread followed', 'role zoomed'] as const) {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      test(`${state} landscape, ${scene}: passes axe in ${colorScheme} mode`, async ({ page }) => {
+        sweepOnlyInDark(colorScheme);
+        await page.emulateMedia({ colorScheme });
+        await landscape(page, state, cv, scene);
+        expect(await axe(page)).toEqual([]);
+        await outline(page);
+      });
+    }
+
+    test(`${state} landscape, ${scene}: in forced colours, lanes, value and the thread stay told apart`, async ({ page }) => {
+      test.skip(!fullSweep(), 'forced colours are swept in the phone project');
+      await page.emulateMedia({ forcedColors: 'active' });
+      await landscape(page, state, cv, scene);
+      expect(await axe(page)).toEqual([]);
+      const picture = page.locator('#cv [data-swimlanes]');
+      const text = await systemColour(page, 'CanvasText');
+      // Lanes by their names, in order.
+      await expect(picture.locator('.cv-sw-lane .cv-sw-name')).toHaveText([...(cv.timeline.roles.length > 0 ? ['Roles'] : []), ...cv.timeline.themes.map((th) => th.theme.name)]);
+      // Bars, dots and the value star in CanvasText; the open card's mark in Highlight.
+      for (const shape of await picture.locator('.cv-sw-layer.is-shown a:not(.is-current) :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-star)').all()) await expect(shape).toHaveCSS('fill', text);
+      // Value by the star's shape, wherever the layer shown has a value change (a zoom may have none).
+      for (const value of await picture.locator('.cv-sw-layer.is-shown a.is-value').all()) await expect(value.locator('.cv-sw-star')).toBeVisible();
+      if (scene !== 'thread followed') {
+        const current = picture.locator('.cv-sw-layer.is-shown a.is-current :is(.cv-sw-bar, .cv-sw-dot)').first();
+        await expect(current).toHaveCSS('fill', await systemColour(page, 'Highlight'));
+      } else {
+        // The thread by the bar's words, not by colour.
+        const thread = cv.timeline.threads[0]!;
+        await expect(page.locator('#cv [data-thread-bar]')).toBeVisible();
+        await expect(page.locator('#cv [data-thread-name]')).toHaveText(`Thread: ${thread.thread.name}`);
+      }
+    });
+  }
+
+  test(`${state} landscape: every mark of the picture is named by its label, dates and lane`, async ({ page }) => {
+    await landscape(page, state, cv, 'card open');
+    const t = cv.timeline;
+    const picture = page.locator('#cv [data-swimlanes]');
+    await expect(picture).toHaveAccessibleName(/^Timeline (from \d{4}|up) to /);
+    for (const c of t.changes) await expect(picture.locator(`.is-shown a[href="#change-${c.id}"]`)).toHaveAccessibleName(`${c.item.label}, ${c.when.text}, ${c.theme.name}${c.story ? ' (adds value)' : ''}`);
+    for (const r of t.roles) await expect(picture.locator(`.is-shown a[href="#role-${r.id}"]`)).toHaveAccessibleName(`${r.item.label}, ${r.when.text}, Role`);
+    for (const n of t.next) await expect(picture.locator(`.cv-sw-next a[href="#next-${n.id}"]`)).toHaveAccessibleName(`${n.item.title}, Where next`);
+  });
 }

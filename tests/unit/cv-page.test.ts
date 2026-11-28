@@ -140,6 +140,89 @@ describe.each(PREVIEW_STATES)('the %s preview', (state) => {
     expect(last).toContain(`<time datetime="${cv.page.as_of}">${words}</time>`);
   });
 
+  describe('the landscape swimlanes (T071, T077)', () => {
+    /** The SVG's parts: before the layers, each layer (the whole career first), and the next column. */
+    function parts() {
+      const svg = /<svg class="cv-swimlanes"[\s\S]*?<\/svg>/.exec(html)![0];
+      const [before, ...layers] = svg.split('<g class="cv-sw-layer');
+      const last = layers.pop() ?? '';
+      const at = last.indexOf('<g class="cv-sw-next"');
+      layers.push(at === -1 ? last : last.slice(0, at));
+      return { svg, before: before!, layers, next: at === -1 ? '' : last.slice(at) };
+    }
+    const marks = (part: string) =>
+      [...part.matchAll(/<a class="cv-sw-mark ([^"]*)" href="#([^"]+)"((?:[^>"]|"[^"]*")*)>([\s\S]*?)<\/a>/g)].map((m) => ({
+        classes: m[1]!.split(' '),
+        href: m[2]!,
+        label: /aria-label="([^"]*)"/.exec(m[3]!)?.[1],
+        room: !/data-label-room="false"/.test(m[3]!),
+        inner: m[4]!,
+      }));
+
+    it('draws every change and role once on the whole career, each a link to its card named by its label, dates and lane', () => {
+      const { timeline } = cv;
+      const all = new Set(ids(html));
+      const whole = marks(parts().layers[0]!);
+      expect(parts().layers[0]).toMatch(/^ is-shown" data-zoom(="")?>/);
+      expect(whole.map((m) => m.href).sort()).toEqual([...timeline.changes.map((c) => `change-${c.id}`), ...timeline.roles.map((r) => `role-${r.id}`)].sort());
+      for (const m of whole) expect(all.has(m.href), m.href).toBe(true);
+      for (const c of timeline.changes) {
+        const m = whole.find((w) => w.href === `change-${c.id}`)!;
+        expect(m.label).toBe(`${c.item.label}, ${c.when.text}, ${c.theme.name}${c.story ? ' (adds value)' : ''}`);
+        expect(m.classes.includes('is-value'), c.id).toBe(Boolean(c.story));
+        expect(m.inner.includes('class="cv-sw-star"'), c.id).toBe(Boolean(c.story));
+        expect(m.inner.includes('class="cv-sw-ring"'), `${c.id}: a rough date's dashed edge`).toBe(c.when.parsed.rough);
+        expect(m.inner.includes('class="cv-sw-arrow"'), `${c.id}: an ongoing bar's arrow`).toBe(c.when.parsed.ongoing);
+      }
+      for (const r of timeline.roles) expect(whole.find((w) => w.href === `role-${r.id}`)!.label).toBe(`${r.item.label}, ${r.when.text}, Role`);
+    });
+
+    it('shows each label where it fits, and the rest in a tooltip carrying the label', () => {
+      const labels = new Map([...cv.timeline.changes, ...cv.timeline.roles].map((i) => [`${i.kind}-${i.id}`, i.item.label]));
+      for (const layer of parts().layers) {
+        for (const m of marks(layer)) {
+          const label = labels.get(m.href)!;
+          if (m.room) {
+            expect(m.inner).toMatch(new RegExp(`<text class="cv-sw-label"[^>]*>${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</text>`));
+            expect(m.inner).not.toContain('cv-sw-tip');
+          } else {
+            expect(m.inner).toMatch(/<g class="cv-sw-tip" aria-hidden="true">/);
+            expect(m.inner).toContain(`>${label}</text>`);
+            expect(m.inner).not.toContain('class="cv-sw-label"');
+          }
+        }
+      }
+    });
+
+    it('has a zoom layer per role, each holding that role', () => {
+      const zooms = parts().layers.slice(1);
+      expect(zooms.map((l) => /^" data-zoom="([^"]+)">/.exec(l)?.[1])).toEqual(cv.timeline.roles.map((r) => r.id));
+      zooms.forEach((layer, i) => expect(marks(layer).some((m) => m.href === `role-${cv.timeline.roles[i]!.id}`)).toBe(true));
+    });
+
+    it('puts every next item in its column, linked to its card', () => {
+      const next = marks(parts().next);
+      expect(next.map((m) => m.href)).toEqual(cv.timeline.next.map((n) => `next-${n.id}`));
+      for (const [i, m] of next.entries()) expect(m.label).toBe(`${cv.timeline.next[i]!.item.title}, Where next`);
+    });
+
+    it("ends the whole career's axis with as_of's month in words, and names the picture by its span", () => {
+      const [year, month] = cv.page.as_of.split('-');
+      const words = `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(month) - 1]} ${year}`;
+      expect(parts().layers[0]).toMatch(new RegExp(`<text class="cv-sw-tick is-last"[^>]*>${words}</text>`));
+      expect(parts().svg).toMatch(new RegExp(`role="group" aria-label="Timeline (from \\d{4}|up) to ${words}"`));
+    });
+
+    it('writes its view box with commas, so no run of numbers reads as a phone number', () => {
+      expect(parts().svg).toMatch(/viewBox="0,0,1000,\d+"/);
+    });
+
+    it("gives a role's card the zoom control, and no other card", () => {
+      expect(count(html, /data-zoom-to="/)).toBe(cv.timeline.roles.length);
+      for (const r of cv.timeline.roles) expect(html).toContain(`data-zoom-to="${r.id}"`);
+    });
+  });
+
   it('loads the fonts with Space Grotesk the one preloaded', () => {
     expect(count(html, /<link rel="preload"[^>]* as="font"/)).toBe(1);
     expect(html).toMatch(/--font-cv-display:/);
