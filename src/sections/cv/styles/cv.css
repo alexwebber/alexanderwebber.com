@@ -858,7 +858,12 @@
   stroke-width: 1;
 }
 
-/* The mark whose card is open beneath. */
+/* The mark whose card is open beneath: a band behind it (a ring alone vanishes on the roles' bars,
+   which are near the ink in light mode and near the text colour in dark), and an ink edge. */
+.theme-cv .cv-swimlanes .cv-sw-mark.is-current .cv-sw-hit {
+  fill: var(--color-border);
+}
+
 .theme-cv .cv-sw-mark.is-current :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-ring) {
   stroke: var(--color-text);
   stroke-width: 2;
