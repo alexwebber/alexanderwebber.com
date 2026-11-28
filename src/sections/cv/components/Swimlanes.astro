@@ -90,6 +90,16 @@ const plotBottom = view.lanes.length > 0 ? view.lanes.at(-1)!.bottom : AXIS_Y;
 
 <svg class="cv-swimlanes" viewBox={`0,0,${view.width},${view.height}`} width={view.width} height={view.height} role="group" aria-label={range} tabindex="-1" data-swimlanes>
   {
+    /* Each layer's year lines come first, so lane names and labels paint over them. The script shows them with their layer. */
+    view.layers.map((layer) => (
+      <g class={`cv-sw-gridlayer${layer.zoom ? '' : ' is-shown'}`} data-zoom={layer.zoom} aria-hidden="true">
+        {layer.grid.map((x) => (
+          <path class="cv-sw-grid" d={`M${x},${AXIS_Y}V${plotBottom}`} />
+        ))}
+      </g>
+    ))
+  }
+  {
     view.lanes.map((lane) => (
       <g class="cv-sw-lane" style={lane.colour ? laneStyle(lane.colour) : undefined} aria-hidden="true">
         <path class="cv-sw-rule" d={`M${PLOT_X0},${lane.top}H${PLOT_X1}`} />
@@ -104,9 +114,6 @@ const plotBottom = view.lanes.length > 0 ? view.lanes.at(-1)!.bottom : AXIS_Y;
     view.layers.map((layer) => (
       <g class={`cv-sw-layer${layer.zoom ? '' : ' is-shown'}`} data-zoom={layer.zoom}>
         <g class="cv-sw-axis" aria-hidden="true">
-          {layer.grid.map((x) => (
-            <path class="cv-sw-grid" d={`M${x},${AXIS_Y}V${plotBottom}`} />
-          ))}
           <path class="cv-sw-axis-line" d={`M${PLOT_X0},${AXIS_Y}H${PLOT_X1}`} />
           {layer.ticks.map((t) => (
             <>

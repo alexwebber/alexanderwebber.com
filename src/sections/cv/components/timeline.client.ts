@@ -195,7 +195,7 @@ function start(root: HTMLElement): void {
     if (!picture) return;
     const prefer = document.activeElement instanceof SVGAElement ? (document.activeElement.getAttribute('href') ?? '') : '';
     zoomed = role;
-    for (const layer of picture.querySelectorAll<SVGGElement>('.cv-sw-layer')) layer.classList.toggle('is-shown', layer.dataset.zoom === role);
+    for (const layer of picture.querySelectorAll<SVGGElement>('.cv-sw-layer, .cv-sw-gridlayer')) layer.classList.toggle('is-shown', layer.dataset.zoom === role);
     if (zoomBar) zoomBar.hidden = !role;
     keepFocus();
     resetRove(markOf(prefer.slice(1)) ?? (current && isCard(current) ? markOf(current.heading.id) : undefined));

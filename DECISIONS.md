@@ -2718,3 +2718,15 @@ end. Add each new decision as a dated entry at the end, as it's made.
   - **UI words** not from the career record: "Zoom to these years", "Whole career" and "Done" (the tasks
     and contract), and the axis's month abbreviations ("Apr"); the rest were slice 2's ("Roles", "Where
     next", "Thread: <name>", "Themes").
+  - **The review's fix**: in `stress` the year lines crossed the long lane names, since each layer drew
+    them after the names. Each layer's lines are now a group of their own (`cv-sw-gridlayer`, switched
+    with the layer) before the lanes, and the names carry a halo in the page colour.
+  - **Local Vitest broke during the review** (Node 24.15.0, Vitest 5.0.5): every unit file failed before
+    its first test with "Cannot read properties of undefined (reading 'config')", on `main`'s code too, a
+    few hours after the subagent's unit runs passed. Not this branch: the PR's checks (Node 22) decide,
+    and the local fault is left to the next maintenance session.
+  - **Cost**: implement subagent about **502k tokens**, 219 tool calls, 60 min (slice 2: 477k, 68 min).
+    The skill gaps it found are fixed in the same PR (`chart`: filled marks with hit rectangles, one
+    `<text>` per wrapped label, the roving tabindex and `tabindex="-1"` on the SVG, hidden text in the
+    overlap check, a band for the current mark, year lines before text; `page-tests`: a page with a
+    second form from a breakpoint; `pr-screenshots`: the new options).

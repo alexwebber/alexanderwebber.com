@@ -60,7 +60,14 @@ before writing another.
 
 - **Dots on a stretched SVG:** a zero-length path (`M x y h0`) with round caps and
   `vector-effect: non-scaling-stroke`, so it stays round at any width. Hundreds of dots fit in one
-  path.
+  path. This is only for a stretched SVG with no links on its marks.
+- **Marks a reader can click, in an SVG that scales evenly** (the swimlanes): filled `rect` and
+  `circle`, not stroked lines or zero-length dots. An SVG element's box leaves out its stroke, so a
+  stroked mark has an empty box: Playwright calls it "not visible" and the overlap test can't see it.
+  Give each mark a clear hit `rect` the height of its row, and have tests click that, since a link's
+  centre can fall between its mark and its label.
+- **A mark highlighted as current** needs more than an ink edge, since a lane colour can be close to
+  the ink: draw a band behind it.
 - **Periods** are lines with non-scaling strokes. A minimum mark width, with a gap of a quarter of it
   between marks in a row, keeps back-to-back periods apart at 320 px (`pack.ts`).
 - **Coordinates written with commas and letters between them**, rounded to one decimal. The privacy
@@ -78,8 +85,13 @@ before writing another.
 ### Labels inside an SVG (placed at build)
 
 - Estimate widths from advance widths per character for the real font and weight
-  (`src/sections/cv/domain/metrics.json`, from `npm run gen-cv-metrics`). Make the estimate
-  deliberately wide (round up and add a margin), since fonts render differently on Linux CI.
+  (`src/sections/cv/domain/metrics.json`, from `npm run gen-cv-metrics`, which reads the WOFF
+  files' tables with Node's zlib: copy it for another font). Make the estimate deliberately wide
+  (spec 004 adds 6% plus 2 units), since fonts render differently on Linux CI.
+- Wrapped text is one `<text>` with a `<tspan>` per line and spaces between them. Separate `<text>`
+  elements split a link's name, and axe reports label-content-name-mismatch.
+- **Year lines go before the text** in the SVG's order, and lane names get a halo in the page colour
+  (`paint-order: stroke`, `Canvas` in forced colours), so a long name never has a line through it.
 - A label goes in the first free row of its lane where its estimated width fits before the next
   occupied span. Otherwise it is marked "no room" (`data-label-room="false"`) and shows on hover and
   focus, and always on its card.
@@ -88,7 +100,8 @@ before writing another.
 - **The browser test is the guarantee, not the estimate:** no two visible label or mark boxes
   overlap, measured from text-node ranges (`Range.getBoundingClientRect`) and mark boxes, at every
   width the form shows. Assert geometry, never pixel counts. Copy `noOverlap` from
-  `tests/e2e/cv-phone.spec.ts`.
+  `tests/e2e/cv-phone.spec.ts`. Chrome returns boxes for SVG text inside a `display: none` group, so
+  skip text whose element has no `getClientRects()` first (`tests/e2e/cv.spec.ts`).
 
 ## Interaction (when the spec asks for it)
 
@@ -98,8 +111,10 @@ before writing another.
 - Focus rings on SVG links: style `a:focus-visible` inside the SVG with an outline or a drawn ring in
   `Highlight` under forced colours, and look at it in a screenshot (`pr-screenshots`'
   `,focus=<selector>`, added in spec 004's T076).
-- Arrow keys move between marks in time order and between groups. Tab enters at the first mark and
-  leaves after the last. Test the whole keyboard path in `tests/e2e/`.
+- The picture is one Tab stop with a roving tabindex: Tab enters at the first mark, arrow keys move
+  in time order and between groups, and Tab leaves. Put `tabindex="-1"` on the `<svg>`: otherwise
+  Chrome makes the SVG itself a Tab stop before its first link. Test the whole keyboard path in
+  `tests/e2e/`.
 - Motion: none under `prefers-reduced-motion`. The finished picture is the state without scripts.
 
 ## Weight and checks

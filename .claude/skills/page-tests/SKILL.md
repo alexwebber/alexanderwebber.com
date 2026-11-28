@@ -25,6 +25,9 @@ Unit tests (`tests` skill) prove the markup; these prove the page in a real brow
 - **Each state answers 200**: an `open(page, path)` helper that asserts the status.
 - **Content and order** the spec names, with expectations from the fixture (preview) or from the
   data file or page (real data), never a pinned list for bot-published data.
+- **A page with a second form from a breakpoint** (the CV's swimlanes from 1024 px): the desktop
+  project's specs for the narrow form set a viewport just under it (1023 px), and the no-script spec
+  expects the narrow form hidden above it. Each form gets its own spec at its own widths.
 - **No sideways scroll at 320 and 360 px**, in every state:
   `document.documentElement.scrollWidth - document.documentElement.clientWidth` is 0 after
   `page.setViewportSize({ width: 320, height: 800 })`.

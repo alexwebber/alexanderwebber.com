@@ -752,7 +752,7 @@
   font-variant-numeric: normal;
 }
 
-.theme-cv .cv-sw-layer:not(.is-shown) {
+.theme-cv :is(.cv-sw-layer, .cv-sw-gridlayer):not(.is-shown) {
   display: none;
 }
 
@@ -761,8 +761,13 @@
   fill: var(--color-text);
 }
 
+/* A halo in the page colour, so the year lines behind a long lane name never cross its letters. */
 .theme-cv .cv-sw-name {
   font-weight: 600;
+  stroke: var(--color-page);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .theme-cv .cv-sw-swatch {
@@ -907,6 +912,10 @@
 
   .theme-cv .cv-sw-grid {
     stroke: GrayText;
+  }
+
+  .theme-cv .cv-sw-name {
+    stroke: Canvas;
   }
 
   .theme-cv .cv-sw-ring,
