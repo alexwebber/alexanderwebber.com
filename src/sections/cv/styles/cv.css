@@ -832,6 +832,7 @@
   text-decoration: underline;
 }
 
+.theme-cv .cv-swimlanes:focus,
 .theme-cv .cv-sw-mark:focus {
   outline: none;
 }

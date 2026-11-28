@@ -22,6 +22,8 @@
 // evenly, so circles stay round, and a filled shape has a box (a stroke isn't in an SVG element's
 // box), which the browser tests click and measure.
 //
+// tabindex="-1" on the SVG: without it Chrome makes the SVG itself a Tab stop before its first mark.
+//
 // Coordinates go in attributes with commas and letters between them, never as a run of numbers the
 // privacy scan could read as a phone number (spec 004 slice 2): viewBox too.
 import type { TimelineView } from '../data/cv.ts';
@@ -86,7 +88,7 @@ const byLane = (marks: Mark[]) => view.lanes.map((lane) => ({ lane, marks: marks
 const plotBottom = view.lanes.length > 0 ? view.lanes.at(-1)!.bottom : AXIS_Y;
 ---
 
-<svg class="cv-swimlanes" viewBox={`0,0,${view.width},${view.height}`} width={view.width} height={view.height} role="group" aria-label={range} data-swimlanes>
+<svg class="cv-swimlanes" viewBox={`0,0,${view.width},${view.height}`} width={view.width} height={view.height} role="group" aria-label={range} tabindex="-1" data-swimlanes>
   {
     view.lanes.map((lane) => (
       <g class="cv-sw-lane" style={lane.colour ? laneStyle(lane.colour) : undefined} aria-hidden="true">
@@ -162,11 +164,17 @@ const plotBottom = view.lanes.length > 0 ? view.lanes.at(-1)!.bottom : AXIS_Y;
         {view.next.map((item) => (
           <a class="cv-sw-mark is-next" href={item.item.href} aria-label={item.item.name} data-from={NEXT_X}>
             <path class="cv-sw-arrow" d={`M${NEXT_X + 1},${n(item.y - 5)}L${NEXT_X + 8},${item.y}L${NEXT_X + 1},${n(item.y + 5)}Z`} />
-            {item.lines.map((line) => (
-              <text class="cv-sw-label" x={NEXT_TEXT_X} y={line.y}>
-                {line.text}
-              </text>
-            ))}
+            {/* One text, a line per tspan with a space between them, so the words read as the title (and the link's name holds them). */}
+            <text class="cv-sw-label">
+              {item.lines.map((line, i) => (
+                <>
+                  {i > 0 && ' '}
+                  <tspan x={NEXT_TEXT_X} y={line.y}>
+                    {line.text}
+                  </tspan>
+                </>
+              ))}
+            </text>
           </a>
         ))}
       </g>
