@@ -2730,3 +2730,42 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `<text>` per wrapped label, the roving tabindex and `tabindex="-1"` on the SVG, hidden text in the
     overlap check, a band for the current mark, year lines before text; `page-tests`: a page with a
     second form from a breakpoint; `pr-screenshots`: the new options).
+- **2026-11-29** — **Slice 3 merged (#165) with both boxes kept**: zoom by role (Q2, T082) and labels
+  where they fit (Q3, T083), as recommended; the roles' labels are judged again on real text in slice 7.
+  After the merge: 11 PR checks and main's Gate and deploy green, `/` and `/running/` answer 200 (nothing
+  live changed: previews only).
+- **2026-11-29** — **Spec 004 slice 4, motion** (T085–T087, made-up text only; nothing a visitor can
+  reach changes). Built in the main session, not a subagent: four tasks in four files.
+  - **The finished picture stays the resting state** (R10): the script only adds classes, `cv-drawing`
+    for the draw-in, `data-cv-dir` while a level slides or a card rises, `data-cv-zoomed` after the first
+    zoom; every movement is CSS inside `prefers-reduced-motion: no-preference`, and with reduced motion
+    the script adds none of them.
+  - **What skips the draw-in** (put to the owner as a box in the PR): a mouse press, a tap (a finger
+    lifted without panning), a key press other than a held key's repeats, or the timeline leaving view.
+    Not a wheel or a touch pan, which T086 listed: they are how a reader scrolls down to the timeline, so
+    the draw-in would flash and vanish. FR-015's "a tap, scroll past or key press" holds.
+  - **When it starts**: once the shown form is well in view (half of it, or 40% of a screen it's taller
+    than), only from the overview; a page opened on a card doesn't draw. The landscape form watches the
+    picture's wrapper, not the SVG: Chrome counts an element's own clip-path, so the sweep's first frame
+    read as out of view and ended it.
+  - **Timing**: the landscape sweep is 2.5 s, linear (it moves through the years), each label's 0.3 s fade
+    starting at its place across the picture x 2.2 s, so the last is in by 2.5 s; the phone's strips grow
+    over 0.9 s each, staggered so the last starts at 0.6 s (1.5 s in all, whatever the number of tiles).
+    Both places are set at build (`--at`, `--cv-delay`), so nothing is measured in the browser. Measured
+    in `tests/e2e/cv-motion.spec.ts` from the first frame drawn after the scroll: landscape 2.55 s, phone
+    1.52 s (SC-002: 3 s). The phone emulation's frames can come 0.25 s apart, so the test doesn't count
+    from the scroll call.
+  - **Slides and zooms**: a level slides 24 px and fades in 0.2 s (from the right going in, the left
+    coming out, "Previous" counting as out); `.cv-levels` clips sideways only while it slides (a timer
+    takes the marker off at 0.4 s), so the page never scrolls sideways and no focus ring stays cut. On the
+    landscape form a card rises 8 px in 0.3 s, a thread's dimming takes 0.3 s, and a zoom fades its layer
+    in over 0.3 s: marks don't glide to their new places, since each zoom is a layer built in advance.
+    Closing a card doesn't animate (FR-017 is a SHOULD; it would need the card kept on screen after it
+    closes).
+  - **Weight**: the script is 3.2 KB gzip of its 10 KB (2.6 KB after slice 3).
+  - **PR screenshots now use reduced motion** (`scripts/process/screenshots.ts`), so a still never
+    catches the draw-in half-way.
+  - **A preview server on port 4321 from the main checkout** (started 28 Nov) answered Playwright's
+    `reuseExistingServer`, so the first test run tested `main`'s build. This session's runs used a
+    temporary config on another port; worth a check in `pr-ready` that the server on 4321 serves this
+    checkout's `dist/`.

@@ -26,6 +26,9 @@
 //
 // Coordinates go in attributes with commas and letters between them, never as a run of numbers the
 // privacy scan could read as a phone number (spec 004 slice 2): viewBox too.
+//
+// Each label carries --at, its place across the picture from 0 to 1, so the draw-in (styles/cv.css
+// *Motion*) fades it in just behind the sweep without measuring anything.
 import type { TimelineView } from '../data/cv.ts';
 import { layout, LABEL_SIZE, ROW_H, NEXT_TEXT_X, NEXT_X, PLOT_X0, PLOT_X1, AXIS_Y, TIP_H, TIP_PAD, type ItemIn, type Mark } from '../domain/swimlanes.ts';
 import { anchor, laneStyle } from './words.ts';
@@ -80,6 +83,7 @@ const view = layout({
 });
 const colourOf = new Map(view.lanes.map((l) => [l.id, l.colour]));
 const n = (v: number) => Number(v.toFixed(1));
+const at = (x: number) => `--at: ${(Math.min(Math.max(x / view.width, 0), 1)).toFixed(2)}`;
 /** The star (Star.astro's shape) about its centre, about 11 units across. */
 const STAR = 'M0,-9.5L2.9,-3.4L9.5,-2.6L4.6,2L5.9,8.6L0,5.3L-5.9,8.6L-4.6,2L-9.5,-2.6L-2.9,-3.4Z';
 const classes = (m: Mark) =>
@@ -142,7 +146,7 @@ const plotBottom = view.lanes.length > 0 ? view.lanes.at(-1)!.bottom : AXIS_Y;
                   {m.item.ongoing && <path class="cv-sw-arrow" d={`M${m.to},${n(m.y - 5)}L${n(m.to + 6)},${m.y}L${m.to},${n(m.y + 5)}Z`} />}
                   {m.item.value && <path class="cv-sw-star" d={STAR} transform={`translate(${m.item.point ? mid : n(m.from + 5.5)},${m.y}) scale(.58)`} />}
                   {m.label.room && (
-                    <text class="cv-sw-label" x={m.label.x} y={m.labelY}>
+                    <text class="cv-sw-label" x={m.label.x} y={m.labelY} style={at(m.label.x)}>
                       {m.item.label}
                     </text>
                   )}
@@ -172,7 +176,7 @@ const plotBottom = view.lanes.length > 0 ? view.lanes.at(-1)!.bottom : AXIS_Y;
           <a class="cv-sw-mark is-next" href={item.item.href} aria-label={item.item.name} data-from={NEXT_X}>
             <path class="cv-sw-arrow" d={`M${NEXT_X + 1},${n(item.y - 5)}L${NEXT_X + 8},${item.y}L${NEXT_X + 1},${n(item.y + 5)}Z`} />
             {/* One text, a line per tspan with a space between them, so the words read as the title (and the link's name holds them). */}
-            <text class="cv-sw-label">
+            <text class="cv-sw-label" style={at(NEXT_TEXT_X)}>
               {item.lines.map((line, i) => (
                 <>
                   {i > 0 && ' '}

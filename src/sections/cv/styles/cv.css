@@ -887,6 +887,104 @@
   opacity: 0.2;
 }
 
+/* --- Motion (T085; research.md R10; contracts/timeline-ui.md *Motion*) -------------------------- */
+
+/* The finished picture is the resting state: what shows without scripts, in print and with reduced
+   motion. timeline.client.ts adds, on the timeline's section:
+   - cv-drawing once, the first time the timeline comes into view, until the draw-in ends or the
+     reader taps, clicks, presses a key or scrolls it out of view (FR-015);
+   - data-cv-dir ("in" or "out") while a level slides in on the drill or a card rises beneath the
+     picture (FR-017);
+   - data-cv-zoomed after the first zoom, so each layer fades in as it's shown.
+   Everything here is for motion allowed only (FR-016); base.css also cuts any other animation and
+   transition to nothing for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Landscape: a sweep left to right through the years, 2.5 s, each label fading in as the sweep
+     reaches it (--at, its place across the picture from 0 to 1, is set at build): its 0.3 s fade
+     starts a little early, at --at x 2.2 s, so the last label is in by 2.5 s. */
+  .theme-cv .cv-drawing .cv-swimlanes {
+    animation: cv-sweep 2.5s linear backwards;
+  }
+
+  .theme-cv .cv-drawing .cv-sw-label {
+    animation: cv-fade 0.3s ease-out calc(var(--at, 0) * 2.2s) backwards;
+  }
+
+  /* Phone: each tile's strip grows left to right, staggered by --cv-delay (set at build), 1.5 s in all. */
+  .theme-cv .cv-drawing .cv-overview .cv-strip {
+    animation: cv-sweep 0.9s ease-out var(--cv-delay, 0s) backwards;
+  }
+
+  /* A level slides 24 px and fades in, from the right going in and from the left coming back out.
+     While it slides, the levels clip sideways, so the page never scrolls sideways (the clip goes when
+     the slide ends, so no focus ring is cut). */
+  .theme-cv [data-cv-dir] .cv-levels {
+    overflow-x: clip;
+  }
+
+  .theme-cv [data-cv-dir='in'] .cv-level.is-current {
+    animation: cv-from-right 0.2s ease-out;
+  }
+
+  .theme-cv [data-cv-dir='out'] .cv-level.is-current {
+    animation: cv-from-left 0.2s ease-out;
+  }
+
+  /* Landscape: a thread's dimming, 0.3 s; a zoom's layer fades in, 0.3 s. */
+  .theme-cv .cv-sw-mark {
+    transition: opacity 0.3s ease;
+  }
+
+  .theme-cv [data-cv-zoomed] :is(.cv-sw-layer, .cv-sw-gridlayer).is-shown {
+    animation: cv-fade 0.3s ease-out;
+  }
+}
+
+/* Landscape: a card opens beneath the picture by rising 8 px and fading in, 0.3 s. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .theme-cv [data-cv-dir] .cv-level.is-current {
+    animation: cv-rise 0.3s ease-out;
+  }
+}
+
+/* The insets reach 12 px past the box, so round caps, arrows and focus rings at the edges aren't cut. */
+@keyframes cv-sweep {
+  from {
+    clip-path: inset(-12px calc(100% + 12px) -12px -12px);
+  }
+
+  to {
+    clip-path: inset(-12px);
+  }
+}
+
+@keyframes cv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cv-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes cv-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes cv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 /* --- Forced colours ----------------------------------------------------------------------------- */
 
 /* Lanes are told apart by their names and order, value by the star and its words, threads by the

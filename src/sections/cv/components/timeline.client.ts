@@ -27,6 +27,14 @@
 // lanes, Home and End to a lane's ends, Enter opens. The thread and the zoom are kept in memory only.
 // Every position comes from the build (each zoom is a layer of its own): nothing is measured here.
 //
+// Motion (FR-015 to FR-017; research.md R10; the CSS is styles/cv.css *Motion*): the page is built
+// finished, so this only starts movement. The first time the shown form (the picture, or the phone's
+// tiles) is well in view, and only from the overview, the timeline draws itself once: a sweep through
+// the years on the landscape form, the strips growing on the phone. A mouse press, a tap, a key press or
+// scrolling it out of view shows the finished picture at once. A wheel or a touch pan doesn't skip it:
+// that's the reader scrolling to it, and it would flash and vanish. Level changes slide, cards rise,
+// zooms fade. With reduced motion the script starts none of it.
+//
 // Also: the contact block's email in words becomes a mailto: link (owner decision 4).
 // Nothing is stored and nothing is sent.
 
@@ -44,6 +52,8 @@ interface Route {
 const OVERVIEW = '#cv';
 const SHAPE = /^#(cv|roles|threads|next|(theme|thread|change|role|next)-.+)$/;
 const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+/** Reduced motion: checked at each moment, so a change in the system setting holds at once. */
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 const section = document.querySelector<HTMLElement>('[data-cv-timeline]');
 if (section) start(section);
@@ -195,6 +205,7 @@ function start(root: HTMLElement): void {
     if (!picture) return;
     const prefer = document.activeElement instanceof SVGAElement ? (document.activeElement.getAttribute('href') ?? '') : '';
     zoomed = role;
+    if (!still.matches) root.dataset.cvZoomed = '';
     for (const layer of picture.querySelectorAll<SVGGElement>('.cv-sw-layer, .cv-sw-gridlayer')) layer.classList.toggle('is-shown', layer.dataset.zoom === role);
     if (zoomBar) zoomBar.hidden = !role;
     keepFocus();
@@ -208,9 +219,17 @@ function start(root: HTMLElement): void {
   }
 
   let current: Route | undefined;
+  let slid: ReturnType<typeof setTimeout> | undefined;
 
-  /** Shows a level; returns where focus went, if it moved. */
-  function show(r: Route, from: Route | undefined): HTMLElement | SVGAElement | undefined {
+  /** Shows a level; returns where focus went, if it moved. `dir` says which way it slides in (by default
+   *  out when going up to the level's parent, else in). */
+  function show(r: Route, from: Route | undefined, dir?: 'in' | 'out'): HTMLElement | SVGAElement | undefined {
+    if (from && from.hash !== r.hash && !still.matches) {
+      // The slide's marker, and with it the levels' sideways clip, goes once the slide (0.3 s at most) is over.
+      root.dataset.cvDir = dir ?? (parentOf(from) === r.hash ? 'out' : 'in');
+      clearTimeout(slid);
+      slid = setTimeout(() => delete root.dataset.cvDir, 400);
+    }
     for (const level of root.querySelectorAll<HTMLElement>('.cv-level.is-current')) level.classList.remove('is-current');
     r.level.classList.add('is-current');
     if (isCard(r)) {
@@ -257,12 +276,12 @@ function start(root: HTMLElement): void {
   }
 
   /** Goes to a timeline hash: pushed from here, or replacing this entry (previous and next). */
-  function go(hash: string, replace: boolean): void {
+  function go(hash: string, replace: boolean, dir?: 'in' | 'out'): void {
     const from = current;
     if (replace) history.replaceState({ cvFrom: history.state?.cvFrom ?? null }, '', hash);
     else history.pushState({ cvFrom: from?.hash ?? OVERVIEW }, '', hash);
     const r = route(hash);
-    if (r) show(r, from);
+    if (r) show(r, from, dir);
   }
 
   function up(): void {
@@ -298,7 +317,8 @@ function start(root: HTMLElement): void {
     const hash = link.getAttribute('href')!;
     if (!route(hash)) return;
     event.preventDefault();
-    go(hash, link.hasAttribute('data-step'));
+    const step = link.hasAttribute('data-step');
+    go(hash, step, step && !link.classList.contains('cv-step-next') ? 'out' : undefined);
   });
   back.addEventListener('click', up);
   document.addEventListener('keydown', (event) => {
@@ -363,6 +383,7 @@ function start(root: HTMLElement): void {
   window.addEventListener('hashchange', onHistory);
 
   resetRove();
+  drawIn();
   document.documentElement.classList.add('cv-ready');
   const first = route(location.hash);
   if (first) {
@@ -376,5 +397,52 @@ function start(root: HTMLElement): void {
     }
   } else {
     show(route(OVERVIEW)!, undefined);
+  }
+
+  /** The draw-in, once per page view (FR-015, FR-016). */
+  function drawIn(): void {
+    // Watched: the phone's tiles, and the picture's wrapper rather than the picture, whose own sweep
+    // (a clip-path) Chrome counts as out of view.
+    const tiles = root.querySelector<HTMLElement>('.cv-overview .cv-tiles');
+    const wrapper = picture?.closest<HTMLElement>('[data-landscape]');
+    if (still.matches || !tiles || !('IntersectionObserver' in window)) return;
+    let playing = false;
+    const end = () => {
+      observer.disconnect();
+      removeEventListener('pointerdown', skip, true);
+      removeEventListener('pointerup', skip, true);
+      removeEventListener('keydown', skip, true);
+      root.classList.remove('cv-drawing');
+    };
+    // A mouse or pen ends it as it's pressed; a finger when it lifts without panning (a pan cancels
+    // the pointer instead), so scrolling by touch doesn't count as a tap.
+    const skip = (event: Event) => {
+      if (event instanceof PointerEvent && (event.type === 'pointerdown') === (event.pointerType === 'touch')) return;
+      if (event instanceof KeyboardEvent && event.repeat) return;
+      end();
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const shown = landscape() ? wrapper : tiles;
+        const entry = entries.filter((e) => e.target === shown).at(-1);
+        if (!entry) return;
+        if (playing) {
+          if (!entry.isIntersecting) end();
+          return;
+        }
+        // Well in view: half of it, or for one taller than the screen, 40% of the screen.
+        if (entry.intersectionRect.height < Math.min(entry.boundingClientRect.height / 2, innerHeight * 0.4)) return;
+        if (still.matches || current?.hash !== OVERVIEW) return end();
+        playing = true;
+        root.classList.add('cv-drawing');
+        addEventListener('pointerdown', skip, true);
+        addEventListener('pointerup', skip, true);
+        addEventListener('keydown', skip, true);
+        void Promise.allSettled(root.getAnimations({ subtree: true }).map((a) => a.finished)).then(end);
+      },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
+    );
+    observer.observe(tiles);
+    if (wrapper) observer.observe(wrapper);
   }
 }

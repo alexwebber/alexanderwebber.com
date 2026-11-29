@@ -20,13 +20,17 @@ const { themes, roles, threads, next, scale } = timeline;
 const span = scale.ticks();
 const range = span.length > 1 ? `${span[0]!.label} to ${span.at(-1)!.label}` : `up to ${span[0]!.label}`;
 const also = roles.length > 0 || threads.length > 0 || next.length > 0;
+// The draw-in (styles/cv.css *Motion*): each strip grows over 0.9 s, the last starting 0.6 s after the
+// first, so the overview settles in 1.5 s whatever the number of tiles.
+const strips = themes.length + (roles.length > 0 ? 1 : 0);
+const delay = (i: number) => (strips > 1 ? Number(((i * 0.6) / (strips - 1)).toFixed(3)) : 0);
 ---
 
 <div class="cv-level cv-overview" data-level={anchor.overview}>
   <Axis scale={scale} copies={2} />
   <ul class="cv-tiles" role="list">
     {
-      themes.map(({ theme, changes, valueCount, strip }) => (
+      themes.map(({ theme, changes, valueCount, strip }, i) => (
         <li>
           <a class="cv-tile" href={`#${anchor.theme(theme.id)}`} style={laneStyle(theme.colour)}>
             <span class="cv-tile-name">{theme.name}</span>
@@ -39,7 +43,7 @@ const also = roles.length > 0 || threads.length > 0 || next.length > 0;
                 </span>
               )}
             </span>
-            <Strip strip={strip} label={`When: ${range}`} />
+            <Strip strip={strip} label={`When: ${range}`} delay={delay(i)} />
           </a>
         </li>
       ))
@@ -57,7 +61,7 @@ const also = roles.length > 0 || threads.length > 0 || next.length > 0;
                 <span class="cv-tile-counts">
                   <span>{count(roles.length, 'role')}</span>
                 </span>
-                <Strip strip={timeline.rolesStrip} label={`When: ${range}`} />
+                <Strip strip={timeline.rolesStrip} label={`When: ${range}`} delay={delay(themes.length)} />
               </a>
             </li>
           )}
