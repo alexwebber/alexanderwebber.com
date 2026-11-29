@@ -667,12 +667,284 @@
   }
 }
 
+/* --- The landscape form (1024 px and up) ---------------------------------------------------------- */
+
+/* One form per width (contracts/timeline-ui.md *Widths*): the swimlanes from 1024 px with the drill's
+   lists and cards beneath them, the phone overview hidden; below it the drill alone. The SVG is in
+   the HTML at every width and hidden here, so nothing is placed in the browser. */
+.theme-cv .cv-landscape,
+.theme-cv .cv-zoom-control {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .theme-cv .cv-landscape {
+    position: relative;
+    display: block;
+    margin-bottom: var(--space-5);
+  }
+
+  .theme-cv .cv-overview {
+    display: none !important;
+  }
+
+  /* Without scripts the first list follows the picture: no rule above it. */
+  .theme-cv .cv-overview + .cv-level {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* Zoom is the landscape form's, and needs the script (FR-012). */
+  .cv-ready .theme-cv .cv-zoom-control {
+    display: block;
+  }
+}
+
+/* The bar for a followed thread and a zoom: beside the timeline's heading, so showing it moves nothing. */
+.theme-cv .cv-land-bar {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.theme-cv .cv-land-bar p {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+}
+
+.theme-cv .cv-land-thread {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-bold);
+}
+
+.theme-cv .cv-land-button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-cv .cv-land-button:hover {
+  color: var(--color-accent-strong);
+  border-color: var(--color-text-muted);
+}
+
+.theme-cv .cv-zoom-control {
+  margin-bottom: var(--space-4);
+}
+
+.theme-cv .cv-swimlanes {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
+}
+
+.theme-cv :is(.cv-sw-layer, .cv-sw-gridlayer):not(.is-shown) {
+  display: none;
+}
+
+.theme-cv .cv-swimlanes text {
+  font-size: 13px;
+  fill: var(--color-text);
+}
+
+/* A halo in the page colour, so the year lines behind a long lane name never cross its letters. */
+.theme-cv .cv-sw-name {
+  font-weight: 600;
+  stroke: var(--color-page);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.theme-cv .cv-sw-swatch {
+  fill: var(--cv-lane, var(--cv-role));
+}
+
+.theme-cv .cv-sw-rule {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.theme-cv .cv-sw-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.theme-cv .cv-sw-axis-line,
+.theme-cv .cv-sw-tick-mark {
+  stroke: var(--chart-axis);
+  stroke-width: 1;
+}
+
+.theme-cv .cv-swimlanes .cv-sw-tick {
+  font-size: 12px;
+  fill: var(--color-text-muted);
+}
+
+.theme-cv .cv-swimlanes .cv-sw-tick.is-last {
+  font-weight: 600;
+  fill: var(--color-text-secondary);
+}
+
+.theme-cv .cv-sw-bar,
+.theme-cv .cv-sw-dot {
+  fill: var(--cv-lane, var(--cv-role));
+}
+
+/* Rough dates: a dashed edge, the inside open. */
+.theme-cv .cv-sw-ring {
+  fill: var(--color-page);
+  stroke: var(--cv-lane, var(--cv-role));
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.theme-cv .cv-sw-arrow {
+  fill: var(--cv-lane, var(--cv-role));
+}
+
+.theme-cv .cv-sw-star {
+  fill: var(--color-text);
+  stroke: var(--color-page);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+.theme-cv .cv-sw-mark {
+  cursor: pointer;
+}
+
+.theme-cv .cv-swimlanes .cv-sw-hit {
+  fill: transparent;
+}
+
+.theme-cv .cv-sw-mark:hover .cv-sw-label {
+  fill: var(--color-accent);
+  text-decoration: underline;
+}
+
+.theme-cv .cv-swimlanes:focus,
+.theme-cv .cv-sw-mark:focus {
+  outline: none;
+}
+
+.theme-cv .cv-sw-mark:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A label without room: one row up, over what came before it, on hover and focus. */
+.theme-cv .cv-sw-tip {
+  display: none;
+  pointer-events: none;
+}
+
+.theme-cv .cv-sw-mark:is(:hover, :focus) .cv-sw-tip {
+  display: inline;
+}
+
+.theme-cv .cv-sw-tip rect {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+/* The mark whose card is open beneath: a band behind it (a ring alone vanishes on the roles' bars,
+   which are near the ink in light mode and near the text colour in dark), and an ink edge. */
+.theme-cv .cv-swimlanes .cv-sw-mark.is-current .cv-sw-hit {
+  fill: var(--color-border);
+}
+
+.theme-cv .cv-sw-mark.is-current :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-ring) {
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+.theme-cv .cv-sw-mark.is-current .cv-sw-label {
+  text-decoration: underline;
+}
+
+/* A followed thread: its marks lit, the rest dimmed to 20% (opacity, so dark mode and forced
+   colours keep working). */
+.theme-cv .cv-swimlanes.is-following .cv-sw-mark.is-change:not(.is-lit),
+.theme-cv .cv-swimlanes.is-following .cv-sw-mark.is-role,
+.theme-cv .cv-swimlanes.is-following .cv-sw-mark.is-next {
+  opacity: 0.2;
+}
+
 /* --- Forced colours ----------------------------------------------------------------------------- */
 
 /* Lanes are told apart by their names and order, value by the star and its words, threads by the
    thread panel's text (contracts/timeline-ui.md *Forced colours*). Marks drawn by colour use
    CanvasText, the current one Highlight; boxes drawn by background keep a border. */
 @media (forced-colors: active) {
+  .theme-cv .cv-swimlanes text,
+  .theme-cv .cv-swimlanes .cv-sw-tick,
+  .theme-cv .cv-sw-bar,
+  .theme-cv .cv-sw-dot,
+  .theme-cv .cv-sw-arrow,
+  .theme-cv .cv-sw-star,
+  .theme-cv .cv-sw-swatch {
+    fill: CanvasText;
+  }
+
+  .theme-cv .cv-sw-ring,
+  .theme-cv .cv-sw-axis-line,
+  .theme-cv .cv-sw-tick-mark,
+  .theme-cv .cv-sw-rule {
+    stroke: CanvasText;
+  }
+
+  .theme-cv .cv-sw-grid {
+    stroke: GrayText;
+  }
+
+  .theme-cv .cv-sw-name {
+    stroke: Canvas;
+  }
+
+  .theme-cv .cv-sw-ring,
+  .theme-cv .cv-sw-tip rect {
+    fill: Canvas;
+  }
+
+  .theme-cv .cv-sw-star,
+  .theme-cv .cv-sw-tip rect {
+    stroke: CanvasText;
+  }
+
+  .theme-cv .cv-sw-mark.is-current :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-ring) {
+    stroke: Highlight;
+  }
+
+  .theme-cv .cv-sw-mark.is-current :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-arrow),
+  .theme-cv .cv-swimlanes .cv-sw-mark.is-current .cv-sw-label {
+    fill: Highlight;
+  }
+
+  .theme-cv .cv-sw-mark:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .theme-cv .cv-land-button {
+    border-color: ButtonText;
+  }
+
   .theme-cv .cv-mark-bar,
   .theme-cv .cv-mark-dot {
     stroke: CanvasText;

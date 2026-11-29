@@ -12,18 +12,16 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
   page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
-- **Spec 004, the interactive CV (2026-11-27):** planned and tasked (`specs/004-interactive-cv/tasks.md`,
-  119 tasks in seven slices, each its own PR). Slice 1, files and checks (T001–T038), is merged (#163).
-  **Slice 2, the page and the phone form (T039–T068), is in its PR**: the whole CV over made-up previews
-  at `/cv-preview/<state>/` as the phone drill (themes, a theme's changes, a card; roles, threads and next
-  as lists; hash routing and the trail), readable without scripts, in the visual CV's palette and fonts;
-  nothing a visitor sees changes (`DECISIONS.md`, 2026-11-27). Its PR asks the owner to confirm Q4, the
-  email (T067): if he changes it, make the change on that branch before it merges, as T067 says.
-  **Next: slice 3, the landscape form (T069–T084, with the show-and-confirm steps T082 and T083)**, with
-  `/speckit-implement` in a session opened from HQ's *career* stream, once slice 2's PR is merged. Build
-  the Chart skill first (`process/skill-candidates.yaml`, now 9 times: slice 2's strips and axis rows are
-  its newest precedents), and put the palette's values in the brief rather than naming a private source.
-  Slices 4 to 6 follow, one session each. Four picks the
+- **Spec 004, the interactive CV (2026-11-28):** planned and tasked (`specs/004-interactive-cv/tasks.md`,
+  119 tasks in seven slices, each its own PR). Slice 1, files and checks, is merged (#163); slice 2, the
+  page and the phone form, is merged (#164; its three boxes kept, `DECISIONS.md` 2026-11-28).
+  **Slice 3, the landscape form (T069–T084), is in its PR**: swimlanes from 1024 px over the made-up
+  previews, labels placed at build, the keyboard path, threads and zoom by role, with the `chart` skill
+  built first. Its PR asks the owner to confirm Q2, zoom by role (T082), and Q3, labels where they fit
+  (T083): if he changes either, make the change on that branch before it merges, as those tasks say.
+  **Next: slice 4, motion (T085–T088)**, with `/speckit-implement` in a session opened from HQ's *career*
+  stream, once slice 3's PR is merged. Motion doesn't show in screenshots, so its PR gives local steps.
+  Slices 5 and 6 follow, one session each. Four picks the
   owner made before he could see them are confirmed by eye in the slice that first shows them (T067,
   T082, T083, T095). Real CV text comes in only in slice 7, after the owner's sharing rules are
   re-checked (FR-023); until then, made-up text in `/cv-preview/<state>/` from
@@ -236,6 +234,16 @@ which took every entry up to then:
 - A brief that names a design source the subagent can't read ("the visual CV's palette", in a private
   repo) gets an invented substitute: copy the values the slice needs into the brief, or into the plan,
   before dispatch (spec 004 slice 2, 2026-11-27).
+- `String.prototype.replace` with a string replacement expands `$'`, `` $` `` and `$&`: a scripted edit
+  whose new text held a template literal ending in `$` spliced half a file into itself. Pass a function as
+  the replacement (spec 004 slice 3, 2026-11-28).
+- SVG in Chrome: a stroked shape's `getBoundingClientRect` leaves out the stroke, so Playwright calls a
+  stroked line "not visible"; text inside a `display: none` group still returns range boxes; and an
+  inline `<svg>` holding links becomes a Tab stop of its own unless it has `tabindex="-1"` (spec 004
+  slice 3, 2026-11-28).
+- Read the subagent's screenshots at the largest made-up state, not only the typical one: year lines
+  crossing long lane names showed only in `stress`, after every test had passed (spec 004 slice 3,
+  2026-11-28).
 
 ## Open questions
 

@@ -2,7 +2,9 @@
 // scripts*), over the made-up previews: every level renders in reading order (the overview, then each
 // list, then each card); every tile, row, "Back to themes" and "Follow this thread" link lands on an
 // id on the page; every card's text is there to read; the email reads in words with no mailto:; and
-// the page makes no request outside its own origin, with scripts off and on.
+// the page makes no request outside its own origin, with scripts off and on. From 1024 px (the desktop
+// project) the landscape picture shows in place of the overview, the lists and cards beneath it, its
+// marks plain links to the cards (T072; FR-014), the zooms and their controls hidden.
 import { expect, test, type Page } from '@playwright/test';
 import { loadCv } from '../../src/sections/cv/data/cv.ts';
 import { PREVIEW_STATES, previewStore } from '../fixtures/cv-preview/store.ts';
@@ -37,7 +39,15 @@ test.describe('with scripts off', () => {
       ];
       const levels = page.locator('#cv .cv-level');
       expect(await levels.evaluateAll((els) => els.map((el) => el.getAttribute('data-level')))).toEqual(expected);
-      for (const el of await levels.all()) await expect(el).toBeVisible();
+      // From 1024 px the picture stands in for the overview; below it, the picture is hidden.
+      const wide = page.viewportSize()!.width >= 1024;
+      const picture = page.locator('#cv [data-swimlanes]');
+      if (wide) await expect(picture).toBeVisible();
+      else await expect(picture).toBeHidden();
+      for (const el of await levels.all()) {
+        if (wide && (await el.getAttribute('data-level')) === 'cv') await expect(el).toBeHidden();
+        else await expect(el).toBeVisible();
+      }
 
       // Every in-page link lands on an id on the page; tiles, rows, "Back to themes" and "Follow this thread" among them.
       const hrefs = await page.locator('a[href^="#"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
@@ -48,11 +58,22 @@ test.describe('with scripts off', () => {
       await expect(page.locator('#cv .cv-follow a')).toHaveCount(t.threads.reduce((n, th) => n + th.changes.length, 0));
       for (const link of await page.locator('#cv .cv-follow a').all()) await expect(link).toHaveAttribute('href', /^#thread-/);
 
-      // A tile takes the reader to its list, and "Back to themes" back up.
+      // A tile takes the reader to its list; on the landscape form a mark to its card.
       const first = t.themes[0]!;
-      await page.locator(`#cv a.cv-tile[href="#theme-${first.theme.id}"]`).click();
-      await expect(page).toHaveURL(new RegExp(`#theme-${first.theme.id}$`));
-      await expect(page.locator(`#theme-${first.theme.id}`)).toBeInViewport();
+      if (wide) {
+        const change = first.changes.at(-1)!;
+        await expect(page.locator('#cv .cv-sw-layer:not(.is-shown)')).toHaveCount(t.roles.length);
+        for (const layer of await page.locator('#cv .cv-sw-layer:not(.is-shown)').all()) await expect(layer).toBeHidden();
+        await expect(page.locator('#cv [data-zoom-to]')).toHaveCount(t.roles.length);
+        for (const control of await page.locator('#cv [data-zoom-to], #cv .cv-land-bar button').all()) await expect(control).toBeHidden();
+        await picture.locator(`.is-shown a[href="#change-${change.id}"] .cv-sw-hit`).click();
+        await expect(page).toHaveURL(new RegExp(`#change-${change.id}$`));
+        await expect(page.locator(`#change-${change.id}`)).toBeInViewport();
+      } else {
+        await page.locator(`#cv a.cv-tile[href="#theme-${first.theme.id}"]`).click();
+        await expect(page).toHaveURL(new RegExp(`#theme-${first.theme.id}$`));
+        await expect(page.locator(`#theme-${first.theme.id}`)).toBeInViewport();
+      }
 
       // Every card's text is there to read.
       for (const change of t.changes) await expect(page.locator(`[data-cv-item="change:${change.id}"] [data-cv-field="card"]`)).toHaveText(change.item.card);

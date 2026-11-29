@@ -3,7 +3,8 @@
 // branch that never merges, then prints the Markdown for the PR body, linked by commit SHA (`gh`
 // can't attach images to a PR).
 //
-//   node scripts/process/screenshots.ts <path>[#hash][=<name>][,width=<px>][,height=<px>][,first-screen][,open][,nojs] ... [--build]
+//   node scripts/process/screenshots.ts <path>[#hash][=<name>][,width=<px>][,height=<px>][,desktop=<px>][,first-screen][,open][,nojs]
+//     [,hover=<selector>][,focus=<selector>][,click=<selector>] ... [--build]
 //     [--dist=<dir>] [--first-screen] [--no-dark] [--no-desktop] [--width=360] [--publish]
 //
 // - Serves dist/ itself (no `astro preview`, which a coding agent's session backgrounds and which
@@ -21,7 +22,11 @@
 //   every <details> on the page first (e.g. the story's chapter list shown open). `,nojs` shoots it with
 //   JavaScript off (what a reader without scripts sees). A path may end in a #hash (a drill level,
 //   e.g. /cv-preview/typical/#theme-theme-a): the shot waits until the page's script shows the element
-//   with that id, so each level is shot as a reader sees it. A full-page shot
+//   with that id, so each level is shot as a reader sees it. `,hover=`, `,focus=` and `,click=` (any
+//   number, applied in the order given, each to the first element the CSS selector matches, no commas
+//   in it) act on the page before the shot: a tooltip on hover, a mark focused, a card opened and a
+//   zoom chosen (spec 004 T076). `,desktop=<px>` sets the desktop shot's width (default 1280, e.g.
+//   1024 or 1920 for the CV's landscape form). A full-page shot
 //   loads every lazy image first. Pages taller than WebP's limit are cropped, and say so.
 // - Files go to spikes/screens/out/ (gitignored). --publish commits them with git plumbing (the
 //   working tree is untouched) to `<branch>-screens`, pushes, and prints the PR body's table. The
@@ -62,6 +67,7 @@ const targets = args
     const clean = path.endsWith('/') || extname(path) ? path : `${path}/`;
     const own = options.find((o) => o.startsWith('width='));
     const ownHeight = options.find((o) => o.startsWith('height='));
+    const ownDesktop = options.find((o) => o.startsWith('desktop='));
     return {
       path: clean,
       hash: hash ? `#${hash}` : '',
@@ -71,6 +77,12 @@ const targets = args
       firstScreen: options.includes('first-screen') || flag('first-screen'),
       open: options.includes('open'),
       noJs: options.includes('nojs'),
+      desktop: ownDesktop ? Number(ownDesktop.slice('desktop='.length)) : DESKTOP.width,
+      /** hover, focus and click, in the order given, before the shot. */
+      actions: options.flatMap((o) => {
+        const m = /^(hover|focus|click)=(.+)$/.exec(o);
+        return m ? [{ kind: m[1] as 'hover' | 'focus' | 'click', selector: m[2]! }] : [];
+      }),
     };
   });
 if (distArg && flag('build')) {
@@ -87,7 +99,7 @@ if (rewritten) {
   process.exit(2);
 }
 if (targets.length === 0) {
-  console.error('Usage: node scripts/process/screenshots.ts <path>[#hash][=<name>][,width=<px>][,height=<px>][,first-screen][,open][,nojs] ... [--build] [--dist=<dir>] [--first-screen] [--no-dark] [--no-desktop] [--desktop-dark] [--width=360] [--publish]');
+  console.error('Usage: node scripts/process/screenshots.ts <path>[#hash][=<name>][,width=<px>][,height=<px>][,desktop=<px>][,first-screen][,open][,nojs][,hover=<selector>][,focus=<selector>][,click=<selector>] ... [--build] [--dist=<dir>] [--first-screen] [--no-dark] [--no-desktop] [--desktop-dark] [--width=360] [--publish]');
   process.exit(2);
 }
 
@@ -169,11 +181,11 @@ interface Shot {
   cropped: boolean;
 }
 
-const variantsFor = (w: number, h = PHONE_HEIGHT) => [
+const variantsFor = (w: number, h = PHONE_HEIGHT, desktop = DESKTOP.width) => [
   { suffix: 'phone', viewport: { width: w, height: h }, scale: 2, scheme: 'light' as const },
   ...(flag('no-dark') ? [] : [{ suffix: 'phone-dark', viewport: { width: w, height: h }, scale: 2, scheme: 'dark' as const }]),
-  ...(flag('no-desktop') ? [] : [{ suffix: 'desktop', viewport: DESKTOP, scale: 1, scheme: 'light' as const }]),
-  ...(flag('desktop-dark') ? [{ suffix: 'desktop-dark', viewport: DESKTOP, scale: 1, scheme: 'dark' as const }] : []),
+  ...(flag('no-desktop') ? [] : [{ suffix: 'desktop', viewport: { ...DESKTOP, width: desktop }, scale: 1, scheme: 'light' as const }]),
+  ...(flag('desktop-dark') ? [{ suffix: 'desktop-dark', viewport: { ...DESKTOP, width: desktop }, scale: 1, scheme: 'dark' as const }] : []),
 ];
 const variants = variantsFor(width);
 
@@ -184,7 +196,7 @@ const browser = await chromium.launch();
 const shots: Shot[] = [];
 try {
   for (const target of targets) {
-    for (const v of variantsFor(target.width, target.height)) {
+    for (const v of variantsFor(target.width, target.height, target.desktop)) {
       const context = await browser.newContext({ viewport: v.viewport, deviceScaleFactor: v.scale, colorScheme: v.scheme, isMobile: false, javaScriptEnabled: !target.noJs });
       const page = await context.newPage();
       const response = await page.goto(`${base}${target.path}${target.hash}`, { waitUntil: 'load' });
@@ -199,6 +211,20 @@ try {
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       }
       if (target.open) await page.evaluate(() => document.querySelectorAll('details').forEach((details) => (details.open = true)));
+      // Hover, focus and click, in order (spec 004 T076): each on the first match, then two frames for
+      // the page's script. An element this width doesn't show (the CV's landscape form at phone width)
+      // is skipped, and the run says so.
+      for (const action of target.actions) {
+        const el = page.locator(action.selector).first();
+        if (!(await el.isVisible())) {
+          console.log(`  (${target.name}-${v.suffix}: no visible ${action.selector} to ${action.kind}; skipped)`);
+          continue;
+        }
+        if (action.kind === 'hover') await el.hover();
+        else if (action.kind === 'focus') await el.focus();
+        else await el.click();
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      }
       // A full-page shot doesn't scroll, so lazy images below the first screen would show as empty
       // boxes: load every image first (one that fails stays as the page shows it).
       if (!target.firstScreen) {
@@ -268,6 +294,8 @@ const label = (t: (typeof targets)[number]) => {
     ...(t.firstScreen && !flag('first-screen') ? ['first screen'] : []),
     ...(t.open ? ['details open'] : []),
     ...(t.noJs ? ['scripts off'] : []),
+    ...(t.desktop !== DESKTOP.width ? [`desktop ${t.desktop} px`] : []),
+    ...t.actions.map((a) => `${a.kind} ${a.selector}`),
   ];
   return `\`${t.path}${t.hash}\`${notes.length > 0 ? ` (${notes.join(', ')})` : ''}`;
 };

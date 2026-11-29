@@ -2662,3 +2662,71 @@ end. Add each new decision as a dated entry at the end, as it's made.
     drills. The skill gaps it found are fixed in the same PR (`pr-ready`'s verdict when the term search is
     skipped; `page-tests`, `gate-drill`, `preview-state`, `pr-screenshots`), and the Chart candidate
     counts up to 9 (the strips and axis rows, by hand).
+- **2026-11-28** — **Slice 2's three boxes kept** (#164, merged with them unticked). The owner, at the
+  next session's start: "SOrry, I mean to check them, so yes keep your recommendation" So the email
+  stays in words without scripts and a link with them, never joined in the HTML (Q4, T067); the visual
+  CV's palette stays the CV's own, with the three extra lane colours and the dark set; and the page's own
+  words stay as listed in the slice 2 entry above. `session-start.ts` lists #164 as settled.
+- **2026-11-28** — **Chart skill built** (skill candidate, 9 times by hand: the shared line, XY and bar
+  charts, the progress bar, and the CV's strips and axis rows): `.claude/skills/chart/`. It picks the form
+  from the precedents, keeps colour to the tokens (the dataviz series, the CV's lanes) with a contrast
+  test for each new one, places labels at build (HTML by percentage over a stretched SVG, or SVG text from
+  measured advance widths, deliberately wide), and makes the browser's overlap check the guarantee. Built
+  before spec 004 slice 3, whose brief names it. The candidate is removed from
+  `process/skill-candidates.yaml`.
+- **2026-11-28** — **Spec 004 slice 3, the landscape form** (T069–T081, made-up text only; nothing a
+  visitor sees changes: a deploy build has no `/cv/`). Choices made while building it:
+  - **Font metrics read from the font files** (T069): `scripts/gen-cv-metrics.ts` reads the installed
+    Inter Tight 400 and 600 WOFF 1 files with Node's zlib (`head`, `hhea`, `hmtx`, `cmap`), so no font
+    library and no browser is needed. None is a dependency of this project (`fontkitten` and
+    `opentype.js` in `node_modules` belong to other packages), so measuring in Playwright's Chromium was
+    the other way, and wasn't needed. Kerning is left out (it mostly narrows) and each estimate is widened
+    by 6% plus 2 units. `metrics.json` holds 231 characters at the label size, 13; a unit test fails while
+    it differs from what the script writes.
+  - **One SVG, 1000 units wide, stretched to the timeline's width** (about 950 to 1056 px from 1024 px
+    up), so text and marks scale together and the build's placement holds at every width. The time axis
+    runs from 8 to 850, "Where next" is a column from 878. The roles' lane comes first, then one per theme,
+    each with its name on a line of its own, 22-unit rows, and one spare row at its bottom for labels.
+  - **Labels where they fit** (owner decision 3, provisional until T083): in the mark's own row just after
+    it, kept 12 units clear of the next mark; otherwise as a caption in the row below, under the mark's
+    start, with nothing in that row from 24 units before it; otherwise no room, and the label shows one
+    row up on hover and focus (and is on the card and in the lists). The data model's "first row in its
+    lane" is read as those two rows: a label further away reads as another mark's. On the made-up
+    previews half of `typical`'s labels show on the whole career (29 of 58) and few of `stress`'s 72-character
+    ones, as that state means them to.
+  - **A role's zoom is a layer of its own, built at build** (owner decision 2, provisional until T082):
+    marks, labels and ticks for each role's years, and the script only swaps which layer shows. That
+    replaces T071's per-role positions as data attributes: the script holds no geometry at all, and the
+    browser's overlap test checks every layer. A zoom keeps the whole career's rows (zooming only widens
+    the gaps), so the picture's height stays; marks outside the role's years are left out, those crossing
+    an end are cut there.
+  - **Marks are filled rectangles and circles** with a clear rectangle the height of their row behind them
+    as the pointer's target. An SVG element's box leaves out its stroke, so a stroked line or a zero-length
+    round-capped dot (the strips' way, right for a stretched SVG) has no box for the tests to click or
+    measure; this SVG scales evenly, so circles stay round.
+  - **The keyboard**: the picture is one Tab stop (a roving tabindex) entered at the first role; left and
+    right move along a lane in time, up and down to the nearest mark in the next lane, Home and End to a
+    lane's ends; "Where next" is the last lane. The SVG carries `tabindex="-1"`: without it Chrome makes
+    the SVG itself a Tab stop before its first mark.
+  - **On the landscape form a card's parent is the picture**: the trail reads "Themes › <item>", and the
+    back control, the trail's "Themes" and Escape close the card, focus back on its mark. The lists still
+    open beneath the picture from their addresses. "Thread: <name>" with "Done", and "Whole career", sit
+    at the right of the timeline's heading, so showing them moves nothing.
+  - **Weight** (T072): `stress`'s built HTML is 44.4 KB gzip (589 KB raw), the SVG with its 13 layers
+    18.5 KB of it; with its CSS and script 51.8 KB of the page budget's 150 KB. The script is 2.6 KB gzip of
+    its 10 KB.
+  - **UI words** not from the career record: "Zoom to these years", "Whole career" and "Done" (the tasks
+    and contract), and the axis's month abbreviations ("Apr"); the rest were slice 2's ("Roles", "Where
+    next", "Thread: <name>", "Themes").
+  - **The review's fix**: in `stress` the year lines crossed the long lane names, since each layer drew
+    them after the names. Each layer's lines are now a group of their own (`cv-sw-gridlayer`, switched
+    with the layer) before the lanes, and the names carry a halo in the page colour.
+  - **Local Vitest broke during the review** (Node 24.15.0, Vitest 5.0.5): every unit file failed before
+    its first test with "Cannot read properties of undefined (reading 'config')", on `main`'s code too, a
+    few hours after the subagent's unit runs passed. Not this branch: the PR's checks (Node 22) decide,
+    and the local fault is left to the next maintenance session.
+  - **Cost**: implement subagent about **502k tokens**, 219 tool calls, 60 min (slice 2: 477k, 68 min).
+    The skill gaps it found are fixed in the same PR (`chart`: filled marks with hit rectangles, one
+    `<text>` per wrapped label, the roving tabindex and `tabindex="-1"` on the SVG, hidden text in the
+    overlap check, a band for the current mark, year lines before text; `page-tests`: a page with a
+    second form from a breakpoint; `pr-screenshots`: the new options).

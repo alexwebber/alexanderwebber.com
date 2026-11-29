@@ -20,6 +20,7 @@
     "approve-story": "node scripts/approve-story.ts",
     "import-cv": "node scripts/import-cv.ts",
     "compare-cv": "node scripts/compare-cv.ts",
+    "gen-cv-metrics": "node scripts/gen-cv-metrics.ts",
     "add-chapter-photo": "node scripts/add-chapter-photo.ts",
     "pretest": "npm run gen-types",
     "test": "vitest run",

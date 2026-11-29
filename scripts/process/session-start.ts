@@ -30,6 +30,7 @@ const SETTLED: Record<number, string> = {
   134: 'answered at the live check: still left-heavy on a wide screen, so the frame narrows (owner, 2026-11-07)',
   135: 'answered at the live check: the menu wrapped on Linux, fixed in #136 (2026-11-07)',
   136: 'answered at the live check: larger desktop text instead (owner, 2026-11-07)',
+  164: 'all three kept as recommended, owner at session start, 2026-11-28',
 };
 /** main's commits from before PRs began (2026-09), allowed by the main check. */
 const BOOTSTRAP_COMMITS = new Set(['cefdf9547b22d08c01530116f671e02701c5a171', 'ae630dcdb8f2d794c626343daba90364c48d8721']);

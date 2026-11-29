@@ -1,22 +1,33 @@
-// The phone drill (contracts/timeline-ui.md *The drill*; data-model.md *State*; T054). No library;
-// the whole script's budget is 10 KB gzip by the end of slice 4. Without it the page reads as linked
-// sections in order; with it, one level of the timeline shows at a time, routed on the hash:
+// The timeline's script (contracts/timeline-ui.md; data-model.md *State*; T054, T073, T074). No
+// library; the whole script's budget is 10 KB gzip by the end of slice 4. Without it the page reads as
+// linked sections in order, with the landscape picture from 1024 px; with it, one level of the
+// timeline shows at a time, routed on the hash:
 //
-//   #cv                          the overview
+//   #cv                          the overview (from 1024 px: the swimlanes, nothing beneath)
 //   #theme-<id>, #roles, #threads, #thread-<id>, #next          a list
 //   #change-<id>, #role-<id>, #next-<id>                        a card
 //   #change-<id>-in-<thread>     a change reached through its thread (never written as an href)
 //
-// The back control, the browser's back button and Escape each go up one level: a change's theme
-// list (or its thread, inside one), #roles for a role, #next for a next item, #cv for a list.
-// Going in, focus moves to the new level's heading; coming back out, it returns to the tile or row
-// that led in. Back and Escape use history.back() only when this script pushed the current entry
-// from that parent; otherwise they replace the entry, so a card opened from a shared link never
-// leaves the page. Previous and next replace the entry, so back still goes up a level. A hash that
-// isn't the timeline's (#main, #value-<id>) is left to the browser. A timeline-shaped hash with an
-// unknown id shows the overview.
+// The drill (below 1024 px): the back control, the browser's back button and Escape each go up one
+// level: a change's theme list (or its thread, inside one), #roles for a role, #next for a next item,
+// #cv for a list. Going in, focus moves to the new level's heading; coming back out, it returns to the
+// tile or row that led in. Back and Escape use history.back() only when this script pushed the
+// current entry from that parent; otherwise they replace the entry, so a card opened from a shared
+// link never leaves the page. Previous and next replace the entry, so back still goes up a level. A
+// hash that isn't the timeline's (#main, #value-<id>) is left to the browser. A timeline-shaped hash
+// with an unknown id shows the overview.
 //
-// Also: the contact block's email in words becomes a mailto: link (owner decision 4, provisional).
+// The landscape form (from 1024 px; FR-011 to FR-013): a mark is a link to its card's address, so
+// activating it opens the card beneath the picture, focus on the card's heading. The trail, the back
+// control and Escape close a card back to the picture, focus on the card's mark. "Follow this thread"
+// lights the thread's marks and dims the rest until "Done" or Escape; a role's card zooms the picture
+// to the role's years ("Zoom to these years") until "Whole career" or Escape. Escape steps out one
+// thing at a time: an open card, then a followed thread, then a zoom. The picture is one stop for
+// Tab: it enters at the first item; left and right move in time along a lane, up and down between
+// lanes, Home and End to a lane's ends, Enter opens. The thread and the zoom are kept in memory only.
+// Every position comes from the build (each zoom is a layer of its own): nothing is measured here.
+//
+// Also: the contact block's email in words becomes a mailto: link (owner decision 4).
 // Nothing is stored and nothing is sent.
 
 interface Route {
@@ -32,6 +43,7 @@ interface Route {
 
 const OVERVIEW = '#cv';
 const SHAPE = /^#(cv|roles|threads|next|(theme|thread|change|role|next)-.+)$/;
+const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
 
 const section = document.querySelector<HTMLElement>('[data-cv-timeline]');
 if (section) start(section);
@@ -57,6 +69,10 @@ function start(root: HTMLElement): void {
   const crumbs = root.querySelector<HTMLElement>('[data-crumbs]')!;
   const trail = crumbs.querySelector<HTMLElement>('[data-trail]')!;
   const back = crumbs.querySelector<HTMLButtonElement>('[data-back]')!;
+  const wide = matchMedia('(min-width: 64rem)');
+  const picture = root.querySelector<SVGSVGElement>('[data-swimlanes]');
+  /** The landscape form is showing. */
+  const landscape = () => wide.matches && picture !== null;
 
   // Links that read differently once the script runs: a change in a thread opens inside it.
   for (const link of root.querySelectorAll<HTMLAnchorElement>('a[data-to]')) link.setAttribute('href', link.dataset.to!);
@@ -78,9 +94,12 @@ function start(root: HTMLElement): void {
     return { hash: OVERVIEW, level: overview, heading: sectionHeading };
   }
 
-  /** The parent level's hash. */
+  const isCard = (r: Route) => r.level.classList.contains('cv-card');
+
+  /** The parent level's hash: on the landscape form a card's is the picture. */
   function parentOf(r: Route): string | undefined {
     if (r.hash === OVERVIEW) return undefined;
+    if (landscape() && isCard(r)) return OVERVIEW;
     if (r.thread) return `#${r.thread}`;
     const parent = r.level.dataset.parent;
     if (parent) return `#${parent}`;
@@ -118,34 +137,123 @@ function start(root: HTMLElement): void {
     back.setAttribute('aria-label', `Back to ${name(chain.at(-2)!)}`);
   }
 
+  // --- The picture's marks: the shown layer's, then the next column's ---------------------------------
+
+  const threadBar = root.querySelector<HTMLElement>('[data-thread-bar]');
+  const threadName = root.querySelector<HTMLElement>('[data-thread-name]');
+  const zoomBar = root.querySelector<HTMLElement>('[data-zoom-bar]');
+
+  /** The lanes of marks a reader can reach now, each in time order. */
+  function lanes(): SVGAElement[][] {
+    if (!picture) return [];
+    const groups = [...picture.querySelectorAll<SVGGElement>('.cv-sw-layer.is-shown .cv-sw-marks, .cv-sw-next')];
+    const from = (a: SVGAElement) => Number(a.dataset.from ?? 0);
+    return groups.map((g) => [...g.querySelectorAll<SVGAElement>(':scope > a.cv-sw-mark')].sort((a, b) => from(a) - from(b))).filter((lane) => lane.length > 0);
+  }
+
+  /** The one mark in the Tab order. */
+  function rove(to: SVGAElement | undefined): void {
+    if (!picture) return;
+    for (const mark of picture.querySelectorAll<SVGAElement>('a.cv-sw-mark')) mark.setAttribute('tabindex', mark === to ? '0' : '-1');
+  }
+
+  /** The shown mark of a card's item (by its heading's id), if the picture has one. */
+  const markOf = (id: string) => picture?.querySelector<SVGAElement>(`.cv-sw-layer.is-shown a[href="#${CSS.escape(id)}"], .cv-sw-next a[href="#${CSS.escape(id)}"]`) ?? undefined;
+
+  /** Where Tab enters the picture: the mark it left from, if it's still shown, else the first. */
+  function resetRove(prefer?: SVGAElement): void {
+    const all = lanes().flat();
+    rove(prefer && all.includes(prefer) ? prefer : all[0]);
+  }
+
+  /** Swapping layers: focus on a hidden mark moves to the same item's mark, or the first. */
+  function keepFocus(): void {
+    const active = document.activeElement;
+    if (!picture || !(active instanceof SVGAElement) || !picture.contains(active) || active.getClientRects().length > 0) return;
+    const same = markOf((active.getAttribute('href') ?? '').slice(1)) ?? lanes()[0]?.[0];
+    if (same) {
+      rove(same);
+      same.focus({ preventScroll: true });
+    }
+  }
+
+  let thread: string | undefined;
+  let zoomed = '';
+
+  function follow(id: string | undefined): void {
+    if (!picture || id === thread) return;
+    thread = id;
+    picture.classList.toggle('is-following', Boolean(id));
+    for (const mark of picture.querySelectorAll<SVGAElement>('a.cv-sw-mark')) mark.classList.toggle('is-lit', Boolean(id) && mark.dataset.thread === id);
+    if (threadBar && threadName) {
+      threadBar.hidden = !id;
+      threadName.textContent = id ? `Thread: ${(byId(id)?.textContent ?? '').trim()}` : '';
+    }
+  }
+
+  function zoom(role: string): void {
+    if (!picture) return;
+    const prefer = document.activeElement instanceof SVGAElement ? (document.activeElement.getAttribute('href') ?? '') : '';
+    zoomed = role;
+    for (const layer of picture.querySelectorAll<SVGGElement>('.cv-sw-layer, .cv-sw-gridlayer')) layer.classList.toggle('is-shown', layer.dataset.zoom === role);
+    if (zoomBar) zoomBar.hidden = !role;
+    keepFocus();
+    resetRove(markOf(prefer.slice(1)) ?? (current && isCard(current) ? markOf(current.heading.id) : undefined));
+  }
+
+  /** After a bar's control hides itself: focus the open card's heading, else the picture. */
+  function refocus(): void {
+    const target = current && current.hash !== OVERVIEW ? current.heading : (lanes().flat().find((m) => m.getAttribute('tabindex') === '0') ?? sectionHeading);
+    target.focus({ preventScroll: true });
+  }
+
   let current: Route | undefined;
 
   /** Shows a level; returns where focus went, if it moved. */
-  function show(r: Route, from: Route | undefined): HTMLElement | undefined {
+  function show(r: Route, from: Route | undefined): HTMLElement | SVGAElement | undefined {
     for (const level of root.querySelectorAll<HTMLElement>('.cv-level.is-current')) level.classList.remove('is-current');
     r.level.classList.add('is-current');
-    if (r.level.classList.contains('cv-card')) {
+    if (isCard(r)) {
       const inThread = Boolean(r.thread);
       for (const el of r.level.querySelectorAll<HTMLElement>('[data-thread-only]')) el.hidden = !inThread;
       for (const el of r.level.querySelectorAll<HTMLElement>('[data-home-only]')) el.hidden = inThread;
     }
+    if (picture) {
+      for (const mark of picture.querySelectorAll('a.cv-sw-mark.is-current')) mark.classList.remove('is-current');
+      if (isCard(r)) for (const mark of picture.querySelectorAll(`a.cv-sw-mark[href="#${CSS.escape(r.heading.id)}"]`)) mark.classList.add('is-current');
+      if (landscape() && r.thread) follow(r.thread);
+    }
     fillCrumbs(r);
     current = r;
     if (!from || from.hash === r.hash) return undefined;
-    // Coming back out: focus the tile or row that leads to where we were.
+    // Coming back out: focus the tile or row that leads to where we were, or on the landscape form
+    // the mark of the card that closed.
     if (parentOf(from) === r.hash) {
-      const into = [...r.level.querySelectorAll<HTMLAnchorElement>('a[href]')].find((a) => a.getAttribute('href') === from.hash);
+      const into =
+        landscape() && r.hash === OVERVIEW
+          ? markOf(from.heading.id)
+          : [...r.level.querySelectorAll<HTMLAnchorElement>('a[href]')].find((a) => a.getAttribute('href') === from.hash);
       if (into) {
+        if (into instanceof SVGAElement) rove(into);
         into.focus({ preventScroll: true });
-        into.scrollIntoView({ block: 'center' });
+        into.scrollIntoView({ block: landscape() ? 'nearest' : 'center' });
         return into;
       }
     }
     r.heading.focus({ preventScroll: true });
+    reveal(r);
+    return r.heading;
+  }
+
+  /** Scrolls a level into view: the section's top on the drill, the card beneath the picture on the landscape form. */
+  function reveal(r: Route): void {
+    if (landscape() && r.hash !== OVERVIEW) {
+      r.level.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     const top = root.getBoundingClientRect().top;
     if (top < 0) root.scrollIntoView({ block: 'start' });
     else if (r.heading.getBoundingClientRect().bottom > window.innerHeight) r.heading.scrollIntoView({ block: 'nearest' });
-    return r.heading;
   }
 
   /** Goes to a timeline hash: pushed from here, or replacing this entry (previous and next). */
@@ -172,7 +280,20 @@ function start(root: HTMLElement): void {
 
   root.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = (event.target as Element).closest?.('a[href^="#"]');
+    const target = event.target as Element;
+    const control = target.closest?.('button');
+    if (control && root.contains(control)) {
+      if (control.matches('[data-zoom-to]')) zoom(control.getAttribute('data-zoom-to')!);
+      else if (control.matches('[data-zoom-out]')) {
+        zoom('');
+        refocus();
+      } else if (control.matches('[data-thread-done]')) {
+        follow(undefined);
+        refocus();
+      }
+      return;
+    }
+    const link = target.closest?.('a[href^="#"]');
     if (!link || !root.contains(link)) return;
     const hash = link.getAttribute('href')!;
     if (!route(hash)) return;
@@ -181,12 +302,49 @@ function start(root: HTMLElement): void {
   });
   back.addEventListener('click', up);
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !current || current.hash === OVERVIEW) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || !current) return;
     const active = document.activeElement;
     if (active && active !== document.body && !root.contains(active)) return;
-    event.preventDefault();
-    up();
+    if (current.hash !== OVERVIEW) {
+      event.preventDefault();
+      up();
+    } else if (landscape() && thread) {
+      event.preventDefault();
+      follow(undefined);
+    } else if (landscape() && zoomed) {
+      event.preventDefault();
+      zoom('');
+    }
   });
+
+  // The picture's keys: one Tab stop, arrows within and between lanes.
+  picture?.addEventListener('keydown', (event) => {
+    const mark = (event.target as Element).closest?.('a.cv-sw-mark');
+    if (!ARROWS.includes(event.key) || !(mark instanceof SVGAElement) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const all = lanes();
+    const li = all.findIndex((lane) => lane.includes(mark));
+    if (li === -1) return;
+    const lane = all[li]!;
+    const at = lane.indexOf(mark);
+    const x = Number(mark.dataset.from ?? 0);
+    const nearest = (other: SVGAElement[]) => other.reduce((best, m) => (Math.abs(Number(m.dataset.from ?? 0) - x) < Math.abs(Number(best.dataset.from ?? 0) - x) ? m : best));
+    const to =
+      event.key === 'ArrowLeft' ? lane[at - 1]
+      : event.key === 'ArrowRight' ? lane[at + 1]
+      : event.key === 'Home' ? lane[0]
+      : event.key === 'End' ? lane.at(-1)
+      : event.key === 'ArrowUp' ? (all[li - 1] && nearest(all[li - 1]!))
+      : all[li + 1] && nearest(all[li + 1]!);
+    event.preventDefault();
+    if (!to) return;
+    rove(to);
+    to.focus();
+  });
+  picture?.addEventListener('focusin', (event) => {
+    const mark = (event.target as Element).closest?.('a.cv-sw-mark');
+    if (mark instanceof SVGAElement) rove(mark);
+  });
+
   // On the browser's back and forward the browser itself then focuses and scrolls to the address's
   // element (a level heading is focusable), after this handler: put focus back where show() put it.
   const onHistory = () => {
@@ -197,21 +355,24 @@ function start(root: HTMLElement): void {
       setTimeout(() => {
         if (document.activeElement === target) return;
         target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: target === r.heading ? 'nearest' : 'center' });
+        target.scrollIntoView({ block: target === r.heading || landscape() ? 'nearest' : 'center' });
       });
     }
   };
   window.addEventListener('popstate', onHistory);
   window.addEventListener('hashchange', onHistory);
 
+  resetRove();
   document.documentElement.classList.add('cv-ready');
   const first = route(location.hash);
   if (first) {
     show(first, undefined);
     if (first.hash !== OVERVIEW || location.hash === OVERVIEW) {
-      // The section's top, so the trail and the level's label above its heading are in view too.
+      // The section's top, so the trail and the level's label above its heading are in view too; on
+      // the landscape form, the card beneath the picture.
       first.heading.focus({ preventScroll: true });
-      root.scrollIntoView({ block: 'start' });
+      if (landscape() && first.hash !== OVERVIEW) reveal(first);
+      else root.scrollIntoView({ block: 'start' });
     }
   } else {
     show(route(OVERVIEW)!, undefined);

@@ -210,8 +210,8 @@ for (const width of WIDTHS) {
 }
 
 test('tiles sit in two columns from 768 to 1023 px and one at 375, the axis labels apart', async ({ page }) => {
-  // 1280: the drill shows at every width until slice 3 brings the landscape form (the axis labels met there).
-  for (const [width, columns] of [[768, 2], [1023, 2], [1280, 2], [375, 1]] as const) {
+  // From 1024 px the landscape form shows instead (tests/e2e/cv-landscape.spec.ts).
+  for (const [width, columns] of [[768, 2], [1023, 2], [375, 1]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await open(page, 'typical');
     const lefts = await level(page).locator('.cv-tiles').first().locator('a.cv-tile').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().left))).size);
