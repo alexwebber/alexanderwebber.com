@@ -152,7 +152,7 @@ if (!suitesArg) {
       step(`npm test (${forVitest.length} files changed)`, 'npm test');
     } else if (forVitest.length > 0) {
       const files = forVitest.map((file) => `"${file}"`).join(' ');
-      if (step('vitest related', `node scripts/gen-types.ts && node node_modules/vitest/vitest.mjs related --run ${files}`)) {
+      if (step('vitest related', `node scripts/gen-types.ts && node scripts/process/vitest.ts related --run ${files}`)) {
         const affected = /Affected\s+(.+)/.exec(lastOutput)?.[1] ?? (/No affected test files/.test(lastOutput) ? 'no test files' : undefined);
         if (affected) console.log(`      ${affected.trim()}`);
       }
