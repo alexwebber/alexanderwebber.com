@@ -2785,3 +2785,14 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `scripts/process/vitest.ts`, which passes it an upper-case path (a no-op on Linux). From `c:\` the
     full suite then passed: 56 files, 1,631 tests. A bare `npx vitest` from `c:\` still fails. Remove the
     wrapper once Vitest ships a fix.
+  - **The landing test "Donate is on a 360 x 640 first screen" no longer depends on the data's age.** It
+    failed whenever a branch was built on data over 12 hours old (slice 3's first run, 28 Nov): the
+    built-in out-of-date notice pushed Donate to 625–669 px. The test now answers the live freshness
+    check with a fresh time and waits for the notice to hide, as it does on the real site, then measures.
+    Checked on a build with two-day-old data: it fails without the change and passes with it.
+  - **The live site did show the notice on 28 Nov:** PR #164's merge deployed at 20:18 UTC from a
+    `refresh.json` last updated at 08:17:27, just over 12 hours, so until the 00:20 data deploy every
+    Running page's HTML carried "These figures may be out of date". The freshness script hid it for
+    visitors with JavaScript once its call returned (Refresh kept succeeding); without JavaScript, or
+    before the call returned, it showed. Any deploy more than 12 hours after the last data commit does
+    the same.

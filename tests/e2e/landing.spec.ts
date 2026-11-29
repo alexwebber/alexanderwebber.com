@@ -253,10 +253,19 @@ test.describe('on a phone (SC-001, FR-073)', () => {
   // and CI's Linux font, the widest (Donate ended at 609 px there when this was set, against 582 on
   // Windows). Real phones' fonts (Roboto, San Francisco) measured about the same as Windows'. If this
   // fails, don't loosen it: the layout changed, so ask the owner.
+  // The build shows the out-of-date notice when the branch's data is over 12 hours old, and it pushes
+  // Donate down. The live freshness check hides it on the real site, so the test answers that check
+  // with a fresh time and waits for the notice to go: the layout measured is the usual one, whatever
+  // the age of the data the branch was built on.
   test('Donate is on a 360 x 640 first screen, with 24 px to spare', async ({ page }, testInfo) => {
     test.skip(!hasCard, 'the focus race has no published campaign');
+    const fresh = new Date(Date.now() - 3_600_000).toISOString().replace(/\.\d+Z$/, 'Z');
+    await page.route('**/running/api/freshness', (route) =>
+      route.fulfill({ json: { intervals: { last_success_at: fresh }, generated_at: fresh } }),
+    );
     await page.setViewportSize({ width: 360, height: 640 });
     await open(page);
+    await expect(page.locator('[data-stale-notice]').first()).toBeHidden();
     await page.evaluate(() => document.fonts.ready);
     const donate = page.locator('.fundraising-card').getByRole('link', { name: 'Donate on JustGiving', exact: true });
     const box = (await donate.boundingBox())!;
