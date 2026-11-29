@@ -2796,3 +2796,7 @@ end. Add each new decision as a dated entry at the end, as it's made.
     visitors with JavaScript once its call returned (Refresh kept succeeding); without JavaScript, or
     before the call returned, it showed. Any deploy more than 12 hours after the last data commit does
     the same.
+  - **Owner's pick (29 Nov): deploy builds take the last success from the live freshness endpoint**, so a
+    merge never ships a false notice, while a real outage (Refresh failing for over 12 hours) still shows
+    it and moves Donate down. Not "notice below Donate" or both: a real outage should be seen first.
+    Built in a later maintenance session.
