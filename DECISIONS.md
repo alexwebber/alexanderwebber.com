@@ -2730,6 +2730,39 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `<text>` per wrapped label, the roving tabindex and `tabindex="-1"` on the SVG, hidden text in the
     overlap check, a band for the current mark, year lines before text; `page-tests`: a page with a
     second form from a breakpoint; `pr-screenshots`: the new options).
+- **2026-11-29** — **Spec 005, Writing** (`specs/005-writing/spec.md`). The blog becomes **Writing**, a
+  professional section built alongside the interactive CV rather than after it, and public as soon as
+  possible (owner, 2026-11-27: "a simple construct to build, so let's get cracking and aim for it being
+  public ASAP"). Its first strand is *Agentic Perspectives*: a weekly brief and a living "where it's
+  heading" page revised monthly, with the owner's own posts beside them. The design was settled on
+  27 Nov: the agent drafts and the owner approves (Principle VIII); a script with no AI fetches an
+  allowlist of sources into a store, and the drafting agent reads only that, has no web tools and can
+  only open a PR; the agent researches the sources, the owner prunes them, and the pipeline reviews
+  them monthly. Two question rounds on 29 Nov, every pick the recommended option:
+  - **First public:** the section, a short intro and the first brief, drafted in a local session; the
+    weekly schedule next, the living page within the first month. The owner added: the strand should
+    keep them learning what the industry is doing and turn up chances to improve their other projects
+    (software-factory, their CV), "looking for opportunities to bring my various workstreams together".
+  - **Where those chances go:** privately, outside this repository: a merged brief is read there for
+    what it could mean for their projects. When they adopt something, a later brief may say so in a short
+    public *What I'm trying* line (FR-014).
+  - **A plain note on every brief** that an AI agent drafted it from the listed sources and they edited and
+    approved it (FR-013).
+  - **Their take on every brief:** the agent proposes one, flagged for them to rewrite in their words, and
+    the brief can't publish until they have (FR-012).
+  - **Following:** a feed, and a LinkedIn post drafted with each brief. The LinkedIn post waits for their
+    profile, which isn't set up yet ("phase 2 / blocked until that's ready"; FR-031). No email list.
+  - **Rhythm:** the draft lands early Friday; a draft still open when the next is drafted is closed and
+    its still-relevant items carry over (FR-017, FR-018).
+  - **Size:** three to five items, about a five-minute read, each with what happened, why it matters
+    and its sources (FR-008, FR-009).
+  - **The agent's call, not asked:** the fetched text is kept privately, outside this repository and
+    the site (FR-025). The repository is public (Principle VI) and the text belongs to its authors, so
+    the site publishes only the approved pieces, quoting at most 30 words from any one source in a brief
+    (FR-011). The plan picks the private store. Writing is listed on the home page and open to search
+    engines from launch, has the CV's look, and has no comments.
+  - **Spec order:** Writing now runs beside spec 004, ahead of the family-admin tool (which lives in its
+    own repository anyway).
 - **2026-11-29** — **Slice 3 merged (#165) with both boxes kept**: zoom by role (Q2, T082) and labels
   where they fit (Q3, T083), as recommended; the roles' labels are judged again on real text in slice 7.
   After the merge: 11 PR checks and main's Gate and deploy green, `/` and `/running/` answer 200 (nothing

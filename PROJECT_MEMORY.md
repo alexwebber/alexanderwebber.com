@@ -66,9 +66,16 @@ read on demand (search it for the topic at hand); this file keeps what's next an
     Martlets story extended `VOICE.md`, 2026-11-10.)
 - **Spec order** (owner, 2026-11-07, replacing 2026-11-01's): **1. the CV:** a CV document first,
   drafted from a private single source of truth (`alexwebber/career`) that also feeds the site's CV
-  page and a LinkedIn profile; then the CV page as spec 004, unlisted at first. **2. the private
-  family-admin tool**, in its own repo, not this site (details in the agent's local memory).
-  **3. the blog**, its own spec.
+  page and a LinkedIn profile; then the CV page as spec 004, unlisted at first. **2. Writing (the
+  blog), spec 005, alongside spec 004** (owner, 2026-11-27: public as soon as possible). The private
+  family-admin tool lives in its own repo, not this site (details in the agent's local memory).
+- **Spec 005, Writing (2026-11-29):** specified (`specs/005-writing/spec.md`; the answers in
+  `DECISIONS.md`). **Next: `/speckit-plan`**, in a session opened from HQ's *content* stream, once the
+  spec's PR is merged. The plan picks the private store for fetched source text (FR-025: never in
+  this repository), the scheduled runner and what a weekly draft costs in usage, the fetch job, and
+  how the checks refuse an unconfirmed take (FR-012) and links outside the stored items (FR-010). The
+  starting source list is researched and pruned outside this repo before the first fetch. The
+  drafting eval suite's first post example is the Martlets story, anonymised (below).
 - **The career SSOT (private):** facts are marked `[draft]`, `[confirmed]` or `[approved]`, each with
   its source; work sources come through the repo's `briefs/`, run by the owner at work, outputs in
   `C:\temp\career-sources\` (raw files never committed anywhere). Its PRs follow the house rule.
