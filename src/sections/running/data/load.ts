@@ -3,6 +3,7 @@
 // validates every file against schemas/ on first use and throws DataValidationError (failing the
 // build with the FR-070 file/entry/field message) on any problem. Results are memoised per store.
 import sectionSchema from '../../../../schemas/owner/section.schema.json' with { type: 'json' };
+import { later, liveFreshness } from './live.ts';
 import { perStore } from './memo.ts';
 import { JsonFileStore, type RunningStore, type SectionSettings } from './store/index.ts';
 
@@ -58,7 +59,10 @@ const settings = perStore(async (from): Promise<Settings> => {
 });
 
 export interface Freshness {
-  /** The last successful fetch as known at build time (refresh.json); undefined before the first publish. */
+  /**
+   * The last successful fetch as known at build time: refresh.json's, or the live site's when a deploy
+   * build read a later one (live.ts). Undefined before the first publish.
+   */
   lastSuccessAt: string | undefined;
   staleAfterHours: number;
 }
@@ -70,5 +74,5 @@ export function buildFreshness(from: RunningStore = runningStore()): Promise<Fre
 
 const freshness = perStore(async (from): Promise<Freshness> => {
   const [refresh, s] = await Promise.all([from.getRefreshRecord(), sectionSettings(from)]);
-  return { lastSuccessAt: refresh?.sources.intervals.last_success_at_build, staleAfterHours: s.stale_after_hours };
+  return { lastSuccessAt: later(refresh?.sources.intervals.last_success_at_build, liveFreshness().running), staleAfterHours: s.stale_after_hours };
 });

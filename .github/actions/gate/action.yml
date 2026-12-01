@@ -24,6 +24,12 @@ inputs:
     description: R2 bucket holding state/run-ids.json
     required: false
     default: ''
+  live-freshness:
+    description: >-
+      'true' for a build that deploys: read the live site's freshness first, so pages never ship a
+      false out-of-date notice (scripts/live-freshness.ts). PR builds leave it off.
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -55,6 +61,15 @@ runs:
     - name: Check section boundaries
       shell: bash
       run: npm run check-boundaries
+
+    - name: Read the live freshness (deploy builds)
+      if: inputs.live-freshness == 'true'
+      shell: bash
+      # Never fails: a route that doesn't answer leaves the committed value in place, with a notice.
+      run: |
+        file="$RUNNER_TEMP/live-freshness.json"
+        node scripts/live-freshness.ts "$file"
+        echo "LIVE_FRESHNESS_FILE=$file" >> "$GITHUB_ENV"
 
     - name: Build (astro check + astro build)
       shell: bash

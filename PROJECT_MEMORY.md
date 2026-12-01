@@ -45,16 +45,17 @@ read on demand (search it for the topic at hand); this file keeps what's next an
 - **`/pr-ready` runs only the touched files' tests by default (2026-11-25):** the PR's checks run
   the full suites; `--suites` is for what CI can't cover (the skill says when).
 - **Next session (here):** work in this repo comes from HQ's *maintenance* stream: the recurring
-  site-upkeep task, designed after HQ's cloud-sessions review. astro 7.4.13 and maplibre-gl 6.19.0
-  are routine bumps with no security alert: skipped. Sessions open in `C:\Projects\hq`. Nothing
-  from the career repo comes into this repo before the owner approves that exact text.
+  site-upkeep task, designed after HQ's cloud-sessions review. Releases of Astro (the framework) and
+  key libraries are adopted, not skipped as routine (the owner's rule): Astro 7.4.13 and MapLibre GL
+  6.20.0 went in on 1 Dec; Satori 0.64 waits until about 8 Dec to settle (four releases in two days).
+  Deploy builds take freshness from the live site since 1 Dec (`DECISIONS.md`). Sessions open in
+  `C:\Projects\hq`. Nothing from the career repo comes into this repo before the owner approves that
+  exact text.
 - **The Martlets story is live** (2026-11-10, #141) on the site and JustGiving. When the CV & Blog
   work specifies its drafting eval suite, its first example is this story, anonymised (owner, #141;
   the draft is in `C:\temp\story-draft.md`).
 - **At reviews** (fold in, never as chores):
   - Offer a fresh Garmin training-status and predictions reading.
-  - 002 T118 (to about 1 Dec 2026): note donation times the owner mentions, to compare with the
-    bot's commit times.
   - 002 T119: check the site's figures match JustGiving's; the tally is **2 of 10**.
 - **The journey story (003):**
   - **Private files:** answers and every approval `C:\temp\journey-answers.md` (its privacy rules at
