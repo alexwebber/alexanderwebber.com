@@ -241,7 +241,7 @@ function unlistedState(dist: string) {
     noindex: /<meta name="robots" content="noindex">/.test(page),
     pdfHeader: /^\/cv\/\*\.pdf\n {2}X-Robots-Tag: noindex$/m.test(headers),
     imageHeader: /^\/og\/cv\.png\n {2}X-Robots-Tag: noindex$/m.test(headers),
-    inSitemap: sitemap.includes('https://alexanderwebber.com/cv/'),
+    inSitemap: new Set([...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])).has('https://alexanderwebber.com/cv/'),
     linking,
   };
 }
