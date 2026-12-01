@@ -6,6 +6,7 @@
 import { today as londonToday } from '../../../shared/format/dates.ts';
 import { campaignPhase, campaignProgress, storyParagraphs, type CampaignPhase, type CampaignProgress } from '../domain/fundraising.ts';
 import { raceResult, type RaceResult } from '../domain/races.ts';
+import { later, liveReadAt } from './live.ts';
 import { runningStore, sectionSettings } from './load.ts';
 import { perStoreAndDay } from './memo.ts';
 import type { Campaign, CampaignFigures, CampaignStory, OwnerData, Run, RunningStore, UpcomingRace } from './store/index.ts';
@@ -17,7 +18,7 @@ export interface CampaignView {
   race: Pick<UpcomingRace, 'name' | 'date'>;
   /** The current figures: the file's last point. */
   figures: CampaignPoint;
-  /** When the figures were last seen to match JustGiving, as known at build time. */
+  /** When the figures were last seen to match JustGiving, as known at build time (the live site's, when a deploy build read a later one). */
   lastReadAt: string;
   /** Oldest first, one a day. */
   points: CampaignPoint[];
@@ -77,7 +78,7 @@ function campaignView(campaign: Campaign, { race, state }: CampaignRace, file: C
     campaign,
     race,
     figures,
-    lastReadAt: file.last_read_at,
+    lastReadAt: later(file.last_read_at, liveReadAt(campaign.id)),
     points: file.points,
     ...(progress ? { progress } : {}),
     finished,

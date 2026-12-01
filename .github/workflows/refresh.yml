@@ -329,6 +329,8 @@ jobs:
           r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
           r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           r2-bucket: ${{ secrets.R2_BUCKET }}
+          # The deploy job ships this build: take freshness from the live site (DECISIONS.md 2026-11-29).
+          live-freshness: 'true'
 
       # Only reached when the gate passed. Any change outside the published tree (a generated file
       # that isn't gitignored, a tool rewriting owner data) fails the run before anything is kept.
