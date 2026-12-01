@@ -12,18 +12,16 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
   page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
-- **Spec 004, the interactive CV (2026-11-28):** planned and tasked (`specs/004-interactive-cv/tasks.md`,
-  119 tasks in seven slices, each its own PR). Slice 1, files and checks, is merged (#163); slice 2, the
-  page and the phone form, is merged (#164; its three boxes kept, `DECISIONS.md` 2026-11-28).
-  **Slice 3, the landscape form (T069–T084), is in its PR**: swimlanes from 1024 px over the made-up
-  previews, labels placed at build, the keyboard path, threads and zoom by role, with the `chart` skill
-  built first. Its PR asks the owner to confirm Q2, zoom by role (T082), and Q3, labels where they fit
-  (T083): if he changes either, make the change on that branch before it merges, as those tasks say.
-  **Next: slice 4, motion (T085–T088)**, with `/speckit-implement` in a session opened from HQ's *career*
-  stream, once slice 3's PR is merged. Motion doesn't show in screenshots, so its PR gives local steps.
-  Slices 5 and 6 follow, one session each. Four picks the
-  owner made before he could see them are confirmed by eye in the slice that first shows them (T067,
-  T082, T083, T095). Real CV text comes in only in slice 7, after the owner's sharing rules are
+- **Spec 004, the interactive CV (2026-11-29):** planned and tasked (`specs/004-interactive-cv/tasks.md`,
+  119 tasks in seven slices, each its own PR). Slices 1 to 3 are merged (#163, #164, #165; every box kept
+  as recommended, `DECISIONS.md`). **Slice 4, motion (T085–T088), is in its PR**: the draw-in on both
+  forms, slides, a card's rise and a zoom's fade, all CSS the script starts, none with reduced motion.
+  Its PR asks the owner one box: a wheel or a touch pan doesn't skip the draw-in (T086 listed the
+  wheel). If he changes it, make the change on that branch before it merges.
+  **Next: slice 5, downloads (T089–T096)**, with `/speckit-implement` in a session opened from HQ's
+  *career* stream, once slice 4's PR is merged; it shows Q7 ("Last updated") to confirm. Then slice 6,
+  polish and graduation. Of the four picks the owner made before he could see them, three are confirmed
+  (T067, T082, T083) and the last, "Last updated" (T095), is shown in slice 5. Real CV text comes in only in slice 7, after the owner's sharing rules are
   re-checked (FR-023); until then, made-up text in `/cv-preview/<state>/` from
   `tests/fixtures/cv-export/<state>/`. Use counts (US6) are built outside this repo. The CV's paper forms
   are done in the private career repo; nothing comes here before the owner approves that exact text.

@@ -13,15 +13,17 @@ interface Props {
   label: string;
   /** A mark drawn as the current one (a thread's strip on a card). */
   current?: string;
+  /** The draw-in's wait before this strip grows, in seconds (the overview's tiles, staggered). */
+  delay?: number;
 }
 
-const { strip, label, current } = Astro.props;
+const { strip, label, current, delay } = Astro.props;
 const ROW = 8;
 const height = Math.max(strip.rows, 1) * ROW;
 const fixed = (v: number) => Number((v * 1000).toFixed(1));
 ---
 
-<svg class="cv-strip" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none" role="img" aria-label={label} style={`height: ${height}px`}>
+<svg class="cv-strip" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none" role="img" aria-label={label} style={`height: ${height}px${delay ? `; --cv-delay: ${delay}s` : ''}`}>
   {
     strip.marks.map((mark) => {
       const y = mark.row * ROW + ROW / 2;

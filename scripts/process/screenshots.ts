@@ -28,6 +28,8 @@
 //   zoom chosen (spec 004 T076). `,desktop=<px>` sets the desktop shot's width (default 1280, e.g.
 //   1024 or 1920 for the CV's landscape form). A full-page shot
 //   loads every lazy image first. Pages taller than WebP's limit are cropped, and say so.
+// - Shots are taken with reduced motion, so a page's movement (the CV's draw-in, its slides) never
+//   lands half-way in a still: each shows the finished state a reader settles on.
 // - Files go to spikes/screens/out/ (gitignored). --publish commits them with git plumbing (the
 //   working tree is untouched) to `<branch>-screens`, pushes, and prints the PR body's table. The
 //   side branch stays after the merge, so the merged PR's images keep working. It triggers no
@@ -197,7 +199,7 @@ const shots: Shot[] = [];
 try {
   for (const target of targets) {
     for (const v of variantsFor(target.width, target.height, target.desktop)) {
-      const context = await browser.newContext({ viewport: v.viewport, deviceScaleFactor: v.scale, colorScheme: v.scheme, isMobile: false, javaScriptEnabled: !target.noJs });
+      const context = await browser.newContext({ viewport: v.viewport, deviceScaleFactor: v.scale, colorScheme: v.scheme, reducedMotion: 'reduce', isMobile: false, javaScriptEnabled: !target.noJs });
       const page = await context.newPage();
       const response = await page.goto(`${base}${target.path}${target.hash}`, { waitUntil: 'load' });
       if (response?.status() !== 200) throw new Error(`${target.path} answered ${response?.status()}`);
