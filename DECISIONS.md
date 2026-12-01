@@ -2856,3 +2856,14 @@ end. Add each new decision as a dated entry at the end, as it's made.
     carried both notices visible without the live file, and both hidden with "Last updated 1 Dec 2026,
     12:17" and "Figures updated 1 Dec 2026, 12:17" with it. Unit tests cover the parsing, a failing
     route and the loaders; the SC-003 stale drill builds without the file, as before.
+- **2026-12-01** — **T118 done: fundraising's SC-002 met over November** (99.7% within 3 hours).
+  - **Measured from the Refresh history**, since the owner mentioned no donation times in reviews: for
+    every minute of 1–30 Nov (UTC), the wait until a donation made then would show, taken as the end
+    of the deploy of the first Refresh run whose JustGiving read started after that minute and
+    succeeded (a changed figure commits and deploys in that run). From each run's jobs (`gh api`): 466
+    completed runs, 386 with a successful read, 80 skipped by the guard. No read-failure or Refresh
+    alert issue was raised in November.
+  - **Result:** within 3 hours 99.71% of the month (the bar is 95%); median wait 1.0 h, 95th
+    percentile 1.9 h. The only waits over 3 hours came from two 4-hour gaps between reads (9 Nov
+    16:17–20:17 and 12 Nov 20:17–00:17), the longest wait 4.05 h. The 30-minute "refresh now" limit was
+    met on 1 Nov (1 min 56 s). The trigger is removed and T118 ticked.
