@@ -59,7 +59,10 @@ is [`src/shared/README.md`](../../shared/README.md).
   watch didn't record it (FR-048).
 - **Stale data says so.** "Last updated" and the stale notice are decided at build time, then
   corrected by the freshness script. If `/running/api/freshness` fails, the build-time text
-  stays (FR-005/006/074). The SC-003 drill (`tests/e2e/stale.spec.ts`) builds a scratch copy of
+  stays (FR-005/006/074). A build that deploys (Gate on `main`, Refresh) first reads both live
+  freshness routes (`scripts/live-freshness.ts`) and takes the later of each and the committed value,
+  so a merge long after the last data commit doesn't ship a false notice; a real outage leaves the live
+  value old too, and the notice shows. If the live routes don't answer, the committed values stand. The SC-003 drill (`tests/e2e/stale.spec.ts`) builds a scratch copy of
   the site with 7-day-old freshness and checks the gate passes, every Running page carries the
   notice in its HTML, and a 503 or no JS keeps the build-time text.
 - **A missing page is the site's own 404** (`src/pages/404.astro`, served with a 404 status by
@@ -309,8 +312,9 @@ only: no provider, no client JavaScript, no "Last updated" (it isn't a data view
 - `components/SectionLayout.astro`: the layout for every Running page. Shared `Base` in the warm
   Running theme (`styles/theme.css`), the section nav from the route registry, the page heading,
   Garmin attribution (below) and "Last updated".
-- `components/LastUpdated.astro`: FR-005/006. It shows the build-time value from `refresh.json`,
-  then fetches the live one from `/running/api/freshness`.
+- `components/LastUpdated.astro`: FR-005/006. It shows the build-time value from `refresh.json`
+  (or the live site's, in a deploy build: `data/live.ts`), then fetches the live one from
+  `/running/api/freshness`.
 - `data/store/`: Running's store (contracts/storage.md). `running-store.ts` is the `RunningStore`
   interface, `json-file-store.ts` implements it over `data/running/`, `files.ts` maps each file
   to its schema and loads it, and `schemas.ts` lists the schemas (`RUNNING_SCHEMAS`), whose types

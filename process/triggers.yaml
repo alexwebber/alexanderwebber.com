@@ -6,10 +6,6 @@
 #   - due: YYYY-MM-DD   # first day it's due
 #     task: what to do, and where the details are
 
-- due: 2026-12-01
-  task: >-
-    002 T118 (SC-002): the month of timing ends. Summarise how each bot commit's time compared
-    with the donation times the owner mentioned in reviews, and record the result.
 - due: 2027-04-05
   task: >-
     002 T120 (quickstart.md §13): check the card's and page's change of form after Brighton on the

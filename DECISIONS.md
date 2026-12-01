@@ -2839,3 +2839,31 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `reuseExistingServer`, so the first test run tested `main`'s build. This session's runs used a
     temporary config on another port; worth a check in `pr-ready` that the server on 4321 serves this
     checkout's `dist/`.
+- **2026-12-01** — **Deploy builds take freshness from the live site** (the owner's pick of 29 Nov, built).
+  - **How:** the gate action has a `live-freshness` input, on for the two builds that deploy (Gate on a
+    push to `main`, Refresh's publish job) and off for PRs. It runs `scripts/live-freshness.ts`, which
+    reads `/running/api/freshness` and `/running/api/fundraising-freshness` (three tries each), keeps
+    each value only if it is a UTC timestamp no more than 5 minutes in the future, and writes them to a
+    file named in `LIVE_FRESHNESS_FILE`. The Running loaders (`data/live.ts`) then take the later of the
+    committed value and the live one, for "Last updated" and for each campaign's "Figures updated".
+  - **Why it's safe:** these are the same values the pages' own scripts fetch after load, so the HTML now
+    says what a visitor with JavaScript sees a moment later. A real outage leaves the live value old too,
+    so the notice still shows and moves Donate down. A route that doesn't answer leaves the committed
+    value, with a notice in the run's log; the step never fails the gate.
+  - **Fundraising too:** the owner's pick named the running notice, but "Figures updated" and its notice
+    lag the same way (a read that matches makes no commit), so the change covers both.
+  - **Checked:** a build with the committed times aged 14 hours (running) and 28 hours (fundraising)
+    carried both notices visible without the live file, and both hidden with "Last updated 1 Dec 2026,
+    12:17" and "Figures updated 1 Dec 2026, 12:17" with it. Unit tests cover the parsing, a failing
+    route and the loaders; the SC-003 stale drill builds without the file, as before.
+- **2026-12-01** — **T118 done: fundraising's SC-002 met over November** (99.7% within 3 hours).
+  - **Measured from the Refresh history**, since the owner mentioned no donation times in reviews: for
+    every minute of 1–30 Nov (UTC), the wait until a donation made then would show, taken as the end
+    of the deploy of the first Refresh run whose JustGiving read started after that minute and
+    succeeded (a changed figure commits and deploys in that run). From each run's jobs (`gh api`): 466
+    completed runs, 386 with a successful read, 80 skipped by the guard. No read-failure or Refresh
+    alert issue was raised in November.
+  - **Result:** within 3 hours 99.71% of the month (the bar is 95%); median wait 1.0 h, 95th
+    percentile 1.9 h. The only waits over 3 hours came from two 4-hour gaps between reads (9 Nov
+    16:17–20:17 and 12 Nov 20:17–00:17), the longest wait 4.05 h. The 30-minute "refresh now" limit was
+    met on 1 Nov (1 min 56 s). The trigger is removed and T118 ticked.

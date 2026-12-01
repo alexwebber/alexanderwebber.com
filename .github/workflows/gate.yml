@@ -31,6 +31,8 @@ jobs:
           r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
           r2-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           r2-bucket: ${{ secrets.R2_BUCKET }}
+          # Pushes to main deploy this build: take freshness from the live site (DECISIONS.md 2026-11-29).
+          live-freshness: ${{ github.event_name == 'push' }}
 
       - name: Keep the gated build for deploy
         if: github.event_name == 'push'
