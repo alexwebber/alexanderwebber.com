@@ -15,9 +15,11 @@ import '../styles/cv.css';
 
 interface Props {
   cv: CvView;
+  /** Where the PDFs are served (default `/cv/`); a preview passes its own folder. */
+  downloadBase?: string;
 }
 
-const { cv } = Astro.props;
+const { cv, downloadBase = '/cv/' } = Astro.props;
 ---
 
 <Base title={cv.page.title} description={cv.page.description} image="/og/site.png" imageAlt="Alexander Webber: running, training and the road to Brighton Marathon 2027." theme="theme-cv">
@@ -27,5 +29,5 @@ const { cv } = Astro.props;
     {!cv.page.listed && <meta name="robots" content="noindex" />}
     <script is:inline>document.documentElement.classList.add('cv-js');</script>
   </Fragment>
-  <CvBlocks cv={cv} />
+  <CvBlocks cv={cv} downloadBase={downloadBase} />
 </Base>

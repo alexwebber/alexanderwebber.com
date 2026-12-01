@@ -12,7 +12,7 @@
 // Every `when` form appears in typical and stress.
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { exportItem, exportPage, letters, lorem, minimalPdf, SOURCE, APPROVED_ON, writeExport } from '../../helpers/cv.ts';
+import { exportItem, exportPage, letters, lorem, minimalPdf, SOURCE, APPROVED_ON, writeExport, type PdfLine } from '../../helpers/cv.ts';
 
 const HERE = import.meta.dirname;
 type Value = Record<string, unknown>;
@@ -40,13 +40,42 @@ function when(n: number, from: number): string {
   }
 }
 
+/** A paragraph of made-up words wrapped at about `width` characters, one PdfLine each. */
+function wrapped(seed: number, words: number, width = 72): PdfLine[] {
+  const lines: PdfLine[] = [];
+  let line = '';
+  for (const word of `${lorem(seed, words)}.`.split(' ')) {
+    if (line && line.length + 1 + word.length > width) {
+      lines.push({ text: line });
+      line = word;
+    } else line = line ? `${line} ${word}` : word;
+  }
+  if (line) lines.push({ text: line });
+  return lines;
+}
+
+// T093: real extractable text, so the PDF check reads something: a heading, section headings and
+// paragraphs, and one word hyphenated across a line end, which unpdf keeps as written
+// (tests/unit/cv-pdf.test.ts reads these headings back).
+const PLAIN_HEADINGS = ['A made-up plain CV', 'Made-up experience', 'Made-up education'];
+const PLAIN_LINES: PdfLine[] = [
+  { text: PLAIN_HEADINGS[0]!, size: 20 },
+  { text: PLAIN_HEADINGS[1]!, size: 14 },
+  ...wrapped(901, 40),
+  { text: 'Lorem ipsum dolor sit amet, the made-up consec-' },
+  { text: 'tetur of a made-up role, sed do eiusmod tempor.' },
+  { text: PLAIN_HEADINGS[2]!, size: 14 },
+  ...wrapped(902, 24),
+];
+const VISUAL_LINES: PdfLine[] = [{ text: 'A made-up visual CV', size: 20 }, { text: 'Made-up change types', size: 14 }, ...wrapped(903, 30)];
 const PDFS = {
-  'pdfs/alexander-webber-cv.pdf': minimalPdf({ text: 'A made-up plain CV for the previews', title: 'A made-up CV' }),
-  'pdfs/alexander-webber-cv-visual.pdf': minimalPdf({ text: 'A made-up visual CV for the previews', title: 'A made-up visual CV' }),
+  'pdfs/alexander-webber-cv.pdf': minimalPdf({ text: PLAIN_LINES, title: 'A made-up CV' }),
+  'pdfs/alexander-webber-cv-visual.pdf': minimalPdf({ text: VISUAL_LINES, title: 'A made-up visual CV' }),
 };
+// The block shows "PDF" after each title, so the titles don't say it.
 const DOWNLOADS = [
-  { kind: 'plain', file: 'alexander-webber-cv.pdf', title: 'The plain CV (PDF)', path: 'pdfs/alexander-webber-cv.pdf', approved_on: APPROVED_ON },
-  { kind: 'visual', file: 'alexander-webber-cv-visual.pdf', title: 'The visual CV (PDF)', path: 'pdfs/alexander-webber-cv-visual.pdf', approved_on: APPROVED_ON },
+  { kind: 'plain', file: 'alexander-webber-cv.pdf', title: 'The plain CV', path: 'pdfs/alexander-webber-cv.pdf', approved_on: APPROVED_ON },
+  { kind: 'visual', file: 'alexander-webber-cv-visual.pdf', title: 'The visual CV', path: 'pdfs/alexander-webber-cv-visual.pdf', approved_on: APPROVED_ON },
 ];
 
 function blocks(stories: number, paragraphLength?: number): Value[] {

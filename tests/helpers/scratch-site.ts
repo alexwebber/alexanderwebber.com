@@ -16,7 +16,7 @@ import { checkBoundaries } from '../../scripts/check-boundaries.ts';
 import { checkLinks } from '../../scripts/check-links.ts';
 import { scanImages } from '../../scripts/scan-images.ts';
 import { scanPrivacy } from '../../scripts/scan-privacy.ts';
-import { validateData } from '../../scripts/validate-data.ts';
+import { validateData, validatePdfs } from '../../scripts/validate-data.ts';
 import { formatIssue } from '../../src/shared/storage/errors.ts';
 import type { TempRepo } from './temp-repo.ts';
 
@@ -178,7 +178,7 @@ export async function runGate(root: string, options: { build?: boolean; today?: 
     return false;
   };
 
-  const issues = validateData(root, { today: options.today });
+  const issues = [...validateData(root, { today: options.today }), ...(await validatePdfs(root, { today: options.today }))];
   run.warnings = issues.filter((i) => i.severity === 'warning').map(formatIssue);
   if (!step('validate-data', issues.filter((i) => i.severity === 'error').map(formatIssue))) return run;
   if (!step('scan-images', (await scanImages(root)).map((f) => `${f.file}: ${f.message}`))) return run;

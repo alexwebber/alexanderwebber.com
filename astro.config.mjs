@@ -14,7 +14,8 @@ import cv from './src/sections/cv/integration.ts';
 // tests/a11y/fundraising.spec.ts), /story-preview/<state>/, the journey story page over made-up
 // chapters, before the real story is in the repo (tests/e2e/story.spec.ts, tests/a11y/story.spec.ts),
 // and /cv-preview/<state>/, the CV page over made-up CVs imported from tests/fixtures/cv-export/
-// (tests/e2e/cv-phone.spec.ts, tests/e2e/cv-noscript.spec.ts, tests/a11y/cv.spec.ts).
+// (tests/e2e/cv-phone.spec.ts, tests/e2e/cv-noscript.spec.ts, tests/a11y/cv.spec.ts), with each
+// state's made-up PDFs at /cv-preview/<state>/<file>.
 // Deploy builds never set it.
 /** @type {import('astro').AstroIntegration} */
 const shellPreview = {
@@ -31,6 +32,7 @@ const shellPreview = {
       injectRoute({ pattern: '/fundraising-preview/[state]', entrypoint: './tests/fixtures/fundraising-preview/[state].astro' });
       injectRoute({ pattern: '/story-preview/[state]', entrypoint: './tests/fixtures/story-preview/[state].astro' });
       injectRoute({ pattern: '/cv-preview/[state]', entrypoint: './tests/fixtures/cv-preview/[state].astro' });
+      injectRoute({ pattern: '/cv-preview/[state]/[file]', entrypoint: './tests/fixtures/cv-preview/download.ts' });
     },
   },
 };

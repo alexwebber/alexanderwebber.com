@@ -367,13 +367,17 @@ function start(root: HTMLElement): void {
 
   // On the browser's back and forward the browser itself then focuses and scrolls to the address's
   // element (a level heading is focusable), after this handler: put focus back where show() put it.
+  // Only that move is undone: a key pressed in between (Escape, then Tab at once) has moved focus on
+  // from show()'s place, and it stays where the reader took it.
   const onHistory = () => {
     const r = route(location.hash);
     if (!r || r.hash === current?.hash) return;
     const target = show(r, current);
     if (target) {
       setTimeout(() => {
-        if (document.activeElement === target) return;
+        const active = document.activeElement;
+        const browsers = !active || active === document.body || (active.id !== '' && `#${active.id}` === location.hash);
+        if (active === target || !browsers) return;
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: target === r.heading || landscape() ? 'nearest' : 'center' });
       });

@@ -174,7 +174,7 @@ describe('the sentinel: no message quotes CV text', () => {
   ];
 
   for (const [name, plant] of cases) {
-    it(`${name}: validateCv, CvStore, importCv and compareCv never print it`, () => {
+    it(`${name}: validateCv, CvStore, importCv and compareCv never print it`, async () => {
       const exp = sentinelExport();
       plant(exp);
       const out: string[] = [];
@@ -192,8 +192,8 @@ describe('the sentinel: no message quotes CV text', () => {
       out.push(...validateCv(repo.root).map(formatIssue));
 
       const from = writeExport(join(repo.root, 'export'), exp, smallPdfs());
-      out.push(...importCv({ from, rulesChecked: '2026-12-01', dryRun: true }).lines);
-      out.push(...importCv({ from, rulesChecked: '2026-11-01', dryRun: true }).lines);
+      out.push(...(await importCv({ from, rulesChecked: '2026-12-01', dryRun: true })).lines);
+      out.push(...(await importCv({ from, rulesChecked: '2026-11-01', dryRun: true })).lines);
 
       const html = `<title>${SENTINEL} other</title><div data-cv-item="change:change-a"><p data-cv-field="card">${SENTINEL} other</p></div><div data-cv-item="change:change-x"></div>`;
       out.push(...compareCv(html, exp).map(differenceLine));

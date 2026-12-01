@@ -5,9 +5,9 @@
 //   node scripts/import-cv.ts --from=<export.json> --rules-checked=<YYYY-MM-DD> [--dry-run] [--root=<dir>]
 //
 // 1. Validates the export against schemas/cv/export.schema.json.
-// 2. Refuses: an item without approved_on; a phone number in any text (PDF text comes in slice 5,
-//    T090); text over budget; a dangling reference; a thread with fewer than two changes; a change,
-//    role or next item without a card; months outside the as_of year; an export without
+// 2. Refuses: an item without approved_on; a phone number in any text, or in a PDF's text or
+//    metadata, or a PDF that can't be read (src/sections/cv/pdf.ts); text over budget; a dangling
+//    reference; a thread with fewer than two changes; a change, role or next item without a card; months outside the as_of year; an export without
 //    page.sharing_rules_confirmed, and --rules-checked earlier than it (FR-023); and anything else
 //    the CV's own files would fail (their schemas and the rules across items), checked on the files
 //    as they would be written, before anything is.
@@ -41,7 +41,7 @@ import {
   type CvDownloadFile,
 } from '../src/sections/cv/data/store/files.ts';
 import { itemSha256, type CvKind } from '../src/sections/cv/domain/hashes.ts';
-import { crossItemIssues } from '../src/sections/cv/validate.ts';
+import { crossItemIssues, pdfIssues } from '../src/sections/cv/validate.ts';
 import type { CvExport } from '../src/sections/cv/data/store/index.ts';
 import { isMain } from './lib/walk.ts';
 
@@ -88,7 +88,7 @@ function locateInExport(value: unknown, path: (string | number)[]): Omit<Refusal
 const TIMELINE_LISTS: [keyof CvExport['timeline'], CvKind][] = [['themes', 'theme'], ['threads', 'thread'], ['roles', 'role'], ['changes', 'change'], ['next', 'next']];
 
 /** Runs the import. Never throws for a refused export: `ok` is false and `lines` say why. */
-export function importCv(options: ImportOptions): ImportResult {
+export async function importCv(options: ImportOptions): Promise<ImportResult> {
   const root = resolve(options.root ?? REPO);
   const fromPath = resolve(options.from);
   const refusals: Refusal[] = [];
@@ -137,6 +137,9 @@ export function importCv(options: ImportOptions): ImportResult {
     if (!`${path}${sep}`.startsWith(`${exportDir}${sep}`) || !existsSync(path)) refuse(DOWNLOADS_FILE, itemName('download', d, i), 'path', "isn't a file beside the export");
     else pdfs.set(d.file, readFileSync(path));
   });
+  // Each PDF's text and metadata (FR-019): a phone number or an unreadable file, named by the file it would be written to.
+  const present = exp.downloads.filter((d) => pdfs.has(d.file)).map((d) => ({ kind: d.kind, path: `${DOWNLOADS_DIR}/${d.file}` }));
+  for (const issue of await pdfIssues(present, (path) => pdfs.get(path.slice(DOWNLOADS_DIR.length + 1))!)) refuse(issue.file, issue.entry, issue.field, issue.message);
 
   // 3. The files as they would be written, through the CV's own schemas and rules.
   const source = exp.source;
@@ -171,7 +174,7 @@ export function importCv(options: ImportOptions): ImportResult {
       page: files[PAGE_FILE] as CvData['page'],
       blocks: (files[BLOCKS_FILE] as { blocks: CvData['blocks'] }).blocks,
       timeline: files[TIMELINE_FILE] as CvData['timeline'],
-      downloads: (files[DOWNLOADS_FILE] as { downloads: CvDownloadFile[] }).downloads.map((d) => ({ ...d, path: `${DOWNLOADS_DIR}/${d.file}` })),
+      downloads: (files[DOWNLOADS_FILE] as { downloads: CvDownloadFile[] }).downloads.map((d) => ({ ...d, path: `${DOWNLOADS_DIR}/${d.file}`, size: pdfs.get(d.file)?.length ?? 0 })),
     };
     for (const issue of crossItemIssues(data)) refuse(issue.file, issue.entry, issue.field, issue.message);
   }
@@ -220,7 +223,7 @@ function at(value: unknown, key: string): unknown {
   return value !== null && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined;
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const from = arg('from');
   const rulesChecked = arg('rules-checked');
@@ -228,9 +231,9 @@ function main(): void {
     console.error('usage: node scripts/import-cv.ts --from=<export.json> --rules-checked=<YYYY-MM-DD> [--dry-run] [--root=<dir>]');
     process.exit(2);
   }
-  const result = importCv({ from, rulesChecked, dryRun: process.argv.includes('--dry-run'), root: arg('root') });
+  const result = await importCv({ from, rulesChecked, dryRun: process.argv.includes('--dry-run'), root: arg('root') });
   for (const out of result.lines) (result.ok ? console.log : console.error)(out);
   if (!result.ok) process.exit(1);
 }
 
-if (isMain(import.meta.url)) main();
+if (isMain(import.meta.url)) await main();

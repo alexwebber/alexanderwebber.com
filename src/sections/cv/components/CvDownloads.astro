@@ -1,0 +1,41 @@
+---
+// The downloads block (contracts/routes.md *Downloads block*; FR-018; owner decision 7, provisional
+// until the owner confirms it in slice 5's PR): each present PDF with its title as the link text,
+// "PDF", its size in KB and "Last updated <d Mon yyyy>" from its approval date. A kind with no file
+// is left out (validation warns), and with none there's no block. This is the only "Last updated" on
+// the page. Each entry is the download's canonical occurrence for scripts/compare-cv.ts.
+import { formatDate } from '../../../shared/format/dates.ts';
+import type { CvDownloadFile } from '../data/store/index.ts';
+
+interface Props {
+  downloads: CvDownloadFile[];
+  /** Where the files are served: `/cv/` on the site, `/cv-preview/<state>/` in a preview. */
+  base: string;
+}
+
+const { downloads, base } = Astro.props;
+const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
+---
+
+{
+  downloads.length > 0 && (
+    <section class="cv-block cv-downloads" aria-labelledby="cv-downloads-heading">
+      <h2 id="cv-downloads-heading">Downloads</h2>
+      <ul class="cv-download-list" role="list">
+        {downloads.map((download) => (
+          <li data-cv-item={`download:${download.kind}`}>
+            <a href={`${base}${download.file}`} type="application/pdf" data-cv-field="title">
+              {download.title}
+            </a>
+            <span class="cv-download-meta">
+              <span class="cv-download-size">PDF, {kb(download.size)}</span>{' '}
+              <span class="cv-download-date">
+                Last updated <time datetime={download.approved.date}>{formatDate(download.approved.date)}</time>
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

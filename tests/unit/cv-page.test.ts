@@ -3,8 +3,9 @@
 // over small made-up CVs written for one case each: the blocks in FR-002's order with the pitch
 // before the timeline wherever it sits in the file; every anchor once; every in-page link resolving;
 // every compared field marked (compare-cv finds no difference); no phone number; the email in words
-// and never joined; LinkedIn only when set; noindex only while unlisted; one h1; text escaped; no
-// "Last updated"; and the axis's last tick naming as_of's month in words (the page's data date,
+// and never joined; LinkedIn only when set; noindex only while unlisted; one h1; text escaped; the
+// downloads block (T092: each PDF's title, size and "Last updated" date, the page's only one; none
+// without PDFs; a missing PDF left out); and the axis's last tick naming as_of's month in words (the page's data date,
 // constitution Principle V). Browser checks are in tests/e2e/cv-phone.spec.ts,
 // tests/e2e/cv-noscript.spec.ts and tests/a11y/cv.spec.ts. All text is made up.
 import { readFileSync } from 'node:fs';
@@ -17,7 +18,8 @@ import { loadCv, type CvView } from '../../src/sections/cv/data/cv.ts';
 import { CvStore, type CvExport } from '../../src/sections/cv/data/store/index.ts';
 import { findPhone } from '../../src/sections/cv/domain/phone.ts';
 import { PREVIEW_STATES, previewStore, type PreviewState } from '../fixtures/cv-preview/store.ts';
-import { smallExport, writeCv } from '../helpers/cv.ts';
+import { formatDate } from '../../src/shared/format/dates.ts';
+import { smallExport, smallPdfs, writeCv } from '../helpers/cv.ts';
 import { stripTags } from '../helpers/html.ts';
 import { REPO_ROOT, tempRepo, type TempRepo } from '../helpers/temp-repo.ts';
 
@@ -38,15 +40,13 @@ async function render(cv: CvView): Promise<string> {
 }
 
 const exportOf = (state: PreviewState) => JSON.parse(readFileSync(join(REPO_ROOT, 'tests/fixtures/cv-export', state, 'export.json'), 'utf8')) as CvExport;
-/** The export without its downloads, which come in slice 5. */
-const withoutDownloads = (exp: CvExport): CvExport => ({ ...exp, downloads: [] });
 
 /** A small made-up CV written with real approvals, after `plant` edits its export. */
-function small(plant: (exp: CvExport) => void = () => {}): { cv: CvView; exp: CvExport } {
+function small(plant: (exp: CvExport) => void = () => {}, pdfs = smallPdfs()): { cv: CvView; exp: CvExport } {
   const exp = smallExport();
   plant(exp);
   repo = tempRepo();
-  writeCv(repo.root, exp);
+  writeCv(repo.root, exp, pdfs);
   return { cv: loadCv(new CvStore(repo.root, REPO_ROOT))!, exp };
 }
 
@@ -54,6 +54,8 @@ const ids = (html: string) => [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m
 const count = (html: string, pattern: RegExp) => html.match(new RegExp(pattern.source, 'g'))?.length ?? 0;
 /** The page's text, tags dropped, scripts and styles out (the shared scanner: a regex trips CodeQL). */
 const text = (html: string) => stripTags(html);
+/** The downloads block's HTML, or undefined when there's none. */
+const downloadsBlock = (html: string) => /<section class="cv-block cv-downloads"[\s\S]*?<\/section>/.exec(html)?.[0];
 
 describe.each(PREVIEW_STATES)('the %s preview', (state) => {
   let html: string;
@@ -63,8 +65,8 @@ describe.each(PREVIEW_STATES)('the %s preview', (state) => {
     html = await render(cv);
   });
 
-  it("marks every compared field: compare-cv finds no difference with the export (downloads aside, slice 5)", () => {
-    expect(compareCv(html, withoutDownloads(exportOf(state))).map(differenceLine)).toEqual([]);
+  it('marks every compared field: compare-cv finds no difference with the export', () => {
+    expect(compareCv(html, exportOf(state)).map(differenceLine)).toEqual([]);
   });
 
   it('has every anchor of contracts/routes.md exactly once', () => {
@@ -128,8 +130,27 @@ describe.each(PREVIEW_STATES)('the %s preview', (state) => {
     expect(html).toMatch(new RegExp(`<h1 class="cv-name" data-cv-field="name">${cv.page.name}</h1>`));
   });
 
-  it('says "Last updated" nowhere (owner decision 7)', () => {
-    expect(text(html)).not.toMatch(/last updated/i);
+  it('lists each PDF with its title, "PDF", its size and its approval date, after the contact block (T092)', () => {
+    const block = downloadsBlock(html);
+    if (cv.downloads.length === 0) {
+      expect(block).toBeUndefined();
+      return;
+    }
+    expect(html.indexOf('class="cv-block cv-downloads"')).toBeGreaterThan(html.indexOf('class="cv-block cv-contact"'));
+    const entries = [...block!.matchAll(/<li data-cv-item="download:([a-z]+)">([\s\S]*?)<\/li>/g)];
+    expect(entries.map((m) => m[1])).toEqual(cv.downloads.map((d) => d.kind));
+    for (const [i, d] of cv.downloads.entries()) {
+      const entry = entries[i]![2]!;
+      expect(entry).toContain(`<a href="/cv/${d.file}" type="application/pdf" data-cv-field="title">${d.title}</a>`);
+      expect(text(entry).replace(/\s+/g, ' ').trim()).toBe(`${d.title} PDF, ${Math.max(1, Math.round(d.size / 1024))} KB Last updated ${formatDate(d.approved.date)}`);
+      expect(entry).toContain(`<time datetime="${d.approved.date}">`);
+    }
+  });
+
+  it('says "Last updated" only in the downloads block, once per PDF (owner decision 7)', () => {
+    const block = downloadsBlock(html) ?? '';
+    expect(text(html.replace(block, ''))).not.toMatch(/last updated/i);
+    expect(count(text(block), /Last updated/)).toBe(cv.downloads.length);
   });
 
   it("ends the overview's axis with as_of's month in words: the page's data date", () => {
@@ -236,7 +257,7 @@ describe('the page over small made-up CVs', () => {
     expect(exp.blocks.at(-1)!.kind).toBe('pitch');
     const html = await render(cv);
     expect(html.indexOf(`data-cv-item="block:${cv.pitch.id}"`)).toBeLessThan(html.indexOf('<section id="cv"'));
-    expect(compareCv(html, withoutDownloads(exp)).map(differenceLine)).toEqual([]);
+    expect(compareCv(html, exp).map(differenceLine)).toEqual([]);
   });
 
   it('escapes markup and ampersands in approved text', async () => {
@@ -246,6 +267,24 @@ describe('the page over small made-up CVs', () => {
     const html = await render(cv);
     expect(html).toContain('A made-up card with &lt;b&gt;bold&lt;/b&gt; &amp; an ampersand.');
     expect(html).not.toContain('<b>bold</b>');
+  });
+
+  it('leaves out a download whose PDF is missing, and has no block when neither is there', async () => {
+    const pdfs = smallPdfs();
+    const onlyVisual = small(() => {}, { 'pdfs/alexander-webber-cv-visual.pdf': pdfs['pdfs/alexander-webber-cv-visual.pdf']! });
+    const html = await render(onlyVisual.cv);
+    expect([...downloadsBlock(html)!.matchAll(/data-cv-item="download:([a-z]+)"/g)].map((m) => m[1])).toEqual(['visual']);
+    repo!.cleanup();
+    const none = small(() => {}, {});
+    expect(downloadsBlock(await render(none.cv))).toBeUndefined();
+    expect(text(await render(none.cv))).not.toMatch(/last updated/i);
+  });
+
+  it('serves the downloads from the base it is given (a preview passes its own folder)', async () => {
+    const { cv } = small();
+    const html = await container.renderToString(CvPage, { props: { cv, downloadBase: '/cv-preview/typical/' }, request: new Request('https://alexanderwebber.com/cv-preview/typical/') });
+    expect(html).toContain('href="/cv-preview/typical/alexander-webber-cv.pdf"');
+    expect(html).not.toContain('href="/cv/alexander-webber-cv.pdf"');
   });
 
   it('has no LinkedIn link and no noindex when the page has no LinkedIn and is listed', async () => {

@@ -161,6 +161,40 @@
   padding-block: var(--space-1);
 }
 
+/* The downloads (slice 5): the title as the link, then "PDF, 12 KB" and the date, which wraps under
+   it on a narrow screen; each piece stays on one line. */
+.theme-cv .cv-download-list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.theme-cv .cv-download-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+}
+
+.theme-cv .cv-download-list a {
+  display: inline-block;
+  padding-block: var(--space-1);
+  font-weight: 600;
+}
+
+.theme-cv .cv-download-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.theme-cv .cv-download-size,
+.theme-cv .cv-download-date {
+  white-space: nowrap;
+}
+
 /* --- The timeline: levels, crumbs ----------------------------------------------------------- */
 
 .theme-cv .cv-timeline {

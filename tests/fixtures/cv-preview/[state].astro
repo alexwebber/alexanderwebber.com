@@ -18,4 +18,4 @@ const cv = loadCv(previewStore(state));
 if (!cv) throw new Error(`cv preview ${state}: no CV`);
 ---
 
-<CvPage cv={cv} />
+<CvPage cv={cv} downloadBase={`/cv-preview/${state}/`} />

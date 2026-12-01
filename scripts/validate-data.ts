@@ -1,7 +1,11 @@
 // Validates every section's data files (T038, FR-070): each section checks its own schemas and
 // references: Running's data/running/, then the CV's data/cv/ (spec 004: schemas, approvals and the
-// rules across items; nothing while data/cv/page.yaml doesn't exist). Prints file/entry/field messages and exits non-zero on any error, so the gate stops
-// before anything deploys.
+// rules across items, then its PDFs' text and metadata; nothing while data/cv/page.yaml doesn't
+// exist). Prints file/entry/field messages and exits non-zero on any error, so the gate stops before
+// anything deploys.
+//
+// validateData is the synchronous rules, which most tests call; validatePdfs is the CV's PDF reads
+// (unpdf is async). The command runs both.
 //
 //   node scripts/validate-data.ts [--today=YYYY-MM-DD]
 import { resolve } from 'node:path';
@@ -9,26 +13,33 @@ import { formatIssue, type DataIssue } from '../src/shared/storage/index.ts';
 import { DATA_DIR as RUNNING_DATA_DIR } from '../src/sections/running/data/store/files.ts';
 import { validateRunning, type ValidateOptions } from '../src/sections/running/validate.ts';
 import { DATA_DIR as CV_DATA_DIR } from '../src/sections/cv/data/store/files.ts';
-import { validateCv } from '../src/sections/cv/validate.ts';
+import { validateCv, validateCvPdfs } from '../src/sections/cv/validate.ts';
 import { isMain } from './lib/walk.ts';
 
-/** Each section's data folder and validator. */
-const SECTIONS: { dataDir: string; validate: (root: string, options: ValidateOptions) => DataIssue[] }[] = [
+/** Each section's data folder and validator, and its async file reads if it has any. */
+const SECTIONS: { dataDir: string; validate: (root: string, options: ValidateOptions) => DataIssue[]; read?: (root: string, options: ValidateOptions) => Promise<DataIssue[]> }[] = [
   { dataDir: RUNNING_DATA_DIR, validate: validateRunning },
-  { dataDir: CV_DATA_DIR, validate: validateCv },
+  { dataDir: CV_DATA_DIR, validate: validateCv, read: validateCvPdfs },
 ];
 
-/** Every section's issues, errors and warnings, in section order. */
+/** Every section's synchronous issues, errors and warnings, in section order (not the CV's PDFs: validatePdfs). */
 export function validateData(root: string, options: ValidateOptions = {}): DataIssue[] {
   return SECTIONS.flatMap((section) => section.validate(root, options));
 }
 
-function main(): void {
+/** The CV's PDFs, read with unpdf: a phone number in a PDF's text or metadata, or an unreadable PDF. */
+export async function validatePdfs(root: string, options: ValidateOptions = {}): Promise<DataIssue[]> {
+  const issues: DataIssue[] = [];
+  for (const section of SECTIONS) if (section.read) issues.push(...(await section.read(root, options)));
+  return issues;
+}
+
+async function main(): Promise<void> {
   const todayArg = process.argv.find((a) => a.startsWith('--today='))?.slice('--today='.length);
   const root = resolve(import.meta.dirname, '..');
   let failed = false;
   for (const section of SECTIONS) {
-    const issues = section.validate(root, { today: todayArg });
+    const issues = [...section.validate(root, { today: todayArg }), ...((await section.read?.(root, { today: todayArg })) ?? [])];
     const errors = issues.filter((i) => i.severity === 'error');
     const warnings = issues.filter((i) => i.severity === 'warning');
     for (const issue of warnings) console.warn(`warning: ${formatIssue(issue)}`);
@@ -39,4 +50,4 @@ function main(): void {
   if (failed) process.exit(1);
 }
 
-if (isMain(import.meta.url)) main();
+if (isMain(import.meta.url)) await main();

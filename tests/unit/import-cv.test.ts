@@ -24,7 +24,7 @@ afterEach(() => {
 
 const RULES = '2026-12-01';
 const typical = join(REPO_ROOT, 'tests/fixtures/cv-export/typical/export.json');
-const run = (from: string, extra: { dryRun?: boolean; rulesChecked?: string } = {}) => importCv({ from, rulesChecked: extra.rulesChecked ?? RULES, dryRun: extra.dryRun, root: repo.root });
+const run = async (from: string, extra: { dryRun?: boolean; rulesChecked?: string } = {}) => importCv({ from, rulesChecked: extra.rulesChecked ?? RULES, dryRun: extra.dryRun, root: repo.root });
 /** The files under data/cv/ with their bytes, to show a refused import changed nothing. */
 function snapshot(): Map<string, string> {
   const dir = join(repo.root, 'data/cv');
@@ -42,8 +42,8 @@ function snapshot(): Map<string, string> {
 }
 
 describe('importCv', () => {
-  it('imports typical, and the store loads it with every hash matching', () => {
-    const result = run(typical);
+  it('imports typical, and the store loads it with every hash matching', async () => {
+    const result = await run(typical);
     expect(result.ok).toBe(true);
     expect(result.lines[0]).toBe('import-cv: page 1, blocks 6, themes 5, threads 5, roles 8, changes 50, next items 3, downloads 2');
     expect(result.lines.slice(1)).toEqual([
@@ -60,8 +60,8 @@ describe('importCv', () => {
     expect(data.downloads).toHaveLength(2);
   });
 
-  it('writes nothing on --dry-run', () => {
-    const result = run(typical, { dryRun: true });
+  it('writes nothing on --dry-run', async () => {
+    const result = await run(typical, { dryRun: true });
     expect(result).toEqual({ ok: true, lines: ['import-cv: dry run, nothing written: page 1, blocks 6, themes 5, threads 5, roles 8, changes 50, next items 3, downloads 2'] });
     expect(existsSync(join(repo.root, 'data/cv'))).toBe(false);
   });
@@ -89,45 +89,45 @@ describe('importCv', () => {
     ['a PDF outside the export\'s folder', (e) => (e.downloads[1]!.path = '../alexander-webber-cv.pdf'), "data/cv/downloads.yaml: download visual: path: isn't a file beside the export"],
   ];
   for (const [name, plant, expected, rulesChecked] of cases) {
-    it(`refuses ${name}, naming it, and leaves data/cv/ untouched`, () => {
-      expect(run(typical).ok).toBe(true);
+    it(`refuses ${name}, naming it, and leaves data/cv/ untouched`, async () => {
+      expect((await run(typical)).ok).toBe(true);
       const before = snapshot();
       const exp = smallExport();
       plant(exp);
       const from = writeExport(exportsDir, exp, smallPdfs());
-      const result = run(from, { rulesChecked });
+      const result = await run(from, { rulesChecked });
       expect(result).toEqual({ ok: false, lines: [expected] });
       expect(snapshot()).toEqual(before);
     });
   }
 
-  it('replaces a PDF with a newer version at the same name, and removes one no longer exported', () => {
+  it('replaces a PDF with a newer version at the same name, and removes one no longer exported', async () => {
     const exp = smallExport();
     const first = writeExport(join(exportsDir, 'one'), exp, smallPdfs());
-    expect(run(first).ok).toBe(true);
+    expect((await run(first)).ok).toBe(true);
     const newer = minimalPdf({ text: 'A newer made-up plain CV' });
     const second = smallExport();
     second.downloads = second.downloads.slice(0, 1);
     const from = writeExport(join(exportsDir, 'two'), second, { 'pdfs/alexander-webber-cv.pdf': newer });
-    const result = run(from);
+    const result = await run(from);
     expect(result.ok).toBe(true);
     expect(result.lines).toContain('wrote data/cv/downloads/alexander-webber-cv-visual.pdf (removed: no longer in the export)');
     expect(new Uint8Array(readFileSync(join(repo.root, 'data/cv/downloads/alexander-webber-cv.pdf')))).toEqual(newer);
     expect(new CvStore(repo.root).load()!.downloads.map((d) => d.kind)).toEqual(['plain']);
   });
 
-  it('prints counts and file names only, never text', () => {
-    const lines = run(typical).lines.join('\n');
+  it('prints counts and file names only, never text', async () => {
+    const lines = (await run(typical)).lines.join('\n');
     const exp = JSON.parse(readFileSync(typical, 'utf8')) as CvExport;
     for (const text of [exp.page.headline, exp.blocks[0]!.paragraphs[0], exp.timeline.changes[0]!.card, exp.timeline.changes[0]!.label]) expect(lines).not.toContain(text);
   });
 
-  it('imports every preview state', () => {
+  it('imports every preview state', async () => {
     for (const state of ['typical', 'stress', 'minimal', 'unlisted-off']) {
       const root = mkdtempSync(join(tmpdir(), `aw-cv-${state}-`));
       try {
         cpSync(join(REPO_ROOT, 'tests/fixtures/cv-export', state), join(root, 'in'), { recursive: true });
-        const result = importCv({ from: join(root, 'in/export.json'), rulesChecked: RULES, root });
+        const result = await importCv({ from: join(root, 'in/export.json'), rulesChecked: RULES, root });
         expect(result.ok, `${state}: ${result.lines.join('; ')}`).toBe(true);
         expect(new CvStore(root, REPO_ROOT).load()).toBeDefined();
       } finally {

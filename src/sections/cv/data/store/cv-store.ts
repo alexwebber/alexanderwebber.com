@@ -2,8 +2,10 @@
 // files.ts, and refuses to return anything while any file fails its schema or any item's approval is
 // missing or stale. The DataValidationError names file, kind, id and rule, never the text, and stops
 // the build before Astro empties dist/ (integration.ts).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DataValidationError } from '../../../../shared/storage/index.ts';
-import { loadCvData, type CvData } from './files.ts';
+import { loadCvData, type CvData, type CvDownloadFile } from './files.ts';
 
 export class CvStore {
   readonly #root: string;
@@ -24,5 +26,10 @@ export class CvStore {
     if (errors.length > 0) throw new DataValidationError(errors);
     this.#loaded = { data };
     return data;
+  }
+
+  /** A loaded download's PDF, for /cv/<file> (pages/download.ts). */
+  pdf(download: CvDownloadFile): Uint8Array<ArrayBuffer> {
+    return new Uint8Array(readFileSync(join(this.#root, download.path)));
   }
 }
