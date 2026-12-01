@@ -16,11 +16,12 @@ The previews are at `/cv-preview/typical/`, `/cv-preview/stress/`, `/cv-preview/
 `/cv-preview/unlisted-off/`. A deploy build (no `SHELL_PREVIEW`) has no `/cv/` until `data/cv/page.yaml`
 exists.
 
+*Result (2026-12-01, T105):* as written; `npm ci` took 23 s in a fresh worktree, the preview build about 25 s (266 pages). Vitest runs through `npm test` here (`scripts/process/vitest.ts`, which works around Vitest on a lower-case drive letter), so the commands below use it.
+
 ## 2. Files and checks (slice 1; US5, SC-004, SC-005)
 
 ```powershell
-npx vitest run tests/unit/cv tests/unit/import-cv tests/unit/compare-cv tests/contract/cv-
-npx vitest run tests/contract/schemas.test.ts
+npm test -- tests/unit/cv tests/unit/import-cv tests/unit/compare-cv tests/contract/cv- tests/contract/schemas.test.ts
 ```
 
 Expected: every planted case fails with a message naming file, kind and id, and no message contains the
@@ -44,6 +45,8 @@ node scripts/import-cv.ts --from=tests/fixtures/cv-export/typical/export.json --
 Then a full import into a scratch copy, a build, and
 `node scripts/compare-cv.ts --from=tests/fixtures/cv-export/typical/export.json` prints `no differences`.
 
+*Result (2026-12-01, T105):* the two Vitest commands are one `npm test` (corrected above): 16 files, 682 tests passed with `tests/unit/og`, the sentinel test among them. The dry run printed `import-cv: dry run, nothing written: page 1, blocks 6, themes 5, threads 5, roles 8, changes 50, next items 3, downloads 2`. The full import, build and `compare-cv` (no differences) run in `tests/e2e/cv-launch.spec.ts` on a scratch copy.
+
 ## 3. The phone form (slice 2; US1, US2, SC-003, SC-006, SC-007)
 
 ```powershell
@@ -64,6 +67,8 @@ Checks, at 320, 375 and 768 px:
 
 By hand on a phone: the same walk, one-handed, with the phone's back gesture.
 
+*Result (2026-12-01, T105):* `cv-phone`, `cv-noscript` and `a11y/cv` passed in both projects, the drill's and no-script axe sweeps now over `minimal` too (T102). The walk by hand on a phone waits for the real page (T117).
+
 ## 4. The landscape form (slice 3; US2, SC-003)
 
 ```powershell
@@ -75,11 +80,15 @@ a mark, overlap; a label without room appears on hover and on focus; Tab enters 
 move in time and between lanes, Enter opens the card; a thread lights and dims and steps; a role zooms to its
 years and Escape zooms out. Repeat on `stress`.
 
+*Result (2026-12-01, T105):* `cv-landscape` passed at every width over `typical` and `stress`, and `cv.spec.ts`'s overlap test at 320 to 1920 px.
+
 ## 5. Motion (slice 4; US3, SC-002)
 
 - Motion allowed: the timeline draws itself within 3 s of entering the viewport (the test reads the
   animation's end time); a tap mid-way shows the finished picture at once.
 - `reducedMotion: 'reduce'`: no animation runs and no transition is longer than 0 s; every drill still works.
+
+*Result (2026-12-01, T105):* `cv-motion` passed, the draw-in measured within 3 s and nothing moving with reduced motion. A tap ends the draw-in; a wheel or a touch pan doesn't (owner, slice 4).
 
 ## 6. Downloads (slice 5; US4)
 
@@ -88,11 +97,13 @@ years and Escape zooms out. Repeat on `stress`.
 - Replacing a fixture PDF with a newer approved one keeps the link and updates the date (FR-020).
 - With a PDF missing, its download is hidden and validation warns.
 
+*Result (2026-12-01, T105):* the downloads tests in `cv.spec.ts` and `tests/unit/cv-pdf.test.ts` (headings as written, a hyphenated word kept as two lines) passed; the newer PDF and the missing one are `cv-launch`'s.
+
 ## 7. Unlisted, share image, budgets (slice 6; FR-004, FR-005, SC-001)
 
 ```powershell
-npx vitest run tests/unit/cv-unlisted.test.ts
-node scripts/lighthouse-budget.mjs --path=/cv-preview/typical/
+npm test -- tests/unit/cv-unlisted.test.ts tests/unit/og.test.ts
+node scripts/lighthouse-budget.mjs --path=/cv-preview/typical/ --path=/cv-preview/stress/
 ```
 
 - `listed: false`: `noindex` on the page, `X-Robots-Tag: noindex` on the PDFs, `/cv/` not in the sitemap, no
@@ -100,6 +111,8 @@ node scripts/lighthouse-budget.mjs --path=/cv-preview/typical/
 - `/og/cv.png` (or the preview's) shows the title and the theme strips.
 - Lighthouse mobile: performance >= 90, accessibility 100, LCP <= 2.5 s, JS <= 10 KB gzip, no third-party
   request.
+
+*Result (2026-12-01, T105):* 42 unit tests passed. `cv-launch` built a copy both ways: with `listed: false`, noindex, the PDFs' and `/og/cv.png`'s `X-Robots-Tag` in `dist/_headers`, out of the sitemap, no page linking; with `listed: true`, none of those. The share image rendered at 1200 x 630 for every state. Lighthouse (mobile): `typical` performance 100, accessibility 100, LCP 1.51 s, JS 3.1 KB, page 30.7 KB gzip; `stress` 99, 100, 1.66 s, 3.1 KB, 54.2 KB; no third-party request on either.
 
 ## 8. The content PR and the live page (slice 7)
 

@@ -79,6 +79,8 @@ const PAGE_TYPES = [
   { type: 'health', path: () => '/running/health/' },
   { type: 'fundraising', path: () => '/running/fundraising/' },
   { type: 'story', path: () => '/running/story/' },
+  // The CV (spec 004 T101): skipped until data/cv/page.yaml exists, so the nightly run checks the real page from launch.
+  { type: 'cv', path: () => '/cv/' },
 ];
 
 async function exists(baseUrl, path, local) {

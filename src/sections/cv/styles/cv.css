@@ -1117,3 +1117,67 @@
 html.cv-js {
   scroll-padding-top: 4.5rem;
 }
+
+/* --- Print (spec edge case; contracts/timeline-ui.md *Print*; T100) ------------------------------- */
+
+/* On paper the page reads as it does without scripts, whatever the script had open: the swimlanes in
+   the overview's place (a printed page is narrower than 1024 px, so the screen's switch would show the
+   phone tiles), then every list and card in order. The trail, back links and controls are left out, as
+   is any motion, and the note under the header points to the PDFs, which are made for paper. */
+.theme-cv .cv-print-note {
+  display: none;
+}
+
+@media print {
+  .theme-cv .cv-print-note {
+    display: block;
+    margin: var(--space-3) 0 var(--space-5);
+    color: var(--color-text-secondary);
+  }
+
+  /* Not break-inside: avoid, which would carry a picture that fits on one page over to the second. */
+  .theme-cv .cv-landscape {
+    display: block;
+    margin-bottom: var(--space-5);
+  }
+
+  .theme-cv .cv-overview,
+  .theme-cv .cv-crumbs,
+  .theme-cv .cv-land-bar,
+  .theme-cv .cv-zoom-control,
+  .theme-cv .cv-back-link,
+  .theme-cv .cv-back {
+    display: none !important;
+  }
+
+  .cv-js .theme-cv .cv-level:not(.cv-overview) {
+    display: block !important;
+  }
+
+  .theme-cv .cv-level + .cv-level,
+  .cv-js .theme-cv .cv-level + .cv-level {
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .theme-cv .cv-overview + .cv-level,
+  .cv-js .theme-cv .cv-overview + .cv-level {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .theme-cv *,
+  .theme-cv *::before,
+  .theme-cv *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* A printed link can't be followed: each PDF's address follows its title. */
+  .theme-cv .cv-downloads a::after {
+    content: ' (alexanderwebber.com' attr(href) ')';
+    font-weight: 400;
+  }
+}
