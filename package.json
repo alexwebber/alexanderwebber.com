@@ -23,7 +23,7 @@
     "gen-cv-metrics": "node scripts/gen-cv-metrics.ts",
     "add-chapter-photo": "node scripts/add-chapter-photo.ts",
     "pretest": "npm run gen-types",
-    "test": "vitest run",
+    "test": "node scripts/process/vitest.ts run",
     "e2e": "playwright test"
   },
   "dependencies": {
