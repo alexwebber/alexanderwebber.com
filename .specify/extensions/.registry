@@ -17,7 +17,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-11-25T11:15:53.654503+00:00"
+      "installed_at": "2026-11-29T11:12:20.257705+00:00"
     },
     "house-process": {
       "version": "0.17.0",
@@ -57,7 +57,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-11-25T11:15:55.766716+00:00"
+      "installed_at": "2026-11-29T11:12:22.621875+00:00"
     }
   }
 }

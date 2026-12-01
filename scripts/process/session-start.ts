@@ -19,7 +19,7 @@ const git = (...args: string[]) => run('git', args, ROOT).trim();
 const CORE_NPM = ['astro', '@astrojs/check', 'wrangler', 'satori', 'maplibre-gl', 'typescript'];
 /** Deliberate holds (DECISIONS.md): shown with the reason instead of a "!". Remove one when it ends. */
 const HOLDS: Record<string, string> = {
-  typescript: 'deliberate pin while @astrojs/check excludes TypeScript 7',
+  typescript: 'deliberate pin: astro check refuses TypeScript 7.0; revisit when 7.1 is stable (DECISIONS.md 2026-11-29)',
   wrangler: 'held at 4.152.0: newer releases depend on a miniflare 5 beta',
 };
 /** Merged PRs whose unticked boxes the owner answered elsewhere (DECISIONS.md): shown as settled, not a "!". */

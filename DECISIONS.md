@@ -2763,3 +2763,40 @@ end. Add each new decision as a dated entry at the end, as it's made.
     engines from launch, has the CV's look, and has no comments.
   - **Spec order:** Writing now runs beside spec 004, ahead of the family-admin tool (which lives in its
     own repository anyway).
+- **2026-11-29** — **Spec Kit 1.4.4 → 1.4.5; TypeScript stays on 6.0.3** (a version check flagged
+  both).
+  - **Spec Kit 1.4.5** (released 25 Nov) is UTF-8 and BOM fixes in the CLI's extension, preset and
+    script handling, which matter on Windows. `upgrade-speckit.ps1` changed only version stamps and file
+    hashes here; the git extension (1.0.9), house-process (0.17.0) and the preset (0.1.2) are unchanged.
+  - **TypeScript 7.0.2 is not adopted.** The pin of 2026-10-04 holds, for a firmer reason. `@astrojs/check`
+    0.9.12 (latest) still peer-requires `^5 || ^6`, and since withastro/astro#18053 (merged 17 Sep 2026)
+    `astro check` refuses TypeScript 7.0 on purpose, telling users to install TypeScript 6. Astro says
+    `astro check` will be deprecated, and that type-checking `.astro` files with TypeScript 7 is
+    experimental, through TypeScript 7.1 (beta since 20 Oct) and `@astrojs/ts-content-mapper`. So
+    leaving 6.x means replacing the build's `astro check` step, not bumping a version. **Revisit when
+    TypeScript 7.1 is stable** and the content mapper is out of experimental: session-start shows the
+    latest TypeScript beside the hold.
+  - **The local Vitest fault (slice 3's review, 2026-11-28) is Windows drive-letter casing**, not Node 24:
+    started from `c:\...` (Git Bash after `cd /c/...`, or a terminal VS Code opened in `c:\`), Vitest
+    loads two copies of its runtime and every file fails before its first test with "failed to find the
+    current suite" or "reading 'config'" (vitest-dev/vitest#11872, open since 4 Nov; its fix, #11871, was
+    closed unmerged). From `C:\...` everything passes, which is why it came and went. An upper-case
+    `root` in the config doesn't help, so `npm test` and `pr-ready` now start Vitest through
+    `scripts/process/vitest.ts`, which passes it an upper-case path (a no-op on Linux). From `c:\` the
+    full suite then passed: 56 files, 1,631 tests. A bare `npx vitest` from `c:\` still fails. Remove the
+    wrapper once Vitest ships a fix.
+  - **The landing test "Donate is on a 360 x 640 first screen" no longer depends on the data's age.** It
+    failed whenever a branch was built on data over 12 hours old (slice 3's first run, 28 Nov): the
+    built-in out-of-date notice pushed Donate to 625–669 px. The test now answers the live freshness
+    check with a fresh time and waits for the notice to hide, as it does on the real site, then measures.
+    Checked on a build with two-day-old data: it fails without the change and passes with it.
+  - **The live site did show the notice on 28 Nov:** PR #164's merge deployed at 20:18 UTC from a
+    `refresh.json` last updated at 08:17:27, just over 12 hours, so until the 00:20 data deploy every
+    Running page's HTML carried "These figures may be out of date". The freshness script hid it for
+    visitors with JavaScript once its call returned (Refresh kept succeeding); without JavaScript, or
+    before the call returned, it showed. Any deploy more than 12 hours after the last data commit does
+    the same.
+  - **Owner's pick (29 Nov): deploy builds take the last success from the live freshness endpoint**, so a
+    merge never ships a false notice, while a real outage (Refresh failing for over 12 hours) still shows
+    it and moves Donate down. Not "notice below Donate" or both: a real outage should be seen first.
+    Built in a later maintenance session.
