@@ -12,11 +12,14 @@
 //   straight into the built page it is stopped by scan-privacy, its excerpt redacted (FR-019, FR-003);
 // - a phone number in a re-approved PDF's metadata stops validate-data and the build (FR-019);
 // - a listed PDF missing from the copy warns, hides its download, and check-links still passes;
-// - a newer approved PDF imported over the old one keeps its link and shows the new date (FR-020).
-// The last three rebuild the copy (about 30 s each). It prints what it measured, for the PR.
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+// - a newer approved PDF imported over the old one keeps its link and shows the new date (FR-020);
+// - the share image /og/cv.png is built and named by the page (FR-005);
+// - the unlisted switch, both ways (FR-004, T099): last, since it replaces the CV with unlisted-off's.
+// Four of the later tests build the copy again (about 30 s each). It prints what it measured, for the PR.
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
 import { parse, stringify } from 'yaml';
 import { checkLinks } from '../../scripts/check-links.ts';
 import { compareCv, differenceLine } from '../../scripts/compare-cv.ts';
@@ -28,7 +31,7 @@ import { itemSha256 } from '../../src/sections/cv/domain/hashes.ts';
 import { formatDate } from '../../src/shared/format/dates.ts';
 import { formatIssue } from '../../src/shared/storage/errors.ts';
 import { minimalPdf, RULES_CONFIRMED } from '../helpers/cv.ts';
-import { buildFailure, buildSite, copySite, GATE_STEPS, REPO, runGate, snapshotDist, type GateRun } from '../helpers/scratch-site.ts';
+import { buildFailure, buildSite, builtHtmlFiles, copySite, GATE_STEPS, REPO, runGate, snapshotDist, type GateRun } from '../helpers/scratch-site.ts';
 
 const EXPORT = join(REPO, 'tests/fixtures/cv-export/typical/export.json');
 const TIMELINE = 'data/cv/timeline.yaml';
@@ -226,4 +229,52 @@ test('FR-020: a newer approved PDF imported over the old one keeps /cv/<file> an
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+/** What the switch decides in a built copy (contracts/routes.md *Unlisted*): the page's noindex, the PDFs' header, the sitemap, links from other pages. */
+function unlistedState(dist: string) {
+  const page = readFileSync(join(dist, 'cv/index.html'), 'utf8');
+  const headers = existsSync(join(dist, '_headers')) ? readFileSync(join(dist, '_headers'), 'utf8') : '';
+  const sitemap = builtFiles(dist).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => readFileSync(join(dist, f), 'utf8')).join('\n');
+  const linking = builtHtmlFiles(dist).filter((f) => !f.startsWith('cv/') && /href="(https:\/\/alexanderwebber\.com)?\/cv\//.test(readFileSync(join(dist, f), 'utf8')));
+  return {
+    noindex: /<meta name="robots" content="noindex">/.test(page),
+    pdfHeader: /^\/cv\/\*\.pdf\n {2}X-Robots-Tag: noindex$/m.test(headers),
+    imageHeader: /^\/og\/cv\.png\n {2}X-Robots-Tag: noindex$/m.test(headers),
+    inSitemap: sitemap.includes('https://alexanderwebber.com/cv/'),
+    linking,
+  };
+}
+
+const builtFiles = (dist: string) => readdirSync(dist);
+
+test('the share image: /og/cv.png is built at 1200 x 630 and the page names it', async () => {
+  const png = join(root, 'dist/og/cv.png');
+  const meta = await sharp(readFileSync(png)).metadata();
+  expect([meta.width, meta.height]).toEqual([1200, 630]);
+  const html = readFileSync(join(root, 'dist/cv/index.html'), 'utf8');
+  expect(html).toContain('content="https://alexanderwebber.com/og/cv.png"');
+  measured.push(`share image: /og/cv.png built (${Math.round(statSync(png).size / 1024)} KB, 1200 x 630), named by the page`);
+});
+
+// T099 (FR-004): with listed: false (the typical export) the page has noindex, dist/_headers tells
+// search engines not to index the PDFs, the sitemap leaves /cv/ out and no other page links to it; a
+// rebuild with listed: true (unlisted-off's export) reverses the first three. "CV" joins the menus
+// only in the PR that sets listed: true (T118), so no link either way here. Last: it replaces the CV.
+test('FR-004: unlisted, then listed, by the one setting', async () => {
+  test.setTimeout(240_000);
+  const dist = join(root, 'dist');
+  const unlisted = unlistedState(dist);
+  expect(unlisted).toEqual({ noindex: true, pdfHeader: true, imageHeader: true, inSitemap: false, linking: [] });
+  expect(readFileSync(join(root, 'data/cv/page.yaml'), 'utf8')).toMatch(/^listed: false$/m);
+
+  rmSync(join(root, 'data/cv'), { recursive: true, force: true });
+  const imported = await importCv({ from: join(REPO, 'tests/fixtures/cv-export/unlisted-off/export.json'), rulesChecked: RULES_CONFIRMED, root });
+  expect(imported.ok, imported.lines.join('\n')).toBe(true);
+  expect(readFileSync(join(root, 'data/cv/page.yaml'), 'utf8')).toMatch(/^listed: true$/m);
+  await buildSite(root);
+  const listed = unlistedState(dist);
+  expect(listed).toEqual({ noindex: false, pdfHeader: false, imageHeader: false, inSitemap: true, linking: [] });
+  expect(existsSync(join(dist, '_headers'))).toBe(false);
+  measured.push("unlisted switch: listed false: noindex, the PDFs' and share image's X-Robots-Tag in dist/_headers, out of the sitemap, no page links to /cv/; listed true: none of those (no _headers written), in the sitemap");
 });

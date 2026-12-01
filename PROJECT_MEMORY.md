@@ -13,13 +13,14 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
   page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
 - **Spec 004, the interactive CV (2026-11-29):** planned and tasked (`specs/004-interactive-cv/tasks.md`,
-  119 tasks in seven slices, each its own PR). Slices 1 to 4 are merged (#163, #164, #165, #168; every
-  box kept as recommended, `DECISIONS.md`). **Slice 5, downloads (T089–T094), is in its PR**: the PDF
-  check (unpdf 2.2.3) in validate-data, the build and the import, `/cv/<file>`, and the downloads block,
-  plus the fix for slice 3's focus race. Its PR asks the owner Q7 (T095): keep "Last updated" only
-  beside the downloads. If he changes it, make the change on that branch before it merges (T095 says
-  how). **Next: slice 6, polish and graduation (T097 on)**, in a session opened from HQ's *career*
-  stream, once slice 5's PR is merged (`/after-merge` it first). Real CV text comes in only in slice 7, after the owner's sharing rules are
+  119 tasks in seven slices, each its own PR). Slices 1 to 5 are merged (#163, #164, #165, #168, #171;
+  every box kept as recommended, `DECISIONS.md`). **Slice 6, polish and graduation (T097–T105), is in its
+  PR**: the share image, the unlisted switch, print, the Lighthouse page type, the quality bars, the
+  graduation review and `src/sections/cv/README.md`. No box for the owner. **Next, once it's merged**
+  (`/after-merge` it first): T106's second half, writing Phase 8 here (the content PR, T107–T117, a
+  session with the owner, gated on his re-confirming the sharing rules and approving the set in the
+  private career record, whose export lands in a local folder outside every repository), then offer
+  `/speckit-house-process-harvest-lessons` for the *Upstream candidates* below. Real CV text comes in only in slice 7, after the owner's sharing rules are
   re-checked (FR-023); until then, made-up text in `/cv-preview/<state>/` from
   `tests/fixtures/cv-export/<state>/`. Use counts (US6) are built outside this repo. The CV's paper forms
   are done in the private career repo; nothing comes here before the owner approves that exact text.
@@ -259,6 +260,21 @@ which took every entry up to then:
   `\[` matched nothing there; and Git Bash heredocs and `node -e` each strip a layer of backslashes.
   Write a scripted edit to a `.cjs` file with the Write tool, and prefer plain `indexOf` to a regex built
   from a string (spec 004 slice 5, 2026-12-01).
+- Astro 7 allows one `astro preview` per project: a preview left running (here on another port) made
+  `lighthouse-budget.mjs` fail with "astro preview did not start on :4322", the real message ("Another
+  astro preview server is already running") swallowed by its `stdio: 'ignore'`. `astro preview stop` ends
+  it (auto mode refused killing the process by id). The script should pass `--force` or print the child's
+  output when it doesn't start (spec 004 slice 6, 2026-12-01).
+- satori sizes a box content-box for borders too: a ring drawn as a bordered circle came out larger than a
+  dot of the same width. Look at a zoomed crop of the rendered PNG, not only the whole card, before trusting
+  small marks (spec 004 slice 6, 2026-12-01).
+- Print emulation stands in for a PDF renderer: with no poppler or PyMuPDF, `page.emulateMedia({ media:
+  'print' })` and a screenshot at A4 width (794 px) showed the printed layout. And `break-inside: avoid`
+  on a tall figure carries it to page two when it doesn't fit what's left of page one (spec 004 slice 6,
+  2026-12-01).
+- Read Cloudflare's `_headers` rules before relying on them with a Worker: they apply only to responses
+  served straight from assets, never to ones the Worker makes (`run_worker_first` paths), one splat per
+  rule (spec 004 slice 6, 2026-12-01).
 
 ## Open questions
 

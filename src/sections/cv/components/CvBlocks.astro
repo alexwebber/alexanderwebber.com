@@ -3,7 +3,8 @@
 // order, the contact block, and the downloads (CvDownloads.astro, the page's only "Last updated"). The pitch comes before the timeline wherever
 // it sits in blocks.yaml. The wrapper is the page item for scripts/compare-cv.ts
 // (data-cv-item="page:page"): it holds the header's fields and the contact block's email and LinkedIn,
-// which sit far apart on the page; every other item inside it carries its own data-cv-item.
+// which sit far apart on the page; every other item inside it carries its own data-cv-item. The
+// print note, shown only on paper and only when there are downloads, points to the PDFs (T100).
 import type { CvView } from '../data/cv.ts';
 import CvContact from './CvContact.astro';
 import CvDownloads from './CvDownloads.astro';
@@ -22,6 +23,7 @@ const { cv, downloadBase } = Astro.props;
 
 <div class="cv" data-cv-item="page:page">
   <CvHeader page={cv.page} />
+  {cv.downloads.length > 0 && <p class="cv-print-note">The CV is also a PDF made for paper: see Downloads at the end.</p>}
   <TextBlock block={cv.pitch} />
   <Timeline timeline={cv.timeline} />
   {cv.blocks.map((block) => <TextBlock block={block} />)}

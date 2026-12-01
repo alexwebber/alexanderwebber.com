@@ -135,3 +135,45 @@ test.describe('the downloads', () => {
     await expect(page.locator('#main')).not.toContainText('Last updated');
   });
 });
+
+// Print (spec 004 T100; contracts/timeline-ui.md *Print*): on paper the page reads as it does without
+// scripts, whatever the script had open: the swimlanes in the overview's place at any paper width,
+// then every list and card; no trail, back link or control; and a line pointing to the PDFs, only on
+// paper and only when there are PDFs.
+test.describe('print', () => {
+  const typical = loadCv(previewStore('typical'))!;
+
+  for (const width of [375, 1440] as const) {
+    test(`typical at ${width} px, drilled into a card, prints every level in order with the swimlanes first`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, 'typical');
+      await page.goto(`/cv-preview/typical/#change-${typical.timeline.changes[0]!.id}`);
+      await expect(page.locator('.cv-level.is-current')).toHaveCount(1);
+      const note = page.locator('.cv-print-note');
+      await expect(note).toBeHidden();
+
+      await page.emulateMedia({ media: 'print' });
+      await expect(note).toBeVisible();
+      await expect(note).toHaveText('The CV is also a PDF made for paper: see Downloads at the end.');
+      await expect(page.locator('#cv .cv-landscape svg').first()).toBeVisible();
+      for (const hidden of ['.cv-overview', '.cv-crumbs', '.cv-land-bar', '.cv-zoom-control', '.cv-back-link']) {
+        for (const el of await page.locator(`#cv ${hidden}`).all()) await expect(el, hidden).toBeHidden();
+      }
+      const levels = page.locator('#cv .cv-level:not(.cv-overview)');
+      const total = await levels.count();
+      // At least a list per theme and a card per change, role and next item.
+      expect(total).toBeGreaterThanOrEqual(typical.timeline.themes.length + typical.timeline.changes.length + typical.timeline.roles.length + typical.timeline.next.length);
+      for (const level of await levels.all()) await expect(level).toBeVisible();
+      // The picture comes before the first list, and the note before the picture.
+      const top = async (selector: string) => (await page.locator(selector).first().boundingBox())!.y;
+      expect(await top('.cv-print-note')).toBeLessThan(await top('#cv .cv-landscape'));
+      expect(await top('#cv .cv-landscape')).toBeLessThan(await top('#cv .cv-list'));
+    });
+  }
+
+  test('minimal, with no PDFs, prints no note', async ({ page }) => {
+    await open(page, 'minimal');
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.cv-print-note')).toHaveCount(0);
+  });
+});

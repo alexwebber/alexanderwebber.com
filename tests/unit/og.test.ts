@@ -1,10 +1,14 @@
 // Share images (T075, FR-072): 1200 x 630 PNGs from satori + sharp, at build time.
+import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { OG_HEIGHT, OG_WIDTH, cardTree, ogEndpoint, ogPath, renderOgPng } from '../../src/shared/og/render.ts';
 import { RUNNING_OG_COLOURS } from '../../src/sections/running/og/colours.ts';
 import { storyCard } from '../../src/sections/running/og/story.png.ts';
 import { lorem } from '../helpers/journey.ts';
+import { loadCv } from '../../src/sections/cv/data/cv.ts';
+import { CV_OG_COLOURS, LAYOUT, cardStrips, cvCardTree, cvOgEndpoint, renderCvOgPng, rowHeight, titleSize } from '../../src/sections/cv/og/card.ts';
+import { PREVIEW_STATES, previewStore, type PreviewState } from '../fixtures/cv-preview/store.ts';
 
 const texts = (node: unknown): string[] => {
   if (typeof node === 'string') return [node];
@@ -71,5 +75,58 @@ describe('story share image', () => {
   it('renders a 1200 x 630 PNG of made-up share text', async () => {
     const meta = await sharp(await renderOgPng(storyCard({ share_text: lorem(12, 14) }))).metadata();
     expect([meta.width, meta.height]).toEqual([OG_WIDTH, OG_HEIGHT]);
+  });
+});
+
+// The CV's share image (spec 004 T097; research.md R12; FR-005): the approved title and the overview's
+// strips, in the section's light palette, no other words; drawn by the section, not the shared card.
+describe('CV share image', () => {
+  const cv = (state: PreviewState) => loadCv(previewStore(state))!;
+
+  it('is /og/cv.png for /cv/', () => {
+    expect(ogPath('/cv/')).toBe('/og/cv.png');
+  });
+
+  it("uses the section's light colours as styles/cv.css has them", () => {
+    const css = readFileSync('src/sections/cv/styles/cv.css', 'utf8');
+    const light = css.slice(css.indexOf('.theme-cv {'), css.indexOf('@media (prefers-color-scheme: dark)'));
+    const token = (name: string) => light.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1];
+    expect(CV_OG_COLOURS.page).toBe(token('color-page'));
+    expect(CV_OG_COLOURS.text).toBe(token('color-text'));
+    expect(CV_OG_COLOURS.accent).toBe(token('color-accent'));
+    expect(CV_OG_COLOURS.role).toBe(token('cv-role'));
+    for (const [lane, hex] of Object.entries(CV_OG_COLOURS.lanes)) expect(hex, lane).toBe(token(`cv-${lane}`));
+  });
+
+  it.each(PREVIEW_STATES)('%s: one strip per theme in its lane colour, then the roles', (state) => {
+    const view = cv(state);
+    const strips = cardStrips(view);
+    const themes = view.timeline.themes.map(({ theme }) => CV_OG_COLOURS.lanes[theme.colour]);
+    expect(strips.map((s) => s.colour)).toEqual(view.timeline.roles.length > 0 ? [...themes, CV_OG_COLOURS.role] : themes);
+  });
+
+  it.each(PREVIEW_STATES)('%s: carries the title and no other words', (state) => {
+    const view = cv(state);
+    expect(texts(cvCardTree(view.page.title, cardStrips(view)))).toEqual([view.page.title]);
+  });
+
+  it.each(PREVIEW_STATES)('%s: the strips fit under a two-line title, rows no taller than the cap', (state) => {
+    const view = cv(state);
+    const strips = cardStrips(view);
+    const row = rowHeight(strips, view.page.title);
+    const rows = strips.reduce((n, { strip }) => n + Math.max(strip.rows, 1), 0) + LAYOUT.stripGap * (strips.length - 1);
+    const room = OG_HEIGHT - LAYOUT.bar - LAYOUT.padTop - LAYOUT.padBottom - LAYOUT.titleGap - titleSize(view.page.title) * 1.12 * LAYOUT.titleLines;
+    expect(row).toBeLessThanOrEqual(LAYOUT.maxRow);
+    expect(row * rows).toBeLessThanOrEqual(room + 0.01);
+  });
+
+  it.each(['typical', 'stress'] as const)('%s: renders a 1200 x 630 PNG', async (state) => {
+    const png = await renderCvOgPng(cv(state));
+    const meta = await sharp(png).metadata();
+    expect([meta.width, meta.height]).toEqual([OG_WIDTH, OG_HEIGHT]);
+  });
+
+  it('refuses to build with no CV, saying where', async () => {
+    await expect(cvOgEndpoint(() => undefined, '/og/cv.png')({} as never)).rejects.toThrow(/^\/og\/cv\.png was built with no CV/);
   });
 });

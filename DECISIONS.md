@@ -2896,3 +2896,42 @@ end. Add each new decision as a dated entry at the end, as it's made.
     had already moved it on. It now undoes only the browser's own move (to the address's element, or to
     nowhere). Its test pauses the page's clock (Playwright's `clock.install()` alone lets time flow, and
     the race went either way): 18 of 18 runs failed without the fix and passed with it.
+- **2026-12-01** — **#171 merged (spec 004 slice 5, downloads):** the owner kept Q7 as recommended ("Last
+  updated" only beside the downloads). The PR's 11 checks, `main`'s Gate and its deploy were green; `/` and
+  `/running/` answered 200 (`/after-merge 171`).
+- **2026-12-01** — **Spec 004 slice 6, polish and graduation** (T097–T105, made-up text only; nothing a
+  visitor can reach changes):
+  - **The share image draws itself, not through `ogEndpoint`.** T097 named the shared endpoint, but its
+    card is words only, in Inter, and the plan keeps `src/shared/` unchanged for this feature (plan.md
+    *Structure Decision*, T102). `src/sections/cv/og/card.ts` renders the same way (satori, then sharp, at
+    the shared 1200 x 630) with Space Grotesk 700's WOFF from its package: the approved title above one
+    strip per theme and the roles' strip, packed as on the phone overview, in the section's light colours
+    (a test checks them against `cv.css`). No other words, not even the site name (R12). Rows are sized
+    for a two-line title and the strips sit in the middle of the room left; a rough point is a ring
+    drawn a little wider than a dot, so both read the same size (looked at in a zoomed crop). The
+    previews get `/og/cv-preview-<state>.png`. The page's image alt is the title "above a strip of
+    changes for each theme of the career on one time scale".
+  - **The unlisted switch** (`src/sections/cv/unlisted.ts`): `cvSettings()` reads `listed` from
+    `data/cv/page.yaml` while the config loads (a file it can't read counts as unlisted; the build's
+    first hook refuses it anyway); the sitemap's `filter` drops `/cv/` and anything under it; the last
+    build hook appends `X-Robots-Tag: noindex` rules to `dist/_headers`, creating it if absent and
+    keeping anything copied from `public/`. **Cloudflare's docs, read 2026-12-01**
+    (developers.cloudflare.com/workers/static-assets/headers/): a `_headers` file in the assets
+    directory applies to responses served straight from assets, not to ones the Worker makes ("If you
+    use ... `assets.run_worker_first`, or otherwise use a Worker script, you will likely need to attach
+    any custom headers ... within that Worker script"), and "will not itself be served as a static
+    asset". Only `/running/api/*` runs the Worker first, so the PDFs are served from assets and the
+    rules apply; one splat per rule, 100 rules, 2,000 characters a line. T116 checks the live header
+    with `curl.exe -sI` after the content PR.
+  - **The graduation review added `/og/cv.png` to the unlisted rules**: its only words are the page's
+    title, and while the page is unlisted nothing else stopped an image search indexing it.
+  - **Print** (`cv.css`, `@media print`): every level in reading order whatever the script had open, the
+    swimlanes in the overview's place at any paper width (a printed page is narrower than the screen's
+    1024 px switch), no trail, back links or controls, no motion, each PDF's address after its title,
+    and under the header, only on paper and only with downloads, "The CV is also a PDF made for paper:
+    see Downloads at the end." No `break-inside: avoid` on the picture: it would carry one that fits a
+    page over to page two.
+  - **Lighthouse**: the `cv` page type joins the nightly budget, skipped until `/cv/` exists.
+  - **T102 over every state**: the drill's and the no-script axe sweeps now run over `minimal` too;
+    `unlisted-off` is `typical`'s text with the switch on, and `minimal` has no thread or role for the
+    landscape scenes.

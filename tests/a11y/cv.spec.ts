@@ -1,5 +1,5 @@
 // The CV page's accessibility (spec 004 T063; WCAG 2.2 AA; contracts/timeline-ui.md), over the
-// made-up previews typical and stress: zero axe violations at every level of the drill, in light and
+// made-up previews typical and stress (and minimal, but for the landscape scenes): zero axe violations at every level of the drill, in light and
 // dark, and in forced colours on the phone project (boxes drawn by background keep a border); the
 // heading outline; the trail's navigation named; and a Tab sweep of each level from the timeline's
 // heading reaching every link and control of the level and the trail, each focused element fully in
@@ -13,6 +13,8 @@ import { previewStore } from '../fixtures/cv-preview/store.ts';
 import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
 
 const STATES = ['typical', 'stress'] as const;
+/** The drill and the no-script layout also over minimal (one theme, one change; T102): it has no thread or role for the landscape scenes. */
+const DRILL_STATES = [...STATES, 'minimal'] as const;
 
 /** The drill shows below 1024 px: the desktop project checks it at 1023 (the landscape form is below). */
 async function drillWidth(page: Page): Promise<void> {
@@ -42,7 +44,7 @@ async function open(page: Page, state: string, hash: string) {
   await expect(page.locator('html')).toHaveClass(/cv-ready/);
 }
 
-for (const state of STATES) {
+for (const state of DRILL_STATES) {
   const cv = loadCv(previewStore(state))!;
   for (const hash of levels(cv)) {
     for (const colorScheme of ['light', 'dark'] as const) {
