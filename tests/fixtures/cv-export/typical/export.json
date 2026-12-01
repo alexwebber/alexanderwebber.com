@@ -665,14 +665,14 @@
     {
       "kind": "plain",
       "file": "alexander-webber-cv.pdf",
-      "title": "The plain CV (PDF)",
+      "title": "The plain CV",
       "path": "pdfs/alexander-webber-cv.pdf",
       "approved_on": "2026-12-01"
     },
     {
       "kind": "visual",
       "file": "alexander-webber-cv-visual.pdf",
-      "title": "The visual CV (PDF)",
+      "title": "The visual CV",
       "path": "pdfs/alexander-webber-cv-visual.pdf",
       "approved_on": "2026-12-01"
     }

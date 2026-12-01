@@ -130,6 +130,28 @@ for (const state of STATES) {
         expect(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-swimlanes]')))).toBe(false);
       });
 
+      test("a Tab pressed before the back button's refocus runs keeps its place", async ({ page }) => {
+        // The page's timers wait on the test's paused clock, so the Tab always comes before the
+        // history handler's refocus: the race #168's first CI run hit once. The refocus undoes only
+        // the browser's own move to the address's element, never a key the reader pressed in between.
+        // (install() alone lets time flow, and the race went either way.)
+        await page.clock.install();
+        await open(page, state);
+        await page.clock.pauseAt(Date.now() + 60_000);
+        const href = `#role-${t.roles[0]!.id}`;
+        await mark(page, href).focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator(href)).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(level(page)).toHaveClass(/cv-overview/);
+        expect(await focusedHref(page)).toBe(href);
+        await page.keyboard.press('Tab');
+        const inPicture = () => page.evaluate(() => Boolean(document.activeElement?.closest('[data-swimlanes]')));
+        expect(await inPicture()).toBe(false);
+        await page.clock.runFor(1000);
+        expect(await inPicture()).toBe(false);
+      });
+
       test('a thread lights its marks, dims the rest, steps through them, and "Done" ends it', async ({ page }) => {
         const thread = t.threads.find((th) => th.changes.length >= 3) ?? t.threads[0]!;
         const [first, second] = thread.changes;

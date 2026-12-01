@@ -120,16 +120,29 @@ export function writeExport(dir: string, value: unknown, pdfs: Record<string, Ui
 
 const pdfString = (text: string) => `(${text.replace(/[\\()]/g, (c) => `\\${c}`)})`;
 
-/** A one-page PDF with `text` in Helvetica, and the title and author in its metadata. Latin-1 text only. */
-export function minimalPdf({ text, title = 'A made-up document', author = 'A made-up author' }: { text: string; title?: string; author?: string }): Uint8Array {
-  const content = `BT /F1 12 Tf 72 720 Td ${pdfString(text)} Tj ET`;
+/** A line of a PDF page: its text and font size (12 when not given). */
+export interface PdfLine {
+  text: string;
+  size?: number;
+}
+
+/**
+ * A one-page PDF in Helvetica, with the title and author in its metadata. `text` is one line, or the
+ * page's lines top to bottom (a heading in a larger size, then paragraph lines), each spaced by its
+ * size. Latin-1 text only.
+ */
+export function minimalPdf({ text, title = 'A made-up document', author = 'A made-up author', info = {} }: { text: string | PdfLine[]; title?: string; author?: string; info?: Record<string, string> }): Uint8Array {
+  const content =
+    typeof text === 'string'
+      ? `BT /F1 12 Tf 72 720 Td ${pdfString(text)} Tj ET`
+      : `BT 72 760 Td ${text.map(({ text: line, size = 12 }) => `/F1 ${size} Tf 0 -${Math.round(size * 1.5)} Td ${pdfString(line)} Tj`).join(' ')} ET`;
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     `<< /Length ${Buffer.byteLength(content, 'latin1')} >>\nstream\n${content}\nendstream`,
-    `<< /Title ${pdfString(title)} /Author ${pdfString(author)} >>`,
+    `<< /Title ${pdfString(title)} /Author ${pdfString(author)}${Object.entries(info).map(([key, value]) => ` /${key} ${pdfString(value)}`).join('')} >>`,
   ];
   let out = '%PDF-1.4\n';
   const offsets: number[] = [];

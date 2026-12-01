@@ -18,7 +18,7 @@ const DATA = resolve(HERE, 'data');
 rmSync(DATA, { recursive: true, force: true });
 
 for (const state of PREVIEW_STATES) {
-  const result = importCv({ from: join(HERE, '..', 'cv-export', state, 'export.json'), rulesChecked: RULES_CONFIRMED, root: join(DATA, state) });
+  const result = await importCv({ from: join(HERE, '..', 'cv-export', state, 'export.json'), rulesChecked: RULES_CONFIRMED, root: join(DATA, state) });
   if (!result.ok) throw new Error(`cv-preview ${state}: the import refused it:\n${result.lines.join('\n')}`);
   console.log(`cv-preview: ${state}`);
 }

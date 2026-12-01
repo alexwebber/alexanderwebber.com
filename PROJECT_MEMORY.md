@@ -13,15 +13,13 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
   page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
 - **Spec 004, the interactive CV (2026-11-29):** planned and tasked (`specs/004-interactive-cv/tasks.md`,
-  119 tasks in seven slices, each its own PR). Slices 1 to 3 are merged (#163, #164, #165; every box kept
-  as recommended, `DECISIONS.md`). **Slice 4, motion (T085–T088), is in its PR**: the draw-in on both
-  forms, slides, a card's rise and a zoom's fade, all CSS the script starts, none with reduced motion.
-  Its PR asks the owner one box: a wheel or a touch pan doesn't skip the draw-in (T086 listed the
-  wheel). If he changes it, make the change on that branch before it merges.
-  **Next: slice 5, downloads (T089–T096)**, with `/speckit-implement` in a session opened from HQ's
-  *career* stream, once slice 4's PR is merged; it shows Q7 ("Last updated") to confirm. Then slice 6,
-  polish and graduation. Of the four picks the owner made before he could see them, three are confirmed
-  (T067, T082, T083) and the last, "Last updated" (T095), is shown in slice 5. Real CV text comes in only in slice 7, after the owner's sharing rules are
+  119 tasks in seven slices, each its own PR). Slices 1 to 4 are merged (#163, #164, #165, #168; every
+  box kept as recommended, `DECISIONS.md`). **Slice 5, downloads (T089–T094), is in its PR**: the PDF
+  check (unpdf 2.2.3) in validate-data, the build and the import, `/cv/<file>`, and the downloads block,
+  plus the fix for slice 3's focus race. Its PR asks the owner Q7 (T095): keep "Last updated" only
+  beside the downloads. If he changes it, make the change on that branch before it merges (T095 says
+  how). **Next: slice 6, polish and graduation (T097 on)**, in a session opened from HQ's *career*
+  stream, once slice 5's PR is merged (`/after-merge` it first). Real CV text comes in only in slice 7, after the owner's sharing rules are
   re-checked (FR-023); until then, made-up text in `/cv-preview/<state>/` from
   `tests/fixtures/cv-export/<state>/`. Use counts (US6) are built outside this repo. The CV's paper forms
   are done in the private career repo; nothing comes here before the owner approves that exact text.
@@ -250,6 +248,17 @@ which took every entry up to then:
 - Read the subagent's screenshots at the largest made-up state, not only the typical one: year lines
   crossing long lane names showed only in `stress`, after every test had passed (spec 004 slice 3,
   2026-11-28).
+- Run a new content check over the real documents it will meet before shipping it, not only the
+  fixtures: the CV's PDF phone check passed every made-up PDF, and a local run over real generated PDFs
+  failed on CreationDate and ModDate, whose `D:YYYYMMDDHHmmSS` dates read as phone numbers. Print
+  pass/fail and field names only, never the text (spec 004 slice 5, 2026-12-01).
+- Playwright's `page.clock.install()` lets time flow: a test meant to hold a page's `setTimeout` until
+  after a key press passed or failed by luck (3 of 6). `pauseAt()` after the page loads holds every timer
+  until `runFor()`, and the race test then failed 18 of 18 without the fix (spec 004 slice 5, 2026-12-01).
+- Node 24 evaluates `node -` (stdin) as TypeScript, and a RegExp built from a template literal with
+  `\[` matched nothing there; and Git Bash heredocs and `node -e` each strip a layer of backslashes.
+  Write a scripted edit to a `.cjs` file with the Write tool, and prefer plain `indexOf` to a regex built
+  from a string (spec 004 slice 5, 2026-12-01).
 
 ## Open questions
 

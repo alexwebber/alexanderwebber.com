@@ -2867,3 +2867,32 @@ end. Add each new decision as a dated entry at the end, as it's made.
     percentile 1.9 h. The only waits over 3 hours came from two 4-hour gaps between reads (9 Nov
     16:17–20:17 and 12 Nov 20:17–00:17), the longest wait 4.05 h. The 30-minute "refresh now" limit was
     met on 1 Nov (1 min 56 s). The trigger is removed and T118 ticked.
+- **2026-12-01** — **#168 merged (spec 004 slice 4, motion):** the owner kept the box as recommended (a wheel
+  or a touch pan doesn't skip the draw-in). The PR's 11 checks, `main`'s Gate and its deploy were green; `/`
+  and `/running/` answered 200 (`/after-merge 168`).
+- **2026-12-01** — **Spec 004 slice 5, downloads** (T089–T094, made-up text only; nothing a visitor can
+  reach changes):
+  - **`unpdf` 2.2.3** (26 Nov 2026, MIT, unjs): read on the registry and GitHub that day, four releases in
+    November, 0 open issues, not archived, its peer dependencies (`pdfjs-dist`, `@napi-rs/canvas`)
+    optional. One patch past research R9's 2.2.2 ("no significant changes"). Pinned exactly, in
+    `dependencies` beside `ajv` and `yaml`, since the build runs it.
+  - **What is read:** every page's text and every metadata value, the Info dictionary and any XMP; the
+    phone patterns of `domain/phone.ts` apply to each. A value that is wholly a PDF date
+    (`D:20261124105008+00'00'`) is skipped: every writer puts one in CreationDate and ModDate, its digit
+    run read as a phone number, and only a run over real generated PDFs (locally; nothing of them comes
+    here) showed it. A number planted beside a date still fails. An unreadable file is an error; a
+    missing one stays a warning with its download hidden.
+  - **Async, kept apart:** unpdf is async, and `validateData` is called synchronously by a dozen of
+    Running's tests, so the PDF half is its own function (`validateCvPdfs`, `validatePdfs`). The
+    `validate-data` command runs both, the build's first hook runs the PDF half (FR-019 says the build
+    refuses), `importCv` refuses the same, and the drills' `runGate` runs it as the gate does.
+  - **The block:** after the contact block, each title as a plain link (the browser's PDF viewer, which can
+    save it; no `download` attribute), then "PDF, 12 KB" and "Last updated 1 Dec 2026", each kept on one
+    line, wrapping under the title on a phone. The size is the file's, rounded to whole KB (at least 1).
+    Previews serve their own made-up PDFs at `/cv-preview/<state>/<file>` (`downloadBase`). The made-up
+    titles dropped "(PDF)", since the block says it.
+  - **The focus race from slice 3** (failed #168's first CI run once): after Escape closes a card through
+    `history.back()`, the history handler's deferred refocus put focus back on the mark even when a Tab
+    had already moved it on. It now undoes only the browser's own move (to the address's element, or to
+    nowhere). Its test pauses the page's clock (Playwright's `clock.install()` alone lets time flow, and
+    the race went either way): 18 of 18 runs failed without the fix and passed with it.

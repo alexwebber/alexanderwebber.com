@@ -1,14 +1,19 @@
 // Validates data/cv/ (specs/004-interactive-cv/contracts/gate.md): the store's schemas and approvals
-// (data/store/files.ts), then the rules across items of data-model.md *Rules across entities*.
-// scripts/validate-data.ts runs it in the gate and the build's first hook. Every issue names the
-// file, the kind and the id, and the field and rule; none quotes CV text (contracts/content-files.md
-// *Messages*). No data/cv/page.yaml gives no issues.
+// (data/store/files.ts), then the rules across items of data-model.md *Rules across entities*, then
+// each present PDF's text and metadata (pdf.ts; FR-019), in validateCvPdfs as unpdf is async.
+// scripts/validate-data.ts runs both in the gate, and integration.ts the PDFs' half in the build's first
+// hook beside CvStore's load. Every issue names the file, the kind and the id, and
+// the field and rule; none quotes CV text (contracts/content-files.md *Messages*). No
+// data/cv/page.yaml gives no issues.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { DataIssue } from '../../shared/storage/index.ts';
-import { BLOCKS_FILE, DOWNLOADS_FILE, itemName, loadCvData, PAGE_FILE, TIMELINE_FILE, type CvData } from './data/store/files.ts';
+import { BLOCKS_FILE, DOWNLOADS_FILE, itemName, loadCvData, PAGE_FILE, TIMELINE_FILE, type CvData, type CvDownloadFile } from './data/store/files.ts';
 import { overBudget, overBudgetMessage } from './domain/budgets.ts';
 import { parseWhen } from './domain/dates.ts';
 import type { CvKind } from './domain/hashes.ts';
 import { findPhone } from './domain/phone.ts';
+import { pdfProblems } from './pdf.ts';
 
 export interface ValidateOptions {
   /** Accepted for validate-data's common signature; the CV has no "not in the future" rule. */
@@ -22,6 +27,31 @@ export const PHONE_NUMBER = 'has a phone number';
 export function validateCv(root: string, options: ValidateOptions = {}): DataIssue[] {
   const { data, issues } = loadCvData(root, options.schemaRoot ?? root);
   if (data) issues.push(...crossItemIssues(data));
+  return issues;
+}
+
+/**
+ * The PDFs' half of the CV's validation (FR-019), apart because unpdf is async: each present PDF's
+ * text and metadata. validate-data runs it after validateCv, and integration.ts in the build's first
+ * hook. Nothing when there's no CV, or when the files don't load (validateCv reports that).
+ */
+export async function validateCvPdfs(root: string, options: ValidateOptions = {}): Promise<DataIssue[]> {
+  const { data } = loadCvData(root, options.schemaRoot ?? root);
+  return data ? pdfIssues(data.downloads, (path) => readFileSync(join(root, path))) : [];
+}
+
+/**
+ * Each PDF read with unpdf: an error naming the PDF's file, its download and where (`text`,
+ * `metadata Title`), never the match; an unreadable file is an error. A listed PDF that's missing
+ * isn't passed in: loadCvData hides it with a warning.
+ */
+export async function pdfIssues(downloads: Pick<CvDownloadFile, 'kind' | 'path'>[], read: (path: string) => Uint8Array): Promise<DataIssue[]> {
+  const issues: DataIssue[] = [];
+  for (const [index, download] of downloads.entries()) {
+    for (const { field, message } of await pdfProblems(read(download.path))) {
+      issues.push({ file: download.path, entry: itemName('download', download, index), field, message, severity: 'error' });
+    }
+  }
   return issues;
 }
 
@@ -41,7 +71,7 @@ export function cvItems(data: CvData): Item[] {
     (data.timeline[list] as unknown as Record<string, unknown>[]).forEach((item, index) => items.push({ file: TIMELINE_FILE, kind, item, index }));
   }
   data.downloads.forEach((item, index) => {
-    const { path: _path, ...download } = item;
+    const { path: _path, size: _size, ...download } = item;
     items.push({ file: DOWNLOADS_FILE, kind: 'download', item: download as unknown as Record<string, unknown>, index });
   });
   return items;

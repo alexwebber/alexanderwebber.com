@@ -8,9 +8,12 @@
 // font's metrics, deliberately wide): text is measured by its text nodes' ranges, marks by their filled
 // shapes, and the test asserts the geometry, never pixel counts, so CI's fonts can't flip it (testing
 // and ui-accessibility tips). It runs in the desktop project only: the widths are set here.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { loadCv } from '../../src/sections/cv/data/cv.ts';
-import { PREVIEW_STATES, previewStore } from '../fixtures/cv-preview/store.ts';
+import { formatDate } from '../../src/shared/format/dates.ts';
+import { PREVIEW_STATES, previewRoot, previewStore } from '../fixtures/cv-preview/store.ts';
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920] as const;
 
@@ -99,3 +102,36 @@ for (const state of PREVIEW_STATES) {
     });
   }
 }
+
+// The downloads (spec 004 T094; FR-018; contracts/routes.md *Downloads block*): in typical each PDF's
+// link answers 200 as application/pdf under its own file name with the approved bytes, and its entry
+// shows its approval date; the block fits 320 px; minimal, with no PDFs, has no block. The real
+// /cv/<file> in a deploy build is tests/e2e/cv-launch.spec.ts's.
+test.describe('the downloads', () => {
+  const typical = loadCv(previewStore('typical'))!;
+
+  test('each PDF in typical answers 200 as application/pdf under its file name, and shows its date', async ({ page, request }) => {
+    expect(typical.downloads.map((d) => d.kind)).toEqual(['plain', 'visual']);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await open(page, 'typical');
+    const block = page.locator('#main section.cv-downloads');
+    await expect(block.getByRole('heading', { name: 'Downloads', exact: true })).toBeVisible();
+    for (const d of typical.downloads) {
+      const link = block.getByRole('link', { name: d.title, exact: true });
+      await expect(link).toHaveAttribute('href', `/cv-preview/typical/${d.file}`);
+      const response = await request.get(`/cv-preview/typical/${d.file}`);
+      expect(response.status(), d.file).toBe(200);
+      expect(response.headers()['content-type'], d.file).toBe('application/pdf');
+      expect(Buffer.from(await response.body()).equals(readFileSync(join(previewRoot('typical'), d.path))), d.file).toBe(true);
+      await expect(block.locator(`[data-cv-item="download:${d.kind}"]`)).toContainText(`Last updated ${formatDate(d.approved.date)}`);
+    }
+    await block.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
+
+  test('minimal, with no PDFs, has no downloads block and no "Last updated"', async ({ page }) => {
+    await open(page, 'minimal');
+    await expect(page.locator('section.cv-downloads')).toHaveCount(0);
+    await expect(page.locator('#main')).not.toContainText('Last updated');
+  });
+});

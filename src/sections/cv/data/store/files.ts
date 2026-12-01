@@ -33,8 +33,8 @@ export type CvNextItem = CvTimeline['next'][number];
 export type CvDownload = CvDownloads['downloads'][number];
 export type { CvBlocks, CvDownloads, CvPage, CvTimeline };
 
-/** A download whose PDF is in data/cv/downloads/. `path` is repo-relative. */
-export type CvDownloadFile = CvDownload & { path: string };
+/** A download whose PDF is in data/cv/downloads/. `path` is repo-relative; `size` is the PDF's in bytes. */
+export type CvDownloadFile = CvDownload & { path: string; size: number };
 
 export interface CvData {
   page: CvPage;
@@ -192,8 +192,9 @@ export function loadCvData(root: string, schemaRoot: string = root): CvLoadResul
       add(DOWNLOADS_FILE, itemName('download', download, i), 'file', "is listed but isn't in data/cv/downloads/: its download is hidden", 'warning');
       return;
     }
-    check(DOWNLOADS_FILE, 'download', download, i, readFileSync(join(root, path)));
-    downloads.push({ ...download, path });
+    const bytes = readFileSync(join(root, path));
+    check(DOWNLOADS_FILE, 'download', download, i, bytes);
+    downloads.push({ ...download, path, size: bytes.length });
   });
 
   const data = page && blocks && timeline ? { page, blocks: blocks.blocks, timeline, downloads } : undefined;
