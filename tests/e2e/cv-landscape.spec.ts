@@ -120,9 +120,15 @@ for (const state of STATES) {
         await expect(mark(page, href)).toHaveClass(/is-current/);
         await expect(page.getByRole('navigation', { name: 'Where you are in the timeline', exact: true }).locator('li')).toHaveText(['Themes', (await page.locator(href).textContent())!.trim()]);
 
-        // Escape closes it, focus back on its mark.
+        // Escape closes it, focus back on its mark. Escape goes back through history: the handler
+        // focuses the mark, the browser then moves focus to the address's element, and a timer puts it
+        // back. Let that settle before the next key, as a reader's next key would (a Tab in the middle
+        // went from the address's element back into the picture, once in CI on 1 Dec; the Tab before
+        // the timer is the next test's).
         await page.keyboard.press('Escape');
         await expect(level(page)).toHaveClass(/cv-overview/);
+        await expect.poll(() => focusedHref(page)).toBe(href);
+        await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
         expect(await focusedHref(page)).toBe(href);
         await expect(mark(page, href)).not.toHaveClass(/is-current/);
         // The picture is one Tab stop: the next Tab leaves it.
