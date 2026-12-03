@@ -2962,8 +2962,9 @@ end. Add each new decision as a dated entry at the end, as it's made.
 - **2026-12-03** — **Lighthouse 13.5.0 → 13.7.0 for GHSA-37g9-w4hg-h9qr** (`ws`, a memory-exhaustion DoS
   from unbounded automatic pong replies; 8.x before 8.23.0 and 7.x before 7.5.14, published 1 Dec).
   Lighthouse 13.5.0 brought `ws` 7.5.13 itself and 8.22.0 through puppeteer-core 25; 13.7.0 (2 Dec) drops
-  its own `ws` and uses puppeteer-core 26, which needs `ws` ^8.23.0 (8.23.1 installed). `npm audit` named
-  only the Wrangler path, so its report is not the whole list. **Still open:** Wrangler's local simulator,
+  its own `ws` and uses puppeteer-core 26, which needs `ws` ^8.23.0 (8.23.1 installed). `npm audit` lists
+  all three copies under `nodes`, but its summary shows only the Wrangler chain: the exact pin keeps it
+  from offering Lighthouse's update, so read `nodes`, not the summary. **Still open:** Wrangler's local simulator,
   Miniflare, pins `ws` 8.21.0 in every release so far (Miniflare 4.20260730.0 and 5.20261129.0-beta;
   Wrangler 4.170.0). It is a dev tool that talks to a local process, so it waits for a Miniflare
   release rather than an `overrides` pin. Lighthouse runs only in the non-blocking Quality workflow.
