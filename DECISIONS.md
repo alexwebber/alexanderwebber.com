@@ -2955,3 +2955,15 @@ end. Add each new decision as a dated entry at the end, as it's made.
   element, and a timer puts it back. A Tab in the middle went from the address's element into the picture.
   The test now waits for focus on the mark and for the page's timers before its Tab, as a reader's next key
   would; the Tab before the timer stays the next test's (paused clock).
+- **2026-12-03** — **#173 merged (3 Dec, 16:22):** its 10 checks, `main`'s Gate and its deploy were green
+  (`/after-merge`); `/` and `/running/` answered 200, and nothing on the site changed. The owner's laptop
+  now has PowerShell 7.7.0 beside 5.1, and Claude Code's PowerShell tool runs 7.7.0, so the next Spec Kit
+  upgrade runs under `pwsh`.
+- **2026-12-03** — **Lighthouse 13.5.0 → 13.7.0 for GHSA-37g9-w4hg-h9qr** (`ws`, a memory-exhaustion DoS
+  from unbounded automatic pong replies; 8.x before 8.23.0 and 7.x before 7.5.14, published 1 Dec).
+  Lighthouse 13.5.0 brought `ws` 7.5.13 itself and 8.22.0 through puppeteer-core 25; 13.7.0 (2 Dec) drops
+  its own `ws` and uses puppeteer-core 26, which needs `ws` ^8.23.0 (8.23.1 installed). `npm audit` named
+  only the Wrangler path, so its report is not the whole list. **Still open:** Wrangler's local simulator,
+  Miniflare, pins `ws` 8.21.0 in every release so far (Miniflare 4.20260730.0 and 5.20261129.0-beta;
+  Wrangler 4.170.0). It is a dev tool that talks to a local process, so it waits for a Miniflare
+  release rather than an `overrides` pin. Lighthouse runs only in the non-blocking Quality workflow.

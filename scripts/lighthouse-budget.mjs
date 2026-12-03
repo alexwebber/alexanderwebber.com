@@ -1,4 +1,4 @@
-// Performance budget check (T045; plan.md Constraints, SC-006). Runs the Lighthouse 13.5.0 CLI
+// Performance budget check (T045; plan.md Constraints, SC-006). Runs the Lighthouse 13.7.0 CLI
 // (mobile, the default form factor) against one page of each type and checks:
 // - performance score >= 90, and no failing accessibility (axe) audit
 // - Running landing LCP <= 2.5 s
