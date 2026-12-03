@@ -20,7 +20,6 @@ const CORE_NPM = ['astro', '@astrojs/check', 'wrangler', 'satori', 'maplibre-gl'
 /** Deliberate holds (DECISIONS.md): shown with the reason instead of a "!". Remove one when it ends. */
 const HOLDS: Record<string, string> = {
   typescript: 'deliberate pin: astro check refuses TypeScript 7.0; revisit when 7.1 is stable (DECISIONS.md 2026-11-29)',
-  wrangler: 'held at 4.152.0: newer releases depend on a miniflare 5 beta',
 };
 /** Merged PRs whose unticked boxes the owner answered elsewhere (DECISIONS.md): shown as settled, not a "!". */
 const SETTLED: Record<number, string> = {
@@ -55,12 +54,6 @@ async function npmLatest(name: string): Promise<{ version: string; dependencies?
   const response = await fetch(npmUrl(name, 'latest'));
   if (!response.ok) throw new Error(`npm registry answered ${response.status} for ${name}`);
   return response.json() as Promise<{ version: string }>;
-}
-
-async function npmVersion(name: string, version: string): Promise<{ dependencies?: Record<string, string> }> {
-  const response = await fetch(npmUrl(name, version));
-  if (!response.ok) throw new Error(`npm registry answered ${response.status} for ${name}@${version}`);
-  return response.json() as Promise<{ dependencies?: Record<string, string> }>;
 }
 
 await section('Git', () => {
@@ -162,13 +155,9 @@ await section('Versions', async () => {
     console.log(`${current || hold ? ' ' : '!'} ${name}: ours ${ours}, latest ${latest.version}${hold ? ` (${hold})` : ''}`);
     if (name === '@astrojs/check') console.log(`    its TypeScript peer range: ${latest.peerDependencies?.typescript ?? '(none)'}`);
   }
-  // The two npm overrides stay until the packages that pin the vulnerable versions ship fixed ones.
+  // The npm override stays until satori ships a fixed fflate.
   const satori = await npmLatest('satori');
   console.log(`  Override fflate 0.7.5: latest satori pins fflate ${satori.dependencies?.fflate ?? '(none)'}`);
-  const wrangler = await npmLatest('wrangler');
-  const miniflare = wrangler.dependencies?.miniflare;
-  const undici = miniflare ? (await npmVersion('miniflare', miniflare)).dependencies?.undici : undefined;
-  console.log(`  Override undici 7.30.1: latest wrangler uses miniflare ${miniflare ?? '?'}, which pins undici ${undici ?? '?'}`);
 
   const checkVersions = 'C:\\Projects\\software-factory\\scripts\\check-versions.ps1';
   if (process.platform === 'win32' && existsSync(checkVersions)) {
