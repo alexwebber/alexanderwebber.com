@@ -217,6 +217,9 @@ which took every entry up to then:
 - Git for Windows converts the line endings of a PDF it guesses is text (a small hand-written one is all
   ASCII), which changes its bytes and so any hash over them; a repo's first PDF needs `*.pdf binary` in
   `.gitattributes` (spec 004 slice 1, 2026-11-26).
+- Committed output that a generator writes with LF (a test that regenerates fixtures and compares) shows
+  as modified on every run in a Windows checkout with `core.autocrlf`, with no content change; give the
+  generated paths `text eol=lf` by extension when the generator lands (2026-12-03).
 - `check-prerequisites.ps1 -Json` on a slice branch (`004-interactive-cv-slice1`) reported spec 003's
   folder, from a stale feature pointer; `/speckit-implement` should check FEATURE_DIR against the branch's
   number before trusting it (2026-11-26).
