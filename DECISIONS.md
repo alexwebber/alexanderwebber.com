@@ -2935,3 +2935,23 @@ end. Add each new decision as a dated entry at the end, as it's made.
   - **T102 over every state**: the drill's and the no-script axe sweeps now run over `minimal` too;
     `unlisted-off` is `typical`'s text with the switch on, and `minimal` has no thread or role for the
     landscape scenes.
+- **2026-12-03** — **#169 and #170 merged (1 Dec, 13:31):** each PR's 11 checks, `main`'s Gate and its
+  deploy were green (`/after-merge`). #169 (Astro 7.4.13, MapLibre GL 6.20.0): `/running/races/` answered
+  200. #170 (deploy builds read the live freshness): the merge's Gate printed `live-freshness: running
+  2026-12-01T12:17:26Z; campaigns brighton-2027 2026-12-01T12:17:22Z`, and on 3 Dec `/running/` and
+  `/running/fundraising/` answered 200 with the out-of-date notice in the HTML but `hidden`.
+- **2026-12-03** — **Spec Kit 1.4.5 → 1.4.7** (1.4.6 on 1 Dec, 1.4.7 on 2 Dec) with `upgrade-speckit.ps1`;
+  git extension 1.0.9 → 1.0.10, house-process 0.17.0 and the preset 0.1.2 unchanged, `extensions.yml` the
+  same. The scripts' changes match the notes: `setup-plan.ps1` and `create-new-feature.ps1` fill `[DATE]`,
+  the git extension commits through a message file (PowerShell 5.1 split a message with double quotes),
+  and `markdown_sections.py` keeps the next heading on its own line and accepts trailing spaces on the
+  front matter's end. **1.4.7 announces the end of Windows PowerShell 5.1 support** (github/spec-kit#5661):
+  deprecated in the next point release, removed in the one after. Microsoft deprecated 5.1 on 17 Nov 2026
+  (KB5137172): still supported with security updates, but Windows 11 26H2 is the last version with it on
+  by default. This project's Spec Kit scripts are the `ps` flavour, run from 5.1 on the owner's laptop.
+- **2026-12-03** — **The keyboard-path test settles after Escape** (`cv-landscape.spec.ts`): it failed once
+  in #170's CI (typical at 1920 px, a Tab after Escape stayed in the picture) and passed on re-run. Escape
+  goes back through history; the handler focuses the mark, the browser then moves focus to the address's
+  element, and a timer puts it back. A Tab in the middle went from the address's element into the picture.
+  The test now waits for focus on the mark and for the page's timers before its Tab, as a reader's next key
+  would; the Tab before the timer stays the next test's (paused clock).
