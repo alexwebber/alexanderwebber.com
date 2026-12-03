@@ -1,4 +1,4 @@
-# Non-blocking quality checks (T045; plan.md Constraints, SC-006): Lighthouse 13.5.0 (mobile)
+# Non-blocking quality checks (T045; plan.md Constraints, SC-006): Lighthouse 13.7.0 (mobile)
 # performance budgets plus its axe-based accessibility audits, on PRs that touch site code and
 # nightly against production. It is not part of the build gate and is not a required check.
 name: Quality
