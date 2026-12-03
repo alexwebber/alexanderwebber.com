@@ -2968,3 +2968,12 @@ end. Add each new decision as a dated entry at the end, as it's made.
   Miniflare, pins `ws` 8.21.0 in every release so far (Miniflare 4.20260730.0 and 5.20261129.0-beta;
   Wrangler 4.170.0). It is a dev tool that talks to a local process, so it waits for a Miniflare
   release rather than an `overrides` pin. Lighthouse runs only in the non-blocking Quality workflow.
+- **2026-12-03** — **#174 merged (3 Dec, 16:33):** its 11 checks, `main`'s Gate and its deploy were green
+  (`/after-merge`); `/` and `/running/` answered 200, and nothing on the site changed. Miniflare still pins
+  `ws` 8.21.0 that evening (4.20260730.0, 5.20261129.0-beta).
+- **2026-12-03** — **Generated fixture YAML and JSON check out with LF** (`.gitattributes`). The CV preview's
+  determinism test (`cv-validate.test.ts`) deletes and regenerates `tests/fixtures/cv-preview/data/`, which the
+  import writes with LF; on a CRLF checkout (Windows, `core.autocrlf`) every run left its 16 YAML files
+  "modified" with no content change. `text eol=lf` on the YAML and JSON under `tests/fixtures/*/data/` (by
+  extension, so the trees' images and PDFs stay binary) and on `data/cv/` YAML, which the same import writes
+  on the owner's laptop. The index was LF already: `git add --renormalize` changed nothing.
