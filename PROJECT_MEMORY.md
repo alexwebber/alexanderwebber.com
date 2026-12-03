@@ -12,18 +12,26 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
   page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
-- **Spec 004, the interactive CV (2026-11-29):** planned and tasked (`specs/004-interactive-cv/tasks.md`,
-  119 tasks in seven slices, each its own PR). Slices 1 to 5 are merged (#163, #164, #165, #168, #171;
-  every box kept as recommended, `DECISIONS.md`). **Slice 6, polish and graduation (T097–T105), is in its
-  PR**: the share image, the unlisted switch, print, the Lighthouse page type, the quality bars, the
-  graduation review and `src/sections/cv/README.md`. No box for the owner. **Next, once it's merged**
-  (`/after-merge` it first): T106's second half, writing Phase 8 here (the content PR, T107–T117, a
-  session with the owner, gated on his re-confirming the sharing rules and approving the set in the
-  private career record, whose export lands in a local folder outside every repository), then offer
-  `/speckit-house-process-harvest-lessons` for the *Upstream candidates* below. Real CV text comes in only in slice 7, after the owner's sharing rules are
-  re-checked (FR-023); until then, made-up text in `/cv-preview/<state>/` from
-  `tests/fixtures/cv-export/<state>/`. Use counts (US6) are built outside this repo. The CV's paper forms
-  are done in the private career repo; nothing comes here before the owner approves that exact text.
+- **Spec 004, the interactive CV (2026-12-03):** slices 1 to 6 are merged (#163, #164, #165, #168, #171,
+  #172; every box kept as recommended, `DECISIONS.md`), so the feature has graduated on made-up text in
+  `/cv-preview/<state>/` (from `tests/fixtures/cv-export/<state>/`); `/cv/` doesn't exist yet. **Next:
+  Phase 8, the content PR (slice 7, T107–T117)**, a session with the owner opened from HQ's *career*
+  stream, once the private career record's side is ready (the threads, the cards and its export script).
+  - **The gate (FR-023):** nothing real enters this repository until **T107**, the owner re-confirms his
+    sharing rules in the private career record, and **T108**, he approves the whole set there (blocks,
+    themes, threads, roles, changes, next items, one card each within the budgets, and both PDFs without
+    a phone number). **Sharing rules re-confirmed on:** not yet (T107 writes the date here; T110 passes
+    it as `--rules-checked`).
+  - **The export's location:** the career record's own script writes the export and its PDFs to
+    `C:\temp\cv-export\`, outside every repository (contracts/content-files.md *The career record's
+    export*). Only the files `import-cv` writes to `data/cv/` enter this repo; the export never does.
+  - **Then, in order:** T109 the sharing check item by item, outside the repo; T110 `import-cv` (dry run
+    first; a refusal goes back to the owner, never forced); T111 `compare-cv`, expecting `no
+    differences`; T112 `VOICE.md` from his edits; T113 the full gate and suites on the real files; T114
+    the privacy pass; T115 the PR, described by shape only; T116 the live checks after the merge; T117 a
+    guided review at the next session's start. The page stays unlisted until he says otherwise (T118).
+  - Use counts (US6) are built outside this repo. The CV's paper forms are done in the private career
+    repo; nothing comes here before the owner approves that exact text.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
