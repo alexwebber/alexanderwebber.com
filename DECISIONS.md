@@ -2991,3 +2991,8 @@ end. Add each new decision as a dated entry at the end, as it's made.
   bindings, dry-run summaries, default compatibility dates for projects that set none). Wrangler now
   brings Cloudflare's API client (`cloudflare`, `@cloudflare/workers-utils`) and their helpers. From here
   Wrangler is adopted like the other core packages.
+- **2026-12-03** — **#172 merged (1 Dec, 16:22; spec 004 slice 6, polish and graduation):** no boxes; the
+  PR's 11 checks, `main`'s Gate and its deploy were green; `/` and `/running/` answered 200, and nothing a
+  visitor can reach changed (`/after-merge 172`). T106 is done: Phase 8, the content PR, is written into
+  `PROJECT_MEMORY.md`'s *Next session*, with the career record's export going to `C:\temp\cv-export\`,
+  outside every repository (the agent's choice: HQ keeps the owner's documents under `C:\temp\`).
