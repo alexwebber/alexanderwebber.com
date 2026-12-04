@@ -54,7 +54,8 @@ read on demand (search it for the topic at hand); this file keeps what's next an
 - **Next session (here):** work in this repo comes from HQ's *maintenance* stream: the recurring
   site-upkeep task, designed after HQ's cloud-sessions review. Releases of Astro (the framework) and
   key libraries are adopted, not skipped as routine (the owner's rule): Astro 7.4.13 and MapLibre GL
-  6.20.0 are in #169 (1 Dec); Satori 0.64 waits until about 8 Dec to settle (four releases in two days).
+  6.20.0 are in #169 (1 Dec); Satori 0.64 waits until about 8 Dec to settle (four releases in two days). Wrangler is
+  adopted the same way since 3 Dec: its hold at 4.152.0 is lifted (`DECISIONS.md`).
   Deploy builds take freshness from the live site since 1 Dec (`DECISIONS.md`). Sessions open in
   `C:\Projects\hq`. Nothing from the career repo comes into this repo before the owner approves that
   exact text.
@@ -225,6 +226,9 @@ which took every entry up to then:
 - Git for Windows converts the line endings of a PDF it guesses is text (a small hand-written one is all
   ASCII), which changes its bytes and so any hash over them; a repo's first PDF needs `*.pdf binary` in
   `.gitattributes` (spec 004 slice 1, 2026-11-26).
+- Committed output that a generator writes with LF (a test that regenerates fixtures and compares) shows
+  as modified on every run in a Windows checkout with `core.autocrlf`, with no content change; give the
+  generated paths `text eol=lf` by extension when the generator lands (2026-12-03).
 - `check-prerequisites.ps1 -Json` on a slice branch (`004-interactive-cv-slice1`) reported spec 003's
   folder, from a stale feature pointer; `/speckit-implement` should check FEATURE_DIR against the branch's
   number before trusting it (2026-11-26).

@@ -1,2 +1,9 @@
 # PDFs are bytes: no line-ending conversion, so an approved PDF hashes the same on every machine (spec 004).
 *.pdf binary
+
+# Generated text is written with LF. On a CRLF checkout (Windows, core.autocrlf) a regenerate would
+# leave every file "modified" with no content change: the CV preview test rewrites its 16 files on
+# each run, and the CV import writes data/cv/ on the owner's laptop.
+tests/fixtures/*/data/**/*.yaml text eol=lf
+tests/fixtures/*/data/**/*.json text eol=lf
+data/cv/**/*.yaml text eol=lf

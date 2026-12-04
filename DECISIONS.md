@@ -2968,6 +2968,29 @@ end. Add each new decision as a dated entry at the end, as it's made.
   Miniflare, pins `ws` 8.21.0 in every release so far (Miniflare 4.20260730.0 and 5.20261129.0-beta;
   Wrangler 4.170.0). It is a dev tool that talks to a local process, so it waits for a Miniflare
   release rather than an `overrides` pin. Lighthouse runs only in the non-blocking Quality workflow.
+- **2026-12-03** — **#174 merged (3 Dec, 16:33):** its 11 checks, `main`'s Gate and its deploy were green
+  (`/after-merge`); `/` and `/running/` answered 200, and nothing on the site changed. Miniflare still pins
+  `ws` 8.21.0 that evening (4.20260730.0, 5.20261129.0-beta).
+- **2026-12-03** — **Generated fixture YAML and JSON check out with LF** (`.gitattributes`). The CV preview's
+  determinism test (`cv-validate.test.ts`) deletes and regenerates `tests/fixtures/cv-preview/data/`, which the
+  import writes with LF; on a CRLF checkout (Windows, `core.autocrlf`) every run left its 16 YAML files
+  "modified" with no content change. `text eol=lf` on the YAML and JSON under `tests/fixtures/*/data/` (by
+  extension, so the trees' images and PDFs stay binary) and on `data/cv/` YAML, which the same import writes
+  on the owner's laptop. The index was LF already: `git add --renormalize` changed nothing.
+
+- **2026-12-03** — **#176 merged (3 Dec, 16:56):** its 10 checks, `main`'s Gate and its deploy were green
+  (`/after-merge`); `/` and `/running/` answered 200, and nothing on the site changed.
+- **2026-12-03** — **The Wrangler hold is lifted; Wrangler 4.152.0 → 4.171.0** (owner's pick, 3 Dec). The hold
+  (#109, 5 Nov) waited for Miniflare 5 to become a stable release, but 4.152.0 already ran a Miniflare 5 beta
+  (5.20261019.2-beta): every Wrangler since ships on that beta line, while Miniflare's `latest` tag stays
+  4.x, so the hold kept the site on an older beta, not off one. That older beta pinned `ws` 8.21.0
+  (GHSA-37g9-w4hg-h9qr, Dependabot alert 10). Wrangler 4.171.0 (3 Dec, published with SLSA provenance)
+  brings Miniflare 5.20261201.0-beta with `ws` 8.23.1 and `undici` 7.30.2, so `npm audit` finds nothing and
+  the `undici@7.29.1` override matched nothing: removed, with its line in `/session-start`. The release notes
+  from 4.153.0 to 4.170.0 change nothing a plain `wrangler deploy` of this site uses (new commands and
+  bindings, dry-run summaries, default compatibility dates for projects that set none). Wrangler now
+  brings Cloudflare's API client (`cloudflare`, `@cloudflare/workers-utils`) and their helpers. From here
+  Wrangler is adopted like the other core packages.
 - **2026-12-03** — **#172 merged (1 Dec, 16:22; spec 004 slice 6, polish and graduation):** no boxes; the
   PR's 11 checks, `main`'s Gate and its deploy were green; `/` and `/running/` answered 200, and nothing a
   visitor can reach changed (`/after-merge 172`). T106 is done: Phase 8, the content PR, is written into
