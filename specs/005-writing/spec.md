@@ -293,7 +293,11 @@ its share preview.
 
 - **FR-023**: Sources MUST come from an allowlist the owner approved. Each entry has its name, what it
   is (a lab or tool maker, an engineering writer, other), how it is read (a feed where there is one)
-  and the date it was last checked.
+  and the date it was last checked. *(Amended at the plan, 2026-12-04.)* Beside the allowlist, the
+  owner MAY **hand in** a single piece they liked (a link, or the text of a piece they exported, such
+  as a Medium post) by opening an issue in the private store's repository. A hand-in becomes a stored
+  item like any other, credited to its author and linked to its original; it adds no source to the
+  allowlist by itself.
 - **FR-024**: A scheduled job with no AI in it MUST fetch what is new from each source since its last
   successful run and store it with its title, address, author, date and text (Principle III).
 - **FR-025**: Fetched text MUST be stored privately, outside this repository and the site. Only the
@@ -303,9 +307,15 @@ its share preview.
   its author publishes openly (such as a public feed).
 - **FR-027**: A failed fetch MUST only make a source stale, never stop the others, the draft or the
   site (Principle IV), and MUST be logged so it can be diagnosed (Principle II(c)).
-- **FR-028**: Once a month the pipeline MUST propose sources to add (cited often by current ones) and
-  to drop (no new items, never used in a brief, or failing for four weeks), each with its evidence,
-  in a pull request the owner ticks.
+- **FR-028**: Once a month the pipeline MUST propose sources to add and to drop (no new items, never
+  used in a brief, or failing for four weeks), each with its evidence, in a pull request the owner
+  ticks. *(Amended at the plan, 2026-12-04.)* Candidates to add come three ways: places the current
+  sources link to often (with the count), the authors of hand-ins (where else they publish, found from
+  links on their own pages), and the places those authors' pages link to. **All discovery is done by
+  scripts with no AI** (link counting, following an author's own links, feed detection, a
+  `robots.txt` check, storing the candidate's terms page); no agent reads the web for it. The agent
+  without web access writes the proposals from what the scripts stored, including a summary of each
+  candidate's terms for FR-026.
 
 **The living page**
 
@@ -334,6 +344,8 @@ its share preview.
 - **Post**: one of the owner's own pieces: title, date, summary, text, how-it-was-made note where the
   agent helped, and its approval.
 - **Source proposal**: an add or drop with its evidence, ticked or not by the owner.
+- **Hand-in**: a piece the owner gives the strand directly (a link, or exported text) through an issue
+  in the private store's repository; it becomes a stored item and its author a discovery lead.
 
 ## Success Criteria *(mandatory)*
 
@@ -362,11 +374,12 @@ its share preview.
   the living page, and a short name for each post. The plan may refine them.
 - **The first brief** covers the seven days before it is drafted, and is drafted in a local session
   from the first fetch, not by the schedule.
-- **The schedule's runner** is a scheduled agent task on the owner's existing plan, limited to this
-  work. The plan checks what a week's draft costs in usage, and that a task can be limited that way,
-  before relying on it.
-- **The private store** for fetched text is chosen in the plan (it must be private, keep full history,
-  and be readable by the drafting task without web access).
+- **The schedule's runner** is a GitHub Actions workflow in the private store's repository, on the
+  owner's existing Claude plan (decided at the plan, 2026-12-04): a step with no AI fetches, Claude
+  Code runs with only file tools (no web, no shell, no GitHub access), and a step with no AI opens the
+  pull request. The plan checks what a week's draft costs in usage before relying on it.
+- **The private store** is a new private GitHub repository (decided at the plan, 2026-12-04): the
+  fetched text as files with full history, hand-ins as its issues, and the jobs in its Actions.
 - **The starting source list** is researched outside this spec (the major AI labs and tool makers,
   engineering writers, and sources the owner subscribes to, where their terms allow) and pruned by the
   owner before the first fetch.
