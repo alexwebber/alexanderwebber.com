@@ -2996,3 +2996,67 @@ end. Add each new decision as a dated entry at the end, as it's made.
   visitor can reach changed (`/after-merge 172`). T106 is done: Phase 8, the content PR, is written into
   `PROJECT_MEMORY.md`'s *Next session*, with the career record's export going to `C:\temp\cv-export\`,
   outside every repository (the agent's choice: HQ keeps the owner's documents under `C:\temp\`).
+- **2026-12-04** — **Spec 005's plan: the sources pipeline, the runner and the store** (a question round at
+  the start of `/speckit-plan`, every pick the recommended option). The owner had asked in the source-list
+  review "we need to define what this new sources pipeline looks like", and offered to export pieces they
+  like (Medium's `robots.txt` bars AI crawlers, so Medium is never read automatically) so the agent can
+  "both use these pieces directly but then also ... capture the author and see if they write in other
+  locations".
+  - **Discovery is done by scripts only:** no agent ever reads the web. Candidates come from places the
+    current sources link to often, from hand-ins' authors (their own pages' links, feed detection, a
+    `robots.txt` check) and the places those pages link to; the script stores each candidate's terms page,
+    and the agent without web access writes the monthly review from what was stored. Chosen over a
+    separate search agent (finds more, but a page could steer what it proposes) and over no discovery.
+    FR-028 amended.
+  - **Hand-ins are issues in the private store's repository:** the link as the title, pasted or attached
+    text as the body; the fetch script stores it and closes the issue. Works from their phone, no new
+    service. Chosen over an upload folder and over email (a stored mail credential). FR-023 amended, and a
+    *Hand-in* entity added.
+  - **The weekly draft runs as a GitHub Actions workflow in the private store's repository** on their Claude
+    Pro plan (`CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`, which Anthropic's docs list for Pro on
+    4 Dec): a step with no AI, Claude Code with file tools only, a step with no AI that opens the PR.
+    FR-020's "no web, no way to merge" is then enforced by the setup. Chosen over a claude.ai scheduled
+    task, whose tool limits don't remove GitHub's merge and push tools (HQ's cloud-sessions pilot), so the
+    rule would only be a prompt. The spec's runner assumption is amended.
+  - **The store is a new private GitHub repository** (text as files with full history, hand-ins as issues,
+    the jobs in its Actions within GitHub Free's $12 a month of included compute, read 4 Dec). Chosen over
+    Cloudflare R2 (no history, a second place to reach) and over the private HQ repo (its background runs
+    would sit next to web text). The spec's store assumption is amended.
+  - **Found while preparing it:** `main` here has a ruleset against deletion and force pushes only, so any
+    token that can write contents could push to `main`. The plan keeps every token out of the agent step.
+- **2026-12-04** — **Spec 005's plan** (`specs/005-writing/plan.md`, research.md R1 to R18; the agent's choices
+  within the owner's answers above and below; the plan's *Settled at the plan* lists them):
+  - **Briefs are YAML validated by JSON Schema**, one file per brief, as the story's and CV's text are; outside
+    links come only from each brief's manifest of cited stored items (public metadata, FR-025), never from prose.
+  - **The take carries `by: agent | owner`**; `validate-data` and the build refuse `agent` (FR-012), so a merged
+    red PR still can't publish it. Approval is the merge; no approval hash.
+  - **Copied text is checked where the text is**: the private repository refuses a draft with a 12-word run
+    shared with a stored item outside a declared quote, and audits published briefs weekly; the Gate here counts
+    quotes (30 words per source) and refuses long undeclared quoted spans.
+  - **The runner calls the Claude Code CLI directly** (`--tools "Read,Write,Edit,Glob,Grep"`,
+    `--disallowedTools "mcp__*"`, `--strict-mcp-config`, `--permission-mode dontAsk`, `--max-turns`) in a job with
+    no GitHub permissions and only the OAuth token, and checks the session's init event on every run. Chosen
+    over `anthropics/claude-code-action` (v1.0.294), which always gives the agent a GitHub token.
+  - **A GitHub App opens the PRs** (site repository only, contents and pull requests), its token minted in the
+    no-AI job alone. Chosen over a fine-grained PAT (acts as the owner, needs renewing).
+  - **Fetching** with `feedsmith` 3.1.0, `@mozilla/readability` 0.6.0 on `jsdom` 31.0.1, `turndown` 7.2.5 and
+    `robots-parser` 3.1.2, in TypeScript on Node 24; `rss-parser` (no release since 2023) and
+    `@extractus/feed-extractor` (fetches for itself) were weighed. A page barred to Anthropic's agents in
+    robots.txt is never read. The feed here uses `@astrojs/rss` 4.0.20.
+  - **The allowlist is the owner's 30 ticked sources** (15 labs and tool makers, 15 writers); their terms are
+    checked in a local session before the first fetch and recorded in the private allowlist.
+  - **Slice 1 ships only what SC-001 needs by Sun 13 Dec**: the section, the intro, the brief, the feed and share
+    images, the Gate's checks, and the private repository with one local fetch; the first brief is drafted by the
+    same locked-down command, locally, for the first usage figure.
+- **2026-12-04** — **Spec 005's plan, second question round** (after the plan was drafted, so the PR carries no
+  open boxes):
+  - **The PR's credential: a GitHub App** on the site repository only (recommended).
+  - **robots.txt: read a page only if both the fetcher and Anthropic's crawlers are allowed** (recommended).
+  - **The weekly draft's model: Opus**, not the recommended Sonnet (lighter on the Pro plan's limits). The first
+    brief uses Opus too, so the eval baseline matches; usage is logged per run and reviewed with the owner after
+    the first three Fridays.
+  - **The owner's time for the first brief: Saturday 12 December** (recommended), about 45 minutes, leaving
+    Sunday 13 for the merge, the deploy and a guided look (SC-001).
+  - **The agent's calls, said in the PR:** the repository name `alexwebber/writing-sources`, the fetcher's user
+    agent with the intro page's address and no personal details, each brief at its Friday's date, the take
+    confirmed by `by: owner`, and fewer than three items a warning rather than a refusal.

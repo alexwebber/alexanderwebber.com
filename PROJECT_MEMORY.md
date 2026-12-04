@@ -78,13 +78,14 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   page and a LinkedIn profile; then the CV page as spec 004, unlisted at first. **2. Writing (the
   blog), spec 005, alongside spec 004** (owner, 2026-11-27: public as soon as possible). The private
   family-admin tool lives in its own repo, not this site (details in the agent's local memory).
-- **Spec 005, Writing (2026-11-29):** specified (`specs/005-writing/spec.md`; the answers in
-  `DECISIONS.md`). **Next: `/speckit-plan`**, in a session opened from HQ's *content* stream, once the
-  spec's PR is merged. The plan picks the private store for fetched source text (FR-025: never in
-  this repository), the scheduled runner and what a weekly draft costs in usage, the fetch job, and
-  how the checks refuse an unconfirmed take (FR-012) and links outside the stored items (FR-010). The
-  starting source list is researched and pruned outside this repo before the first fetch. The
-  drafting eval suite's first post example is the Martlets story, anonymised (below).
+- **Spec 005, Writing (2026-12-04):** planned (`specs/005-writing/plan.md`, research R1 to R18, two
+  question rounds in `DECISIONS.md`, nothing left open). **Next: `/speckit-tasks`**, in a session opened
+  from HQ's *content* stream once the plan's PR is merged, following the plan's *Delivery order*. SC-001
+  is **Sun 13 Dec**: slice 1a (the section on made-up text) from Sun 6 Dec, the private store
+  `alexwebber/writing-sources` beside it (terms of the 30 sources checked in a local session, first fetch
+  Thu 10 Dec), the first brief drafted Fri 11 Dec with Opus by the locked-down command, the owner's edits
+  and take on **Sat 12 Dec**. Fetched text never enters this repository (FR-025). The drafting eval
+  suite's first post example is the Martlets story, anonymised (below).
 - **The career SSOT (private):** facts are marked `[draft]`, `[confirmed]` or `[approved]`, each with
   its source; work sources come through the repo's `briefs/`, run by the owner at work, outputs in
   `C:\temp\career-sources\` (raw files never committed anywhere). Its PRs follow the house rule.
@@ -287,6 +288,20 @@ which took every entry up to then:
 - Read Cloudflare's `_headers` rules before relying on them with a Worker: they apply only to responses
   served straight from assets, never to ones the Worker makes (`run_worker_first` paths), one splat per
   rule (spec 004 slice 6, 2026-12-01).
+- Claude Code's `--bare` never reads OAuth credentials, so a locked-down CI run on a subscription token can't
+  use it; isolate it instead (a fresh working folder, an empty `HOME`) and check the session's init event for
+  its tools and MCP servers (spec 005 plan, 2026-12-04).
+- `anthropics/claude-code-action` always arms the agent with a GitHub token and git tooling; for an agent that
+  must hold no token, call the CLI directly in a job with `permissions: {}` (spec 005 plan, 2026-12-04).
+- On Linux, Claude Code's default tool set leaves out Glob and Grep: name them in `--tools`, or a file-only
+  agent has no search (spec 005 plan, 2026-12-04).
+- WebFetch saved long docs pages (52 KB, 97 KB) to a file instead of answering the prompt; grep the saved file
+  for the rows needed (spec 005 plan, 2026-12-04).
+- This Spec Kit's PowerShell scripts have no update-agent-context script, so a plan brief should say "if
+  present" (spec 005 plan, 2026-12-04).
+- A plan's owner confirmations are better asked in a second in-session question round once the plan is
+  drafted than left as PR checkboxes: the owner answered four in one round, and the PR went up with none open
+  (spec 005 plan, 2026-12-04).
 
 ## Open questions
 
