@@ -2977,3 +2977,17 @@ end. Add each new decision as a dated entry at the end, as it's made.
   "modified" with no content change. `text eol=lf` on the YAML and JSON under `tests/fixtures/*/data/` (by
   extension, so the trees' images and PDFs stay binary) and on `data/cv/` YAML, which the same import writes
   on the owner's laptop. The index was LF already: `git add --renormalize` changed nothing.
+
+- **2026-12-03** — **#176 merged (3 Dec, 16:56):** its 10 checks, `main`'s Gate and its deploy were green
+  (`/after-merge`); `/` and `/running/` answered 200, and nothing on the site changed.
+- **2026-12-03** — **The Wrangler hold is lifted; Wrangler 4.152.0 → 4.171.0** (owner's pick, 3 Dec). The hold
+  (#109, 5 Nov) waited for Miniflare 5 to become a stable release, but 4.152.0 already ran a Miniflare 5 beta
+  (5.20261019.2-beta): every Wrangler since ships on that beta line, while Miniflare's `latest` tag stays
+  4.x, so the hold kept the site on an older beta, not off one. That older beta pinned `ws` 8.21.0
+  (GHSA-37g9-w4hg-h9qr, Dependabot alert 10). Wrangler 4.171.0 (3 Dec, published with SLSA provenance)
+  brings Miniflare 5.20261201.0-beta with `ws` 8.23.1 and `undici` 7.30.2, so `npm audit` finds nothing and
+  the `undici@7.29.1` override matched nothing: removed, with its line in `/session-start`. The release notes
+  from 4.153.0 to 4.170.0 change nothing a plain `wrangler deploy` of this site uses (new commands and
+  bindings, dry-run summaries, default compatibility dates for projects that set none). Wrangler now
+  brings Cloudflare's API client (`cloudflare`, `@cloudflare/workers-utils`) and their helpers. From here
+  Wrangler is adopted like the other core packages.
