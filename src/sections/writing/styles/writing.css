@@ -108,6 +108,14 @@
   padding-block: var(--space-1);
 }
 
+/* The current page, as the shared Nav marks it: text colour, bold, a thick accent underline. */
+.theme-writing .writing-nav a[aria-current] {
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+
 /* --- A brief ---------------------------------------------------------------------------------- */
 
 .theme-writing .writing-brief-head {
@@ -167,10 +175,6 @@
   gap: var(--space-2);
   padding: 0;
   list-style: none;
-}
-
-.theme-writing .writing-sources a {
-  display: inline-block;
 }
 
 .theme-writing .writing-source-by {

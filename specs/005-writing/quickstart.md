@@ -69,8 +69,8 @@ At 320, 375, 768, 1024 and 1440 px, light and dark:
 **Result (5 Dec 2026, slice 1a):** Lighthouse (mobile) on the four pages of T049, the intro added: performance 100,
 accessibility 100, LCP 0.91 s, JS 0 KB and no third-party request on each; HTML and CSS 4.4 KB gzip (the list),
 4.8 KB (the intro), 5.3 KB (the `typical` brief) and 6.0 KB (the `stress` brief). From Git Bash rather than
-PowerShell, prefix it with `MSYS_NO_PATHCONV=1`, or each `--path=/...` becomes a Windows path. The browser specs
-and the feed and share-image tests pass (figures in the PR).
+PowerShell, prefix it with `MSYS_NO_PATHCONV=1`, or each `--path=/...` becomes a Windows path. The two browser specs pass on both projects
+(62 passed; 12 skipped by design: the width sweep runs on desktop only), and the feed and share-image tests pass.
 
 ## 4. The store and the first fetch (slice 1, private repository)
 
