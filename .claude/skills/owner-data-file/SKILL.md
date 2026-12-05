@@ -92,3 +92,14 @@ Its pieces, for a brief or a change: `CV_SCHEMAS` (`src/sections/cv/data/store/s
 `CvStore` and `loadCvData` (`src/sections/cv/data/store/`), `validateCv` (`src/sections/cv/validate.ts`),
 fixtures in `schemas/fixtures/cv/`, and `importCv` in place of `approve-story`. Text budgets live in
 `src/sections/cv/domain/budgets.ts`, not the schemas.
+
+## Another section (Writing)
+
+Writing's files (`data/writing/`, spec 005) arrive in a PR: a brief from the pipeline (or, for the
+first, a local session), `sources.yaml` from the private repository's projection script, never typed.
+A brief builds only once its take is `by: owner`. Its pieces: `WRITING_SCHEMAS`
+(`src/sections/writing/data/store/schemas.ts`), `WritingStore` (`src/sections/writing/data/store/`,
+which refuses whatever the validator refuses), `validateWriting` (`src/sections/writing/validate.ts`)
+over `checkBrief` (`src/sections/writing/domain/check-brief.ts`, pure, shared with the private
+repository), fixtures in `schemas/fixtures/writing/`, made-up files from `tests/helpers/writing.ts`.
+Text budgets live in the schemas. `src/sections/writing/README.md` lists every check.

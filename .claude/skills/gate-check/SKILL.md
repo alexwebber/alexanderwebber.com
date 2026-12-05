@@ -52,3 +52,9 @@ what's wrong without leaking what it found. Copy `scripts/check-boundaries.ts` (
   run by `validate-data` and the build's first hook), its phone rule in `scan-privacy` (over
   `data/cv/` and `dist/cv/`, redacted), and its fragment checks in `check-links` (`/cv/`, naming the
   `data-cv-item`).
+- Writing (spec 005) adds no gate step either: `validateWriting` (`src/sections/writing/validate.ts`,
+  over `WRITING_SCHEMAS`, `WritingStore` and `checkBrief`) runs in `validate-data` and the build's
+  first hook; `scan-privacy` covers `data/writing/` and `dist/writing/` (phone rule, redacted);
+  `check-links` refuses an outside link on a `/writing/` page that isn't a cited source or a followed
+  source's homepage, naming the `data-writing-item`. Drills: `tests/e2e/writing-none.spec.ts`,
+  `tests/e2e/writing-launch.spec.ts`.
