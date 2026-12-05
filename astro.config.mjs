@@ -16,8 +16,11 @@ import writing from './src/sections/writing/integration.ts';
 // chapters, before the real story is in the repo (tests/e2e/story.spec.ts, tests/a11y/story.spec.ts),
 // and /cv-preview/<state>/, the CV page over made-up CVs imported from tests/fixtures/cv-export/
 // (tests/e2e/cv-phone.spec.ts, tests/e2e/cv-noscript.spec.ts, tests/a11y/cv.spec.ts), with each
-// state's made-up PDFs at /cv-preview/<state>/<file> and its share image at /og/cv-preview-<state>.png.
-// Deploy builds never set it.
+// state's made-up PDFs at /cv-preview/<state>/<file> and its share image at /og/cv-preview-<state>.png,
+// and /writing-preview/<state>/, Writing's list, /writing-preview/<state>/agentic-perspectives/ and each
+// brief beneath it, and /writing-preview/<state>/feed.xml, over made-up files in
+// tests/fixtures/writing-preview/ (tests/e2e/writing.spec.ts, tests/a11y/writing.spec.ts), with every
+// share image at /og/writing-preview-<state>[...].png. Deploy builds never set it.
 /** @type {import('astro').AstroIntegration} */
 const shellPreview = {
   name: 'alexanderwebber:shell-preview',
@@ -35,6 +38,12 @@ const shellPreview = {
       injectRoute({ pattern: '/cv-preview/[state]', entrypoint: './tests/fixtures/cv-preview/[state].astro' });
       injectRoute({ pattern: '/cv-preview/[state]/[file]', entrypoint: './tests/fixtures/cv-preview/download.ts' });
       injectRoute({ pattern: '/og/cv-preview-[state].png', entrypoint: './tests/fixtures/cv-preview/og.ts' });
+      const writing = './tests/fixtures/writing-preview';
+      injectRoute({ pattern: '/writing-preview/[state]', entrypoint: `${writing}/list.astro` });
+      injectRoute({ pattern: '/writing-preview/[state]/agentic-perspectives', entrypoint: `${writing}/agentic-perspectives.astro` });
+      injectRoute({ pattern: '/writing-preview/[state]/agentic-perspectives/[date]', entrypoint: `${writing}/brief.astro` });
+      injectRoute({ pattern: '/writing-preview/[state]/feed.xml', entrypoint: `${writing}/feed.xml.ts` });
+      injectRoute({ pattern: '/og/writing-preview-[image].png', entrypoint: `${writing}/og.ts` });
     },
   },
 };

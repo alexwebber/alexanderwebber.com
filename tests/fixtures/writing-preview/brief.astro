@@ -1,0 +1,24 @@
+---
+// /writing-preview/<state>/agentic-perspectives/<date>/ (SHELL_PREVIEW=1 only): every brief of each
+// made-up state through the real loader and BriefPage.
+import type { GetStaticPaths } from 'astro';
+import BriefPage from '../../../src/sections/writing/components/BriefPage.astro';
+import { loadWriting, type BriefView, type WritingView } from '../../../src/sections/writing/data/writing.ts';
+import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from './store.ts';
+
+export const getStaticPaths = (() =>
+  PREVIEW_STATES.flatMap((state) => {
+    const view = loadWriting(previewStore(state))!;
+    return view.briefs.map((brief) => ({ params: { state, date: brief.brief.id }, props: { state, view, brief } }));
+  })) satisfies GetStaticPaths;
+
+interface Props {
+  state: PreviewState;
+  view: WritingView;
+  brief: BriefView;
+}
+
+const { state, view, brief } = Astro.props;
+---
+
+<BriefPage view={view} brief={brief} paths={previewPaths(state)} />

@@ -1,0 +1,20 @@
+---
+// /writing-preview/<state>/agentic-perspectives/ (SHELL_PREVIEW=1 only): each made-up state's strand
+// intro through the real loader and StrandIntro.
+import type { GetStaticPaths } from 'astro';
+import StrandIntro from '../../../src/sections/writing/components/StrandIntro.astro';
+import { loadWriting } from '../../../src/sections/writing/data/writing.ts';
+import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from './store.ts';
+
+export const getStaticPaths = (() => PREVIEW_STATES.map((state) => ({ params: { state }, props: { state } }))) satisfies GetStaticPaths;
+
+interface Props {
+  state: PreviewState;
+}
+
+const { state } = Astro.props;
+const view = loadWriting(previewStore(state));
+if (!view) throw new Error(`writing preview ${state}: no Writing`);
+---
+
+<StrandIntro view={view} paths={previewPaths(state)} />

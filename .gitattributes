@@ -6,6 +6,8 @@
 # each run, and the CV import writes data/cv/ on the owner's laptop.
 tests/fixtures/*/data/**/*.yaml text eol=lf
 tests/fixtures/*/data/**/*.json text eol=lf
+# Writing's previews (spec 005) keep each state's data root one level deeper: <state>/data/writing/.
+tests/fixtures/writing-preview/*/data/**/*.yaml text eol=lf
 data/cv/**/*.yaml text eol=lf
 
 # Writing's files (spec 005) are written with LF by the projection script and the pipeline; a CRLF

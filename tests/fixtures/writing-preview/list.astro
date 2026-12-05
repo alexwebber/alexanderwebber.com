@@ -1,0 +1,21 @@
+---
+// /writing-preview/<state>/ (SHELL_PREVIEW=1 only): each made-up state's list through the real loader
+// and WritingList, its links and share image kept inside the preview (store.ts's previewPaths), for
+// tests/e2e/writing.spec.ts, tests/a11y/writing.spec.ts and the PR's screenshots.
+import type { GetStaticPaths } from 'astro';
+import WritingList from '../../../src/sections/writing/components/WritingList.astro';
+import { loadWriting } from '../../../src/sections/writing/data/writing.ts';
+import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from './store.ts';
+
+export const getStaticPaths = (() => PREVIEW_STATES.map((state) => ({ params: { state }, props: { state } }))) satisfies GetStaticPaths;
+
+interface Props {
+  state: PreviewState;
+}
+
+const { state } = Astro.props;
+const view = loadWriting(previewStore(state));
+if (!view) throw new Error(`writing preview ${state}: no Writing`);
+---
+
+<WritingList view={view} paths={previewPaths(state)} />
