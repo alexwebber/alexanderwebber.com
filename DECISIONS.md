@@ -3144,3 +3144,64 @@ end. Add each new decision as a dated entry at the end, as it's made.
     addresses come from WritingStore over the folder holding `dist/` (`dataRoot` to change it).
   - **The main check** has its own line for any commit by Refresh's bot that touches `data/writing/`
     (`writingRefreshCommits`), besides `directCommits`, which flags it too.
+- **2026-12-05** — **Spec 005 slice 1a, Phase 3** (T031–T055, made-up text only; nothing a visitor sees
+  changes: a deploy build has no `/writing/` until `data/writing/section.yaml` exists). Choices later work
+  builds on, none needing the owner beyond T056's four boxes:
+  - **Markup hooks**: each item is `<section class="writing-item" data-writing-item="<id>">` with its
+    headline as `<h2 id="item-<id>">` (check-links names an outside link by it); *What happened* and *Why
+    it matters* are `<h3 class="writing-part">`; a quote is `<figure class="writing-quote"><blockquote><p>`
+    with `<figcaption>author, <cite>title</cite></figcaption>`; each source is a `<li>` in
+    `ul.writing-sources`, its title the link's text, then `, author, <time>date</time>`. The week is
+    `<p class="writing-dateline">` with two `<time>` elements joined by "to" (`weekParts` in
+    `domain/weeks.ts`). The intro's brief list has `id="briefs"`, which *All briefs* opens.
+  - **Addresses** live in `src/sections/writing/paths.ts` (`WritingPaths`: `base` and `og`); every
+    component takes them, so previews render the same markup at `/writing-preview/<state>/`. Preview share
+    images use one route, `/og/writing-preview-[image].png`, named as the real ones under the state's prefix
+    (`-<state>.png`, `-<state>-agentic-perspectives.png`, `-<state>-brief-<date>.png`).
+  - **Page titles** follow the site's pattern: `Writing · Alexander Webber`, `Agentic Perspectives ·
+    Writing · Alexander Webber`, `<brief title> · Writing · Alexander Webber`, each part from the files.
+  - **Navigation**: a two-link `<nav aria-label="Writing">` in Base's nav slot (the list and the intro,
+    named by the files' titles), with no script, since the shared Nav carries one and Writing promises none.
+  - **Share images**: Writing draws its own card (`og/card.ts`), not the shared `cardTree`, which adds the
+    site name and has no room for headlines, and `src/shared` gains nothing. Accent bar, title in Inter
+    700, and for a brief the week in Inter 400 and up to five headlines, each one line with an ellipsis,
+    marked by a small accent square; a title is a block clamped at three lines, and an unbroken word
+    breaks (the stress preview's 46-character word ran off the card until `wordBreak` was set). No site
+    name, as the CV's card.
+  - **Feed**: `@astrojs/rss` with channel *Writing*, the section's description, the list's address as the
+    channel link, each brief's `pubDate` at midnight UTC on its id.
+  - **UI labels** written here (not from the files): "What happened", "Why it matters", "Sources:", "My
+    take", "What I'm trying", "Corrections", "Previous: <week>", "Next: <week>", "All briefs", "Latest
+    brief: <date>", "How a brief is made", "Sources followed", "Labs and tool makers", "Writers", "Other
+    sources", the kind "Brief", the nav's name "Writing" and the briefs' nav name "Briefs", and the feed
+    link's title "Writing". The share image's alt text: the page's title; a brief's is "<title>: <week>,
+    with the headlines of its <n> items."
+  - **Previews**: `tests/fixtures/writing-preview/generate.ts` writes each state from hand-written made-up
+    sentences picked by a fixed seed (deterministic; a test reruns it and compares), into
+    `<state>/data/writing/`. `.gitattributes` gains `tests/fixtures/writing-preview/*/data/**/*.yaml text
+    eol=lf`: the existing `tests/fixtures/*/data/**` rule doesn't reach a level deeper.
+  - **fast-xml-parser 5.12.1**, installed exact as a dev dependency for the feed test (T043): the
+    registry's latest on 5 Dec (published 2026-11-13; monthly releases since July), MIT, already in the
+    tree at the same version through `@astrojs/rss`.
+  - **Look, from the screenshots**: a source's link is inline, so the author and date run on after a long
+    title (an `inline-block` link pushed them below it with the comma starting the line); the section's nav
+    marks the current page as the shared Nav does (text colour, bold, a 2px accent underline).
+  - **Lighthouse (mobile, T049)**, on the `SHELL_PREVIEW=1` build: the list, the intro, the `typical` brief and
+    the `stress` brief each score performance 100 and accessibility 100, LCP 0.91 s, JS 0 KB, no third-party
+    request; HTML and CSS 4.4, 4.8, 5.3 and 6.0 KB gzip (budget 60 KB).
+  - **Drills (T047, T048)**: before `section.yaml`, no `/writing/`, no feed and no share image is built. The
+    launch drill's scratch copy passes the Gate (validate-data, scan-images, check-boundaries, build,
+    check-links, scan-privacy) in 21 s and builds 10 Writing pages, the feed with 8 items and 10 share images;
+    a take `by: agent` and a web address in `matters` stop validate-data and the build with `dist/` unchanged;
+    an outside link planted in the built page stops check-links, which names the item; a phone number in a
+    brief is reported by scan-privacy at file, line and column with the text redacted.
+  - **Graduation review (T053)**, run as an attack script over a scratch copy: the store refuses `by: agent`
+    on every build path and names `take.by` without the text; a YAML alias planted in prose is reported as
+    invalid YAML without the text; `//`, `/\`, `/ x` and `javascript:` in a prose link never become links,
+    and `/../..//x/` or `/%2F%2Fx/` resolve on the site's own host; an unclosed curly quote over 12 words is
+    refused; no Writing page has a script or asks another origin. Known limits, each covered elsewhere: three
+    undeclared 12-word quoted spans in one field pass the public Gate (the private 12-word overlap check is
+    the guard, contracts/gate.md); quote text isn't prose-checked but renders as text; a brief's weekday
+    isn't checked; a followed source shows its name only, not its `checked` date. Fixed on the way: the
+    stress card's unbroken word ran off the share image, and the preview generator could repeat a
+    headline within a brief.
