@@ -3098,3 +3098,49 @@ end. Add each new decision as a dated entry at the end, as it's made.
     *what happened* and *why it matters*; Actions minutes re-estimated at about 357 a month (18% of the free
     allowance). Task numbers from T060 on moved: the settled status question (old T070) went, and the setup
     token (T060), the rehearsal (T076), the store PR's merge issue (T081) and the main check (T107) arrived.
+- **2026-12-05** — **Spec 005 slice 1a, Phases 1–2** (T001–T030, made-up text only; nothing a visitor sees
+  changes: `validate-data` and the build's first hook gain Writing's checks, which do nothing while
+  `data/writing/` doesn't exist). Choices later work builds on, none needing the owner:
+  - **`@astrojs/rss` 4.0.20**, installed exact: the registry's current release on 5 Dec (published
+    2026-12-01; 4.0.19 was 2026-06-30), MIT, from the `withastro/astro` monorepo and published by the Astro
+    core team, not deprecated, dependencies `zod`, `fast-xml-parser` and `piccolore`. Unused until T037.
+  - **Messages** are `formatIssue`'s `<file>  <entry>  field <field>: <rule>`. The entry is `item <id>` or
+    `source <id>` (a manifest entry, or a followed source in `sources.yaml`), or nothing for a file's own
+    fields; the rule is quickstart.md §2's wording after the field, with its requirement (`is the agent's
+    (FR-012): rewrite or confirm it and set by: owner`, `cites s9, not in sources (FR-009)`, `quotes from s1
+    total 31 words (limit 30; FR-011)`, `has a 13-word quoted span at line 1, column 11: declare it as a
+    quote (FR-011: …)`, `links outside the site (FR-010): a web address at line 1, column 16`). An id is
+    printed only when it has an id's form (lower-case letters, digits, hyphens); otherwise `at position N`,
+    since it could be any text. Over-budget schema messages say the length (`has 701 characters: must be
+    text of 1 to 700 characters (FR-009)`), counted in code points as ajv counts them.
+  - **A word** is a whitespace-separated run, punctuation included (`countWords` in `domain/quotes.ts`, the
+    one definition, for quotes and quoted spans alike).
+  - **A quoted span** is the text between one double quote mark (`"`, `“` or `”`) and the next, within a
+    paragraph; one left open runs to its paragraph's end, so an unclosed quote can't hide a long one. More
+    than 12 words is refused.
+  - **Outside links in prose** (`proseIssues`): any `<scheme>://` address or `mailto:`, a `www.` or `//host`
+    address, `<` followed by a letter, `/`, `!` or `?` (a tag), and a Markdown link, image or reference
+    definition whose target isn't a site path. A site path starts with one `/` not followed by `/` or `\`
+    (browsers read `/\host` as another site), with no whitespace or backslash. An address inside a refused
+    link or tag is that one finding. A bare domain name (`example.com`) isn't refused: prose never renders it
+    as a link. The rules run over every prose field and also the one-line fields (a brief's title, summary
+    and headlines; section.yaml's and strand.yaml's titles, descriptions and note), never the manifest.
+  - **`parseProse`** returns paragraphs (split on blank lines, a paragraph's line breaks as spaces) of
+    `text`, `em` and `link` nodes; a link is made only for a site path, anything else stays text.
+    `proseHtml` renders them with every piece of text and every address escaped, for Prose.astro (T033) to
+    use or copy.
+  - **WritingStore refuses whatever validateWriting refuses** (it runs `writingRules` after loading), not
+    only schema and layout errors as `CvStore` does, so `astro dev`, a preview or a page can't render an
+    agent's take either; warnings don't stop it. The build hook (`checkWritingBuild`) prints warnings through
+    Astro's logger and throws on errors.
+  - **With `section.yaml`, `strand.yaml` and `sources.yaml` are always required**, briefs or not; any other
+    file under `data/writing/` is refused (a brief's file must be `briefs/<id>.yaml`).
+  - **Budgets live in the schemas** (unlike the CV's), each field's `x-error` naming its limit. Three the data
+    model doesn't give were set generously: a followed source's name 120 characters, a cited title 300 and an
+    author 200. Section and strand intros and `how_made` have no cap. Optional lists (quotes, corrections) need
+    at least one entry when present; an item can't cite one source twice.
+  - **check-links' outbound rule** covers `dist/writing/**`: any `href` with a scheme or `//` is outbound
+    except the site's own `https://alexanderwebber.com` (the canonical link); `mailto:` counts. The allowed
+    addresses come from WritingStore over the folder holding `dist/` (`dataRoot` to change it).
+  - **The main check** has its own line for any commit by Refresh's bot that touches `data/writing/`
+    (`writingRefreshCommits`), besides `directCommits`, which flags it too.
