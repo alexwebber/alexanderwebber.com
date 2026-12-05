@@ -81,15 +81,17 @@ read on demand (search it for the topic at hand); this file keeps what's next an
 - **Spec 005, Writing (2026-12-05):** tasked (`specs/005-writing/tasks.md`, 139 tasks; the analysis and
   the owner's three answers in `DECISIONS.md`; constitution **1.1.0**: an open PR may carry draft site
   text, the merge is publication). **Next, from HQ's *content* stream, two sessions side by side:**
-  - **Slice 1a, Phases 1 to 3 (T001–T058), from Sun 6 Dec**, in this repository on made-up text; the PR
+  - **Slice 1a, Phases 1 to 3 (T001–T058), now**, in this repository on made-up text; the PR
     by Tue 8 Dec, nothing a visitor sees changes (byte-identical `dist/`); T058 asks the owner to merge it
     by **Thu 10 Dec**.
-  - **Slice 1-store, Phase 4 (T059–T081), from Mon 7 Dec**, in the private `alexwebber/writing-sources`
+  - **Slice 1-store, Phase 4 (T059–T081), now**, in the private `alexwebber/writing-sources`
     (created by T061, cloned to `C:\Projects\writing-sources`). At its start: the issues for the
     terms-check session (T059, due **Wed 9 Dec**, the owner watching) and `claude setup-token` (T060,
     due **Thu 10 Dec**); the rehearsal of the locked-down command (T076) must show `mcp: none` before the
     first fetch on Thu 10 Dec. The owner's ticked list of 30 sources goes into that repository as
     `allowlist-seed.md` (T061), from the session's own hand-off.
+  - The dates are the latest each can finish, not start dates (owner, 5 Dec): only the first brief's
+    drafting (Fri 11 Dec, the week it covers) and his time (Sat 12 Dec) are fixed.
   - Then **slice 1b (T082–T095)**: the first brief drafted Fri 11 Dec, his edits and take and the words
     on **Sat 12 Dec**, the merge and deploy on **Sun 13 Dec** (SC-001). *If time runs short* in
     tasks.md says what may move to slice 2 and what never does.

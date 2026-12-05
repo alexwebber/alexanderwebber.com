@@ -141,6 +141,8 @@ depends on the owner remembering.
 | 8 | Slice 4: posts (PRs in both) | both | after slice 3 | US6 The owner's own posts | **Approves the anonymised Martlets case** |
 | Later | FR-031 and standing follow-ups | both | by trigger | US2 (FR-031), upkeep | The LinkedIn profile (his own) |
 
+**The dates are the latest each slice can finish and still keep SC-001, not start dates** (owner, 2026-12-05): slices 1a and 1-store start as soon as this tasks PR merges, and each of their tasks as soon as its own dependencies are met. Only two dates are fixed by the work itself: the first brief covers 5 to 11 December, so it is drafted on Fri 11 Dec after that morning's fetch (T080 to T084); and the owner's edits and take are his time, Sat 12 Dec, or Friday evening if the draft is ready.
+
 Slice 1a changes nothing a visitor sees: Writing's routes exist only once `data/writing/section.yaml` does
 (research.md R1). Slice 1-store is private. Writing goes public with slice 1b.
 
