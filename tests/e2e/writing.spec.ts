@@ -114,7 +114,8 @@ for (const state of PREVIEW_STATES) {
         const overlaps = await page.evaluate(() => {
           const found: string[] = [];
           for (const parent of document.querySelectorAll('main .writing, main .writing section, main .writing ol, main .writing ul, main .writing li, main .writing figure')) {
-            const kids = [...parent.children].filter((el) => el.getClientRects().length > 0).map((el) => el.getBoundingClientRect());
+            // Block-level children only: an inline link and the text after it share lines, so their boxes intersect by design.
+            const kids = [...parent.children].filter((el) => el.getClientRects().length > 0 && !getComputedStyle(el).display.startsWith('inline')).map((el) => el.getBoundingClientRect());
             for (let i = 1; i < kids.length; i++) if (kids[i]!.top < kids[i - 1]!.bottom - 1 && kids[i]!.left < kids[i - 1]!.right - 1 && kids[i - 1]!.left < kids[i]!.right - 1) found.push(`${parent.className} child ${i}`);
           }
           const column = document.querySelector('main .writing')!.getBoundingClientRect();
