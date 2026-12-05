@@ -1,8 +1,8 @@
 title: Agentic Perspectives
 description: A made-up weekly brief on what changed for engineers building with agents.
 intro: |-
-  The example runner added a limit on how many turns an agent may take before it stops and asks. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+  A made-up change made the agent explain its plan before touching any file. Engineers can try this on a small repository first and measure what changes.
 
-  The pattern is worth copying: make the safe path the default, and the risky one deliberate. The trade-off is speed against the time it takes to read and trust each result.
-how_made: "Made-up words: each week an agent reads the *followed sources* below and drafts a brief. A made-up team moved its agent’s review step to before the merge rather than after it. The owner edits it, writes the take and approves it before it is published."
+  This matters because the cost of a wrong change grows with every step nobody reviews. None of this replaces judgement; it gives judgement better material to work with.
+how_made: "Made-up words: each week an agent reads the *followed sources* below and drafts a brief. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. The owner edits it, writes the take and approves it before it is published."
 note: "Made-up note: an AI agent drafted this brief from the listed sources; the owner edited and approved it."

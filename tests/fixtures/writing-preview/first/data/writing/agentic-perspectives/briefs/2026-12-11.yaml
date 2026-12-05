@@ -3,7 +3,7 @@ week:
   from: 2026-12-05
   to: 2026-12-11
 title: "Agentic Perspectives: the week to 11 December 2026"
-summary: "A made-up summary: evaluation joins the build and reviews get easier to read."
+summary: "A made-up week: review moves earlier, logs get longer and sandboxes get stricter."
 items:
   - id: item-1
     headline: Showing which lines came from an agent
@@ -13,20 +13,20 @@ items:
       - s1
       - s4
   - id: item-2
-    headline: A made-up team moves the review step before the merge
-    happened: It is a reminder that tools & tests shape how agents behave as much as prompts do. None of this replaces judgement; it gives judgement better material to work with.
-    matters: One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. Engineers can try this on a small repository first and measure what changes.
+    headline: Two ways to give agents a repository, compared
+    happened: A made-up team moved its agent’s review step to before the merge rather than after it. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    matters: None of this replaces judgement; it gives judgement better material to work with. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs.
     cites:
       - s2
   - id: item-3
-    headline: "A fictional survey: most teams still read every line"
-    happened: An invented lab published notes on running agents inside a sandbox with no network access. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
-    matters: Engineers can try this on a small repository first and measure what changes. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    headline: Agents that explain the plan before editing
+    happened: Engineers can try this on a small repository first and measure what changes. A made-up survey of teams found that most still read every line an agent writes before shipping it.
+    matters: An invented lab published notes on running agents inside a sandbox with no network access. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
     cites:
       - s3
 take:
   by: owner
-  text: Made-up take. It suggests the useful unit of work is a change a person can read in one sitting. The example runner added a limit on how many turns an agent may take before it stops and asks. A made-up survey of teams found that most still read every line an agent writes before shipping it.
+  text: Made-up take. It is a reminder that tools & tests shape how agents behave as much as prompts do. An invented lab published notes on running agents inside a sandbox with no network access. It suggests the useful unit of work is a change a person can read in one sitting.
 sources:
   - id: s1
     title: A made-up survey write-up

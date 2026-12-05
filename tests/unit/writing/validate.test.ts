@@ -4,6 +4,8 @@
 // in every text field of every planted case, run through validateWriting, WritingStore, checkBrief,
 // the build hook's check and check-links, and the word in no message, warning or output line
 // (contracts/content-files.md *Messages*; privacy-pipelines tips).
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { checkLinks } from '../../../scripts/check-links.ts';
@@ -12,7 +14,8 @@ import { checkBrief, MESSAGES, type BriefInput } from '../../../src/sections/wri
 import { checkWritingBuild } from '../../../src/sections/writing/integration.ts';
 import { SOURCE_ID_TWICE, validateWriting } from '../../../src/sections/writing/validate.ts';
 import { formatIssue, type DataIssue } from '../../../src/shared/storage/index.ts';
-import { tempRepo, type TempRepo } from '../../helpers/temp-repo.ts';
+import { PREVIEW_STATES, previewRoot } from '../../fixtures/writing-preview/store.ts';
+import { REPO_ROOT, tempRepo, type TempRepo } from '../../helpers/temp-repo.ts';
 import { BRIEF, cited, item, SECTION, SOURCES, STRAND, withSentinel, writeWriting, writingFiles, type WritingFiles } from '../../helpers/writing.ts';
 
 let repo: TempRepo;
@@ -258,5 +261,25 @@ describe('sentinel: no message quotes Writing’s text (contracts/content-files.
     const planted = JSON.stringify(withSentinel(writingFiles(), WORD));
     // section 3, strand 5, two followed names, brief title and summary, the take, 3 items x 3, 3 sources x 2
     expect(planted.split(WORD).length - 1).toBe(3 + 5 + 2 + 2 + 1 + 9 + 6);
+  });
+});
+
+// The previews (spec 005 T044; preview-state skill): every state passes validateWriting with no error,
+// short with exactly its one warning (one item), and generate.ts reproduces the committed files.
+describe('the previews', () => {
+  it.each(PREVIEW_STATES)('%s passes validateWriting', (state) => {
+    const issues = validateWriting(previewRoot(state), { schemaRoot: REPO_ROOT });
+    expect(issues.filter((i) => i.severity === 'error').map(formatIssue)).toEqual([]);
+    const warnings = issues.filter((i) => i.severity === 'warning').map(formatIssue);
+    expect(warnings).toEqual(state === 'short' ? [`${BRIEF}  field items: ${MESSAGES.fewItems(1)}`] : []);
+  });
+
+  it('generate.ts reproduces the committed files', () => {
+    const files = (root: string) => readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.yaml')).map((e) => join(e.parentPath, e.name));
+    const before = new Map(PREVIEW_STATES.flatMap((s) => files(previewRoot(s))).map((f) => [f, readFileSync(f, 'utf8').replace(/\r\n/g, '\n')]));
+    execFileSync(process.execPath, ['tests/fixtures/writing-preview/generate.ts'], { cwd: REPO_ROOT });
+    const after = new Map(PREVIEW_STATES.flatMap((s) => files(previewRoot(s))).map((f) => [f, readFileSync(f, 'utf8')]));
+    expect([...after.keys()].toSorted()).toEqual([...before.keys()].toSorted());
+    for (const [file, text] of after) expect(text, file).toBe(before.get(file));
   });
 });

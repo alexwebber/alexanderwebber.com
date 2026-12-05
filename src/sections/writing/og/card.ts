@@ -8,8 +8,9 @@
 // T050). It renders as the shared one does (satori lays the card out as SVG, sharp rasterises it, at
 // build time only), at the shared size, with the shared Inter WOFF files (satori can't read WOFF2:
 // research.md R6). Satori sizes boxes content-box, so the sized root has no padding (share-images tips).
-// A headline too long for its line ends in an ellipsis, and a title past two lines is clamped, so a
-// long brief never spills off the card.
+// A headline too long for its line ends in an ellipsis, a title is clamped at three lines (an
+// 80-character title needs three at most), and a word longer than a line breaks anywhere, so a long
+// brief never spills off the card.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { APIRoute } from 'astro';
@@ -79,7 +80,7 @@ export function writingCardTree(card: WritingCard): Node {
   const brief = card.week !== undefined;
   const body: Node[] = [];
   if (brief) {
-    body.push(h({ fontSize: LAYOUT.briefTitle, fontWeight: 700, lineHeight: 1.12, color: c.text, lineClamp: 2 }, card.title));
+    body.push(h({ fontSize: LAYOUT.briefTitle, fontWeight: 700, lineHeight: 1.12, color: c.text, display: 'block', lineClamp: 3, wordBreak: 'break-word' }, card.title));
     body.push(h({ fontSize: LAYOUT.week, color: c.secondary, marginTop: 16 }, card.week));
     const lines = (card.headlines ?? []).map((headline) =>
       h({ alignItems: 'center', gap: 20, marginTop: LAYOUT.headlineGap }, [
@@ -90,7 +91,7 @@ export function writingCardTree(card: WritingCard): Node {
     );
     body.push(h({ flexDirection: 'column', marginTop: 24 }, lines));
   } else {
-    body.push(h({ fontSize: LAYOUT.pageTitle, fontWeight: 700, lineHeight: 1.1, color: c.text, lineClamp: 3 }, card.title));
+    body.push(h({ fontSize: LAYOUT.pageTitle, fontWeight: 700, lineHeight: 1.1, color: c.text, display: 'block', lineClamp: 3, wordBreak: 'break-word' }, card.title));
   }
   return h({ width: '100%', height: '100%', flexDirection: 'column', backgroundColor: c.page, fontFamily: 'Inter' }, [
     h({ height: LAYOUT.bar, backgroundColor: c.accent }),

@@ -3,45 +3,45 @@ week:
   from: 2026-10-24
   to: 2026-10-30
 title: "Agentic Perspectives: the week to 30 October 2026"
-summary: An invented week of release notes, survey results and one useful pattern to copy.
+summary: "A made-up week: review moves earlier, logs get longer and sandboxes get stricter."
 items:
   - id: item-1
     headline: The example toolkit logs every tool call for replay
-    happened: None of this replaces judgement; it gives judgement better material to work with. It suggests the useful unit of work is a change a person can read in one sitting.
-    matters: Engineers can try this on a small repository first and measure what changes. The example editor plug-in now shows which lines came from an agent and which from a person.
+    happened: The example runner added a limit on how many turns an agent may take before it stops and asks. This matters because the cost of a wrong change grows with every step nobody reviews.
+    matters: None of this replaces judgement; it gives judgement better material to work with. It suggests the useful unit of work is a change a person can read in one sitting.
     cites:
       - s1
       - s5
   - id: item-2
-    headline: The example runner caps how many turns an agent takes
-    happened: The trade-off is speed against the time it takes to read and trust each result. Engineers can try this on a small repository first and measure what changes.
-    matters: The example editor plug-in now shows which lines came from an agent and which from a person. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial.
+    headline: An invented lab runs agents with no network access
+    happened: Engineers can try this on a small repository first and measure what changes. The example editor plug-in now shows which lines came from an agent and which from a person.
+    matters: "The pattern is worth copying: make the safe path the default, and the risky one deliberate. The trade-off is speed against the time it takes to read and trust each result."
     cites:
       - s2
   - id: item-3
-    headline: Showing which lines came from an agent
-    happened: For teams building with agents, the review step is where trust is earned or lost. It points to evaluation becoming part of the build, not a separate project.
-    matters: An invented lab published notes on running agents inside a sandbox with no network access. It suggests the useful unit of work is a change a person can read in one sitting.
+    headline: "A fictional survey: most teams still read every line"
+    happened: Engineers can try this on a small repository first and measure what changes. The example editor plug-in now shows which lines came from an agent and which from a person.
+    matters: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The trade-off is speed against the time it takes to read and trust each result.
     cites:
       - s3
   - id: item-4
-    headline: Two ways to give agents a repository, compared
-    happened: This matters because the cost of a wrong change grows with every step nobody reviews. An invented lab published notes on running agents inside a sandbox with no network access.
-    matters: The trade-off is speed against the time it takes to read and trust each result. A made-up team moved its agent’s review step to before the merge rather than after it.
+    headline: The example runner caps how many turns an agent takes
+    happened: For teams building with agents, the review step is where trust is earned or lost. It points to evaluation becoming part of the build, not a separate project.
+    matters: An invented lab published notes on running agents inside a sandbox with no network access. It suggests the useful unit of work is a change a person can read in one sitting.
     cites:
       - s4
 take:
   by: owner
-  text: "Made-up take. The pattern is worth copying: make the safe path the default, and the risky one deliberate. It suggests the useful unit of work is a change a person can read in one sitting. A made-up team moved its agent’s review step to before the merge rather than after it."
+  text: Made-up take. This matters because the cost of a wrong change grows with every step nobody reviews. An invented lab published notes on running agents inside a sandbox with no network access. The trade-off is speed against the time it takes to read and trust each result.
 sources:
   - id: s1
-    title: A made-up essay on review loops
+    title: A made-up release note
     url: https://example.com/example-labs/2026-10-30-s1
     author: Example Labs
     date: 2026-10-30
     from: example-labs
   - id: s2
-    title: A made-up engineering blog post
+    title: A made-up changelog entry
     url: https://example.com/example-tools/2026-10-30-s2
     author: Example Labs
     date: 2026-10-29
@@ -53,13 +53,13 @@ sources:
     date: 2026-10-28
     from: a-writer
   - id: s4
-    title: A made-up survey write-up
+    title: A made-up engineering blog post
     url: https://example.com/b-writer/2026-10-30-s4
     author: B. Writer
     date: 2026-10-27
     from: b-writer
   - id: s5
-    title: A made-up conference talk summary
+    title: A made-up essay on review loops
     url: https://example.com/hand-in/2026-10-30-s5
     author: Example Labs
     date: 2026-10-26

@@ -3,48 +3,48 @@ week:
   from: 2026-11-28
   to: 2026-12-04
 title: "Agentic Perspectives: the week to 4 December 2026"
-summary: Made-up notes on smaller tasks, clearer checks and agents that ask before acting.
+summary: "A made-up summary: evaluation joins the build and reviews get easier to read."
 items:
   - id: item-1
-    headline: One large agent split into three small ones
-    happened: The trade-off is speed against the time it takes to read and trust each result. An imaginary engineering blog compared two ways of giving agents access to a repository.
-    matters: It is a reminder that tools & tests shape how agents behave as much as prompts do. A made-up release split one large agent into three small ones, each with a single job.
+    headline: A made-up team moves the review step before the merge
+    happened: It is a reminder that tools & tests shape how agents behave as much as prompts do. None of this replaces judgement; it gives judgement better material to work with.
+    matters: The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. A made-up team moved its agent’s review step to before the merge rather than after it.
     cites:
       - s1
       - s5
     quotes:
       - source: s1
-        text: The plan comes first, then the edit, then the test.
+        text: Logs turned out to be the most useful thing we added.
   - id: item-2
-    headline: One large agent split into three small ones
-    happened: A made-up survey of teams found that most still read every line an agent writes before shipping it. An invented lab published notes on running agents inside a sandbox with no network access.
-    matters: The trade-off is speed against the time it takes to read and trust each result. Engineers can try this on a small repository first and measure what changes.
+    headline: The example toolkit logs every tool call for replay
+    happened: A made-up release split one large agent into three small ones, each with a single job. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
+    matters: An imaginary engineering blog compared two ways of giving agents access to a repository. This matters because the cost of a wrong change grows with every step nobody reviews.
     cites:
       - s2
   - id: item-3
-    headline: Testing prompts like code, with fixtures and diffs
-    happened: "The pattern is worth copying: make the safe path the default, and the risky one deliberate. It suggests the useful unit of work is a change a person can read in one sitting."
-    matters: The example runner added a limit on how many turns an agent may take before it stops and asks. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    headline: An invented lab runs agents with no network access
+    happened: "The pattern is worth copying: make the safe path the default, and the risky one deliberate. A made-up change made the agent explain its plan before touching any file."
+    matters: A made-up team moved its agent’s review step to before the merge rather than after it. It is a reminder that tools & tests shape how agents behave as much as prompts do.
     cites:
       - s3
   - id: item-4
-    headline: Two ways to give agents a repository, compared
-    happened: It suggests the useful unit of work is a change a person can read in one sitting. For teams building with agents, the review step is where trust is earned or lost.
-    matters: The example editor plug-in now shows which lines came from an agent and which from a person. An invented lab published notes on running agents inside a sandbox with no network access.
+    headline: "A fictional survey: most teams still read every line"
+    happened: "The pattern is worth copying: make the safe path the default, and the risky one deliberate. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs."
+    matters: The example runner added a limit on how many turns an agent may take before it stops and asks. It is a reminder that tools & tests shape how agents behave as much as prompts do.
     cites:
       - s4
 take:
   by: owner
-  text: Made-up take. An imaginary engineering blog compared two ways of giving agents access to a repository. This matters because the cost of a wrong change grows with every step nobody reviews. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial.
+  text: Made-up take. The trade-off is speed against the time it takes to read and trust each result. An imaginary engineering blog compared two ways of giving agents access to a repository. It is a reminder that tools & tests shape how agents behave as much as prompts do.
 sources:
   - id: s1
-    title: A made-up survey write-up
+    title: A made-up changelog entry
     url: https://example.com/example-labs/2026-12-04-s1
     author: Example Labs
     date: 2026-12-04
     from: example-labs
   - id: s2
-    title: A made-up release note
+    title: A made-up conference talk summary
     url: https://example.com/example-tools/2026-12-04-s2
     author: Example Labs
     date: 2026-12-03

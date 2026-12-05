@@ -148,9 +148,11 @@ function cited(pick: ReturnType<typeof picker>, id: string, date: string, n: num
 /** A made-up brief for Friday `id`, `items` long; `quotes` adds a quote to the first item. */
 function brief(pick: ReturnType<typeof picker>, id: string, items: number, extra: Value = {}, quotes = false): Value {
   const sources = Array.from({ length: items + 1 }, (_, n) => cited(pick, `s${n + 1}`, id, n));
+  // Distinct headlines within a brief: consecutive ones from a picked start.
+  const start = HEADLINES.indexOf(pick(HEADLINES));
   const list = Array.from({ length: items }, (_, n) => ({
     id: `item-${n + 1}`,
-    headline: pick(HEADLINES),
+    headline: HEADLINES[(start + n) % HEADLINES.length]!,
     happened: prose(pick, 2),
     matters: prose(pick, 2),
     // Each item cites its own source; the first also cites the last, so one item shows two sources.
@@ -203,7 +205,7 @@ function stress(): StateFiles {
   const words = (n: number) => fit(prose(pick, 6), 400).split(' ').slice(0, n).join(' ').replace(/[.,;:]$/, '');
   const items = Array.from({ length: 5 }, (_, n) => ({
     id: `item-${n + 1}`,
-    headline: fit(`${pick(HEADLINES)}, and a made-up headline long enough to reach its budget`, 100),
+    headline: fit(`${HEADLINES[n * 2]!}, and a made-up headline long enough to reach its budget`, 100),
     happened: fit(prose(pick, 6), 700),
     matters: fit(prose(pick, 6), 700),
     cites: [`s${n + 1}`, `s${n + 6}`, ...(n === 0 ? ['s11', 's2'] : [])],

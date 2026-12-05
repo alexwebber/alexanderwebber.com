@@ -3,78 +3,78 @@ week:
   from: 2026-10-31
   to: 2026-11-06
 title: "Agentic Perspectives: the week to 6 November 2026"
-summary: An invented week of release notes, survey results and one useful pattern to copy.
+summary: "A made-up week: review moves earlier, logs get longer and sandboxes get stricter."
 items:
   - id: item-1
-    headline: Agents that explain the plan before editing
-    happened: Engineers can try this on a small repository first and measure what changes. It is a reminder that tools & tests shape how agents behave as much as prompts do.
-    matters: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The trade-off is speed against the time it takes to read and trust each result.
+    headline: An invented lab runs agents with no network access
+    happened: A made-up change made the agent explain its plan before touching any file. A made-up team moved its agent’s review step to before the merge rather than after it.
+    matters: "The example editor plug-in now shows which lines came from an agent and which from a person. The pattern is worth copying: make the safe path the default, and the risky one deliberate."
     cites:
       - s1
       - s6
     quotes:
       - source: s1
-        text: We read every change before it ships, however small it is.
+        text: The plan comes first, then the edit, then the test.
   - id: item-2
     headline: "A fictional survey: most teams still read every line"
-    happened: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
-    matters: Engineers can try this on a small repository first and measure what changes. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    happened: Engineers can try this on a small repository first and measure what changes. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    matters: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The trade-off is speed against the time it takes to read and trust each result.
     cites:
       - s2
   - id: item-3
-    headline: An invented lab runs agents with no network access
-    happened: One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. For teams building with agents, the review step is where trust is earned or lost.
-    matters: A made-up survey of teams found that most still read every line an agent writes before shipping it. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial.
+    headline: The example runner caps how many turns an agent takes
+    happened: An imaginary engineering blog compared two ways of giving agents access to a repository. A made-up survey of teams found that most still read every line an agent writes before shipping it.
+    matters: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
     cites:
       - s3
   - id: item-4
-    headline: "A fictional survey: most teams still read every line"
-    happened: An imaginary engineering blog compared two ways of giving agents access to a repository. A made-up survey of teams found that most still read every line an agent writes before shipping it.
-    matters: None of this replaces judgement; it gives judgement better material to work with. A made-up change made the agent explain its plan before touching any file.
+    headline: Testing prompts like code, with fixtures and diffs
+    happened: Engineers can try this on a small repository first and measure what changes. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    matters: An invented lab published notes on running agents inside a sandbox with no network access. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs.
     cites:
       - s4
   - id: item-5
-    headline: Two ways to give agents a repository, compared
-    happened: It points to evaluation becoming part of the build, not a separate project. None of this replaces judgement; it gives judgement better material to work with.
-    matters: The trade-off is speed against the time it takes to read and trust each result. A made-up team moved its agent’s review step to before the merge rather than after it.
+    headline: One large agent split into three small ones
+    happened: For teams building with agents, the review step is where trust is earned or lost. A made-up survey of teams found that most still read every line an agent writes before shipping it.
+    matters: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. It suggests the useful unit of work is a change a person can read in one sitting.
     cites:
       - s5
 take:
   by: owner
-  text: Made-up take. None of this replaces judgement; it gives judgement better material to work with. The trade-off is speed against the time it takes to read and trust each result. A made-up team moved its agent’s review step to before the merge rather than after it.
+  text: Made-up take. A made-up survey of teams found that most still read every line an agent writes before shipping it. None of this replaces judgement; it gives judgement better material to work with. A made-up change made the agent explain its plan before touching any file.
 sources:
   - id: s1
-    title: A made-up changelog entry
+    title: A made-up release note
     url: https://example.com/example-labs/2026-11-06-s1
     author: Example Labs
     date: 2026-11-06
     from: example-labs
   - id: s2
-    title: A made-up essay on review loops
+    title: A made-up engineering blog post
     url: https://example.com/example-tools/2026-11-06-s2
     author: Example Labs
     date: 2026-11-05
     from: example-tools
   - id: s3
-    title: A made-up engineering blog post
+    title: A made-up conference talk summary
     url: https://example.com/a-writer/2026-11-06-s3
     author: A. Writer
     date: 2026-11-04
     from: a-writer
   - id: s4
-    title: A made-up essay on review loops
+    title: A made-up engineering blog post
     url: https://example.com/b-writer/2026-11-06-s4
     author: B. Writer
     date: 2026-11-03
     from: b-writer
   - id: s5
-    title: A made-up survey write-up
+    title: A made-up essay on review loops
     url: https://example.com/hand-in/2026-11-06-s5
     author: Example Labs
     date: 2026-11-02
     from: hand-in
   - id: s6
-    title: A made-up conference talk summary
+    title: A made-up changelog entry
     url: https://example.com/example-labs/2026-11-06-s6
     author: Example Labs
     date: 2026-11-01

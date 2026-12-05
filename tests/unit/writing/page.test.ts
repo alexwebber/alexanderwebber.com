@@ -47,7 +47,7 @@ function everyPage(html: string, view: WritingView, paths: WritingPaths, image: 
   const allowed = new Set([...view.briefs.flatMap((b) => b.brief.sources.map((s) => s.url)), ...view.sourceGroups.flatMap((g) => g.sources.map((s) => s.homepage))]);
   for (const href of hrefs(body(html))) {
     if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) expect(allowed.has(href), href).toBe(true);
-    else expect(href.startsWith('/'), href).toBe(true);
+    else expect(href.startsWith('/') || href.startsWith('#'), href).toBe(true);
   }
 }
 
