@@ -76,11 +76,11 @@ summary 160, item headline 100, take 1,200, *What I'm trying* 280, note 200. Quo
 brief. No fetched text in this repository (SC-006). The agent step: no token, no shell, no web (FR-020).
 
 **Scale/Scope**: 30 sources; about 60 stored items a week; one brief a week of 3 to 5 items; tested with a
-first, a typical (eight briefs and a post), a stress (long titles, many sources) and a short (one item) preview.
+first, a typical (eight briefs; a post joins in slice 4), a stress (long titles, many sources) and a short (one item) preview.
 
 **Recurring costs**: **$0**. Pages are static on the existing hosting. The private repository's Actions use
-about 307 minutes a month against GitHub Free's $12 allowance for private repositories (about 2,000 minutes at
-$0.006 a minute, read 4 Dec): about 15% ([research.md](research.md) R13). Claude usage comes from the owner's
+about 357 minutes a month against GitHub Free's $12 allowance for private repositories (about 2,000 minutes at
+$0.006 a minute, read 4 Dec): about 18% ([research.md](research.md) R13; the eval grows with its cases but runs only when the drafting changes). Claude usage comes from the owner's
 existing Pro plan; a week's figure is measured on the first brief and logged on every run.
 
 **Unknowns**: none left as NEEDS CLARIFICATION. Three facts are checked in their slice's first task, each with a
@@ -102,7 +102,7 @@ issue attachment can be read with `GITHUB_TOKEN` (fallback: pasted text); and a 
 | III. Own your data | PASS, one deliberate split | Pages render only from `data/writing/` at build. Fetched text is stored with full history, incrementally, in files in git, but in a private repository, because FR-025 forbids it here; the constitution's "site's own store" is read as "a store the owner owns", justified below |
 | IV. Pluggable providers and storage | PASS | Each read kind (feed, feed+page, page-list, releases, hand-in) is an adapter writing one normalised stored-item format; the site reads its files through `WritingStore` on the shared storage layer; a failed source only goes stale (FR-027) |
 | V. Serverless, gracefully degrading | PASS | Static pages; scheduled jobs in Actions, with a by-hand trigger (FR-019). Every brief shows its week; `/writing/` and the intro show the latest brief's date, so a missed week shows as an older date, never as an error |
-| VI. Privacy by default | PASS, one new category | The owner's writing and summaries of others' work are new; each piece is approved by the owner's merge. No fetched text here (two-sided checks, SC-006); no reader data (FR-006); the fetcher's user agent carries no personal details |
+| VI. Privacy by default | PASS, one new category | The owner's writing and summaries of others' work are new; each piece is approved by the owner's merge. A draft is public as an open PR, marked as a draft, before he reviews it; the merge is publication (Principle VI as amended to 1.1.0 on 5 Dec, after `/speckit-analyze`). No fetched text here (two-sided checks, SC-006); no reader data (FR-006); the fetcher's user agent carries no personal details |
 | VII. Modular sections | PASS | Everything in `src/sections/writing/`, `schemas/writing/`, `data/writing/`. The CV's look is copied, not imported, and kept in step by a test (R7). Shared code gains nothing; `astro.config.mjs` gains the integration and previews; the home page gains one link |
 | VIII. Authentic voice | PASS | Nothing publishes without the merge (FR-016); the take can't build until it is the owner's (FR-012); facts come from stored items, each item cited; every brief says how it was made (FR-013); edits feed `VOICE.md` (FR-021) |
 | Mobile-first and fast | PASS (budget set) | No client JS; 60 KB HTML+CSS; fonts shared with the CV |
@@ -135,7 +135,8 @@ Each has the decision and its reason; the fuller reasoning is in [research.md](r
    site's own pages; posts in Markdown later.
 3. **Approval** (R3): the merge. The take has `by: agent | owner`; the Gate and the build refuse `agent`.
 4. **Links and the manifest** (R4): items cite a manifest of stored items' public metadata; the Gate and
-   `check-links` refuse anything else; the private side proves the manifest at PR open and in the weekly audit.
+   `check-links` refuse anything else; the private side proves the manifest at PR open and in the audit (daily over
+   open PRs, weekly over published briefs).
 5. **Quotes and copied text** (R5): structured quotes, 30 words per source; undeclared quoted spans over 12 words
    refused; a 12-word overlap check against stored text in the private repository.
 6. **Addresses, feed, share images** (R6): `/writing/`, `/writing/agentic-perspectives/`,
@@ -151,9 +152,9 @@ Each has the decision and its reason; the fuller reasoning is in [research.md](r
     a GitHub token.
 11. **The PR's credential** (R11): a GitHub App installed on the site repository only, its one-hour token minted
     in the `open` job alone.
-12. **Notifications** (R12): issues in the private repository: *Fetch health*, the Friday watchdog, audit and
-    lock-down findings.
-13. **Cost** (R13): usage measured on the first brief and logged per run; `--max-turns` 30 to start; about 307
+12. **Notifications** (R12): issues in the private repository: *Fetch health*, the daily watchdog (with the main
+    check), audit and lock-down findings.
+13. **Cost** (R13): usage measured on the first brief and logged per run; `--max-turns` 30 to start; about 357
     Actions minutes a month.
 14. **Discovery and review** (R14), **terms before the first fetch** (R15), **the eval suite** (R16): as
     researched.
@@ -190,6 +191,7 @@ src/sections/writing/
 │   ├── prose.ts                             # the tiny syntax: parse, render, refuse
 │   ├── quotes.ts                            # word counts per source, quoted spans
 │   ├── weeks.ts                             # "5 to 11 December 2026", prev and next
+│   ├── check-brief.ts                       # checkBrief: the brief's rules, also run by writing-sources
 │   └── feed.ts                              # items for @astrojs/rss
 ├── components/
 │   ├── WritingList.astro, BriefPage.astro, BriefItem.astro, SourceList.astro, Take.astro, Note.astro
@@ -226,6 +228,7 @@ scripts/
 ├── project-sources.ts                       # slice 1: allowlist -> the site's sources.yaml
 ├── prepare.ts, check-init.ts, check-draft.ts   # slice 1 (used by hand), slice 2 (in the workflow)
 ├── open-pr.ts, watchdog.ts, health.ts, hand-in.ts, audit.ts   # slice 2
+├── main-check.ts, eval-capture.ts           # slice 2
 ├── eval.ts                                  # slice 2
 └── discover.ts, apply-review.ts             # slice 3
 .github/workflows/                           # contracts/pipeline.md
@@ -259,7 +262,8 @@ Each slice can be its own PR (in this repository, or in the private one). Slice 
    - **1-store, the private repository** (Mon 7 to Thu 10 Dec, beside 1a): created with the owner's OK; the
      terms and robots check of all 30 sources in a local session the owner can watch, recorded in
      `allowlist.yaml` (R15); `fetch.ts` with its tests; `project-sources.ts`; `prepare.ts`, `check-init.ts`,
-     `check-draft.ts`; the first fetch run locally on Thu 10 Dec and again on the morning of Fri 11 Dec.
+     `check-draft.ts`; a rehearsal of the locked-down command over one made-up stored item (Wed 9 or Thu 10 Dec);
+     the first fetch run locally on Thu 10 Dec and again on the morning of Fri 11 Dec.
    - **1b, the content PR** (Fri 11 to Sun 13 Dec): the first brief (week 5 to 11 Dec) drafted in a local session
      by the locked-down command over the prepared week (quickstart §5), giving the first usage figure; the owner
      edits it and writes the take; the intro's words and the note's exact words approved (FR-013); `section.yaml`,
@@ -268,9 +272,9 @@ Each slice can be its own PR (in this repository, or in the private one). Slice 
 2. **Slice 2, the weekly brief (US2; from Mon 14 Dec, first scheduled Friday once proven)**: the checks of R10
    first (OAuth in a non-bare run, `dontAsk`, the planted instruction); `draft.yml` with its four jobs, the GitHub
    App and its token, the PR contract, carry-over (FR-018), short weeks, no-items weeks; `fetch.yml` daily with
-   *Fetch health*; the watchdog (FR-019, SC-009); hand-ins and the issue form (FR-023); the weekly audit (R4, R5);
-   the eval suite with the first brief as its first case (FR-022). Proven against a scratch copy of the site
-   repository before the real one.
+   *Fetch health*; the daily watchdog and the main check (FR-019, SC-009); hand-ins and the issue form (FR-023);
+   the audit (R4, R5); the eval suite with the first brief as its first case (FR-022). Proven against a public
+   scratch copy of the site repository before the real one.
 3. **Slice 3, the longer view (US4, US5; the living page's first edition within the first month, by about
    11 Jan)**: the living page's schema, page and Gate checks here; `living.yml` monthly; discovery, the monthly
    source review and its apply step (FR-028), with the site's `sources.yaml` PR.
@@ -287,10 +291,12 @@ owner is already in.
 | When | Step |
 |---|---|
 | This plan's PR | Review and merge (the questions below are settled) |
-| Slice 1-store | OK to create the private repository `alexwebber/writing-sources` (the agent creates it); watch the terms-check session |
+| Slice 1a | Review and merge the slice 1a PR, by Thu 10 Dec (slice 1b builds on `main`) |
+| Slice 1-store | OK to create the private repository `alexwebber/writing-sources` (the agent creates it); watch the terms-check session, by Wed 9 Dec |
+| Slice 1-store | Run `claude setup-token` and put the token in the local secrets file, by Thu 10 Dec (the first brief's local run and its rehearsal use it; the agent later sets the repository secret from it, printing nothing) |
+| Slice 1-store | Review and merge the store's PR in writing-sources, by Mon 14 Dec (not on the critical path: the first brief is prepared from its branch) |
 | Slice 1b | Edit the first brief and write the take; approve the intro's words and the note's exact words; merge the content PR; guided review of the live pages |
-| Slice 2 | Run `claude setup-token` and put the token in the local secrets file (the agent sets the repository secret, printing nothing) |
-| Slice 2 | Create the GitHub App (name, two permissions, no webhook), install it on the site repository only, and save its private key to the local secrets file |
+| Slice 2 | Create the GitHub App (name, two permissions, no webhook), install it on the site repository only, and save its private key to the local secrets file; OK a public scratch copy of the site to prove the pipeline on |
 | Each Friday from slice 2 | Review and merge the draft (SC-003: about 20 minutes) |
 | Slice 3 | Tick the first monthly source review; approve the first living page |
 | Slice 4 | Approve the anonymised Martlets story as the post eval's first case |

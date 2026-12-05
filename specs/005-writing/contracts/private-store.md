@@ -8,6 +8,7 @@ public fields.
 ## Layout
 
 ```text
+allowlist-seed.md                   # the owner's ticked list of 4 Dec, the terms check's starting point
 allowlist.yaml                      # the owner-approved sources, with terms checks (FR-023, FR-026)
 items/<source-id>/<YYYY>/<YYYY-MM-DD>-<slug>.md   # stored items, text as Markdown (FR-024)
 items/hand-in/<YYYY>/<YYYY-MM-DD>-<slug>.md       # hand-ins (FR-023)
@@ -18,9 +19,11 @@ discovery/leads.yaml, discovery/candidates/<host>.yaml   # slice 3
 reviews/<YYYY-MM>.md                # the monthly source review (slice 3)
 runs/draft/<YYYY-MM-DD>.json        # one record per weekly draft run (R13)
 prompts/brief.md, prompts/living.md, prompts/review.md   # the agent's instructions
-evals/briefs/<date>/, evals/posts/<case>/                # the eval suite (FR-022)
+evals/briefs/<date>/                # the eval suite (FR-022): inputs.json, draft.yaml, approved.yaml, scores.json
+evals/posts/<case>/                 # inputs.md (the owner's notes, anonymised), approved.md (the owner's approved text)
 scripts/*.ts                        # TypeScript on Node 24, no AI
-.github/workflows/fetch.yml, draft.yml, hand-in.yml, watchdog.yml, review.yml, living.yml, eval.yml
+.github/workflows/fetch.yml, draft.yml, hand-in.yml, watchdog.yml, eval.yml, tests.yml
+.github/workflows/review.yml, apply-review.yml, living.yml   # slice 3
 .github/ISSUE_TEMPLATE/hand-in.yml  # the Hand in a piece form
 ```
 
@@ -49,9 +52,11 @@ sources:
 ```
 
 `read.kind` is `feed`, `feed+page`, `page-list` or `releases` (research.md R9). `terms.verdict` is `allows`,
-`feed-only` (read only the feed, never the page) or `excluded` (not read). The public `sources.yaml` is projected
-from the entries with `status: active` or `stale`: `id`, `name`, `kind`, `homepage`, `read.kind` as `read`,
-`terms.read_on` as `checked`.
+`feed-only` (read only the feed, never the page) or `excluded` (not read). `status` is `active`, `stale` or
+`dropped`; a proposal to drop lives only in the review PR, and `apply-review.yml` moves a ticked source to
+`dropped`. The public `sources.yaml` is projected from the entries with `status: active` or `stale` whose verdict
+isn't `excluded`: `id`, `name`, `kind`, `homepage`, `read.kind` as `read`, `terms.read_on` as `checked`, under a
+top-level `generated` date.
 
 ## A stored item (made up)
 
@@ -92,8 +97,8 @@ node scripts/fetch.ts [--source=<id>] [--dry-run]
 Run by `hand-in.yml` on `issues: opened` with the `hand-in` label. Reads the issue through the API with the
 workflow's `GITHUB_TOKEN`. If the body has text (pasted, or an attached `.md`, `.txt` or `.html` file), stores it;
 otherwise, if the title's link passes the robots rule and isn't Medium, fetches and extracts it; otherwise
-comments asking for the text and leaves the issue open. On success: commits the item, adds the author's page to
-`discovery/leads.yaml`, comments `Stored as <item id>.` and closes the issue. Whether an attachment on a private
+comments asking for the text and leaves the issue open. On success: commits the item to `main` (contracts/pipeline.md
+*Commits to `main`*), adds the author's page to `discovery/leads.yaml`, comments `Stored as <item id>.` and closes the issue. Whether an attachment on a private
 repository's issue can be downloaded with `GITHUB_TOKEN` is not checked: slice 2 tests it, and the fallback is
 pasted text.
 

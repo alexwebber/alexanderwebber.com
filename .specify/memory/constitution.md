@@ -1,3 +1,18 @@
+<!--
+Sync Impact Report
+- Version change: 1.0.1 -> 1.1.0 (MINOR)
+- Why MINOR: Principle VI gains a bullet that permits something its old wording arguably ruled
+  out (unapproved agent draft text in the public repository, in an open pull request) and sets
+  conditions on it (marked as a draft; merge is publication; Principle VIII approval before the
+  merge). That is materially expanded guidance, not rewording. Not MAJOR: no principle is removed
+  or redefined, and the rule stands for everything outside an open draft pull request.
+- Modified principles: VI. Privacy by Default (new bullet "Draft pull requests"; title unchanged)
+- Added sections: none
+- Removed sections: none
+- Templates: none need changes (plan, spec and tasks templates read the constitution at runtime
+  and name no principle's wording)
+- Follow-up TODOs: none. Owner decision of 2026-12-05 (spec 005 analysis, finding C1).
+-->
 # alexanderwebber.com Constitution
 
 ## Core Principles
@@ -85,6 +100,10 @@ multi-source refreshes the site needs.
 - Secrets (tokens, credentials) MUST never be committed. The repository MUST be maintained as if
   it could be made public at any time: nothing may be committed that is not already intended to
   be public on the site.
+- **Draft pull requests:** an open pull request MAY carry draft text meant for the site (e.g. an
+  agent's draft awaiting the owner's edits and approval), provided it is clearly marked as a
+  draft. The owner's merge is publication: Principle VIII's approval MUST be given before the
+  merge, and the rest of this principle applies to the draft as it does to the site.
 
 Rationale: the site publishes personal data; safe defaults and an explicit allow-list prevent
 accidental exposure.
@@ -166,4 +185,4 @@ backward-incompatible principle removal/redefinition, MINOR for a new principle/
 materially expanded guidance, PATCH for wording or clarification only. Feature plans MUST
 include a constitution check against these principles.
 
-**Version**: 1.0.1 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-10-17
+**Version**: 1.1.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-05

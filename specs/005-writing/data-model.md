@@ -46,7 +46,8 @@ Its existence switches the section on (R1).
 ### Followed source (`agentic-perspectives/sources.yaml`, list)
 
 The public projection of the private allowlist, written by its script (never typed), so the intro page's list
-matches the allowlist (US5 scenario 2).
+matches the allowlist (US5 scenario 2). The file is `{ generated, sources: [...] }`: `generated` is the date the
+projection was written, and `sources` the list below.
 
 | Field | Rules |
 |---|---|
@@ -57,14 +58,15 @@ matches the allowlist (US5 scenario 2).
 | `read` | `feed`, `feed+page`, `page-list` or `releases` |
 | `checked` | Date the terms were last checked (FR-023) |
 
-Only `status: active` sources are projected.
+Sources with `status: active` or `stale` are projected (a source failing for a few days is still followed),
+never `dropped` ones or those whose terms verdict is `excluded`.
 
 ### Brief (one file per brief: `agentic-perspectives/briefs/<YYYY-MM-DD>.yaml`)
 
 | Field | Rules |
 |---|---|
 | `id` | The file's date: the Friday it was drafted for, the last day of the week it covers |
-| `week` | `{ from, to }`: `to` is `id`, `from` is six days before, or 13 for a brief that covers two weeks after a week with no items (spec edge case) |
+| `week` | `{ from, to }`: `to` is `id`, `from` is six days before, or 13 for a brief that covers two weeks after a week with no items (spec edge case). The drafting window is capped at 14 days, so 13 is the most; older items that are still relevant arrive through carry-over (FR-018) |
 | `title` | <= 80 characters; default `Agentic Perspectives: the week to <d Month YYYY>` |
 | `summary` | One line, <= 160 characters; the list's line, the meta description and the feed's summary |
 | `items` | 1 to 5 Items, in reading order (FR-008: 3 to 5 normally; fewer only in a short week, a warning) |
@@ -79,8 +81,8 @@ Only `status: active` sources are projected.
 |---|---|
 | `id` | Unique within the brief; used for the anchor `#item-<id>` |
 | `headline` | <= 100 characters |
-| `happened` | Prose: what happened, in the brief's own words (FR-009) |
-| `matters` | Prose: why it matters to engineers building with agents (FR-009) |
+| `happened` | Prose, <= 700 characters: what happened, in the brief's own words (FR-009) |
+| `matters` | Prose, <= 700 characters: why it matters to engineers building with agents (FR-009) |
 | `cites` | 1 or more manifest ids (FR-009, SC-004) |
 | `quotes` | Optional list of `{ source: <manifest id>, text }`; across the brief, at most 30 words per source (FR-011) |
 
@@ -119,7 +121,7 @@ build's other links; outbound links allowed (a post is the owner's own piece, no
 | `read` | `{ kind: feed | feed+page | page-list | releases, url, link_pattern? }` |
 | `terms` | `{ url, read_on, verdict: allows | feed-only | excluded, reason }` (FR-026); `reason` in the agent's own words |
 | `robots` | `{ checked_on, allowed: true | false }` under R9's rule |
-| `status` | `active`, `stale` (failing), `proposed-drop`, `dropped` |
+| `status` | `active`, `stale` (failing) or `dropped`. A proposal to drop is not a status: it lives only in the review PR |
 | `added`, `dropped` | Dates |
 
 A source is fetched only when `status` is `active` or `stale` and `terms.verdict` isn't `excluded`; a
@@ -164,12 +166,15 @@ it and failure weeks), a summary of the terms (for an `add`), and a checkbox the
 
 ### Draft run (`runs/draft/<YYYY-MM-DD>.json`)
 
-`outcome` (`opened`, `no-items`, `refused`, `failed`), the PR's number, item and source counts, sources that
-couldn't be read, `num_turns`, `usage`, `total_cost_usd`, the init check's result, the Claude Code version.
+`outcome` (`opened`, `no-items`, `refused`, `failed`), the PR's number, item and source counts, the window's
+stored-item ids (ids only), sources that couldn't be read, `num_turns`, `usage`, `total_cost_usd`, the init check's result, the Claude Code version.
 
 ### Eval case (`evals/briefs/<date>/`)
 
 `inputs.json` (stored item ids), `draft.yaml` (as opened), `approved.yaml` (as merged), `scores.json`.
+
+A post's case (`evals/posts/<case>/`, slice 4): `inputs.md` (the owner's original notes, anonymised) and
+`approved.md` (the text the owner approved). The first is the Martlets story.
 
 ## State transitions
 
@@ -187,13 +192,14 @@ published --correction PR merged--> published with a dated correction note
 ```text
 candidate --terms checked, owner ticks add--> active
 active --a failed day--> stale (Fetch health issue) --a successful fetch--> active
-stale for 28 days, or no new item / never cited for the review's period --> proposed-drop --owner ticks--> dropped
+active or stale --proposed in the monthly review (stale for 28 days, or no new item / never cited in the
+  review's period), owner ticks, apply-review--> dropped
 ```
 
 ## Rules across entities
 
 - Every brief's `cites` resolve to its manifest; every manifest entry is cited; every manifest entry matches a
-  stored item (private check at open and in the weekly audit).
+  stored item (private check at open, and in the audit: daily over open PRs, weekly over published briefs).
 - Prev and next follow brief ids in date order; the intro lists every brief, newest first.
 - A trend's `briefs` resolve to published briefs.
 - Every outbound link on a Writing page is a manifest URL, a followed source's homepage, or a post's own link.
