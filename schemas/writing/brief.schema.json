@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alexanderwebber.com/schemas/writing/brief.schema.json",
+  "title": "WritingBrief",
+  "description": "data/writing/agentic-perspectives/briefs/<YYYY-MM-DD>.yaml: one Agentic Perspectives brief (specs/005-writing/data-model.md, Brief, Item, Cited source; contracts/content-files.md). Every object is closed, so no free field can carry source text into the repository. The rules across fields (the file name, the week, cites, quotes, prose syntax, the take's author) are src/sections/writing/domain/check-brief.ts's, not this schema's. Messages never quote a value (contracts/content-files.md, Messages).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "week", "title", "summary", "items", "take", "sources"],
+  "properties": {
+    "id": {
+      "description": "The Friday the brief was drafted for, the last day of the week it covers; equals the file's name.",
+      "$ref": "../defs.schema.json#/$defs/date"
+    },
+    "week": {
+      "description": "The week covered: `to` is the id, `from` six days before (or thirteen, for a brief covering two weeks).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "$ref": "../defs.schema.json#/$defs/date" },
+        "to": { "$ref": "../defs.schema.json#/$defs/date" }
+      }
+    },
+    "title": {
+      "description": "The brief's title: one line, at most 80 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 80 characters, not starting or ending with spaces"
+    },
+    "summary": {
+      "description": "One line, at most 160 characters: the list's line, the meta description and the feed's summary.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 160 characters, not starting or ending with spaces"
+    },
+    "items": {
+      "description": "One to five items in reading order (FR-008: three to five normally; fewer is a warning, from validate.ts).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "x-error": "must hold 1 to 5 items (FR-008)",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "take": {
+      "description": "My take (FR-012): `by` is agent when drafted, and must be owner to build.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "text"],
+      "properties": {
+        "by": {
+          "description": "Who wrote it: agent or owner (data-model.md, Common fields).",
+          "enum": ["agent", "owner"],
+          "x-error": "must be agent or owner"
+        },
+        "text": {
+          "description": "Prose, 1 to 1,200 characters.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "pattern": "\\S",
+          "x-error": "must be text of 1 to 1200 characters (FR-012)"
+        }
+      }
+    },
+    "trying": {
+      "description": "Optional prose, at most 280 characters: the What I'm trying line (FR-014).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280,
+      "pattern": "\\S",
+      "x-error": "must be text of 1 to 280 characters"
+    },
+    "sources": {
+      "description": "The manifest: every cited source's public metadata (FR-025; research.md R4).",
+      "type": "array",
+      "minItems": 1,
+      "x-error": "must list at least one cited source",
+      "items": { "$ref": "#/$defs/cited" }
+    },
+    "corrections": {
+      "description": "Optional dated corrections, newest last.",
+      "type": "array",
+      "minItems": 1,
+      "x-error": "must hold at least one correction when present",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "text"],
+        "properties": {
+          "date": { "$ref": "../defs.schema.json#/$defs/date" },
+          "text": {
+            "description": "Prose, at most 400 characters.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "\\S",
+            "x-error": "must be text of 1 to 400 characters"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "title": "WritingItem",
+      "description": "One item of a brief (data-model.md, Item).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "headline", "happened", "matters", "cites"],
+      "properties": {
+        "id": {
+          "description": "Unique within the brief; the anchor #item-<id>.",
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "headline": {
+          "description": "One line, at most 100 characters.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "x-error": "must be one line of 1 to 100 characters, not starting or ending with spaces"
+        },
+        "happened": {
+          "description": "Prose, at most 700 characters: what happened, in the brief's own words (FR-009).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700,
+          "pattern": "\\S",
+          "x-error": "must be text of 1 to 700 characters (FR-009)"
+        },
+        "matters": {
+          "description": "Prose, at most 700 characters: why it matters to engineers building with agents (FR-009).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700,
+          "pattern": "\\S",
+          "x-error": "must be text of 1 to 700 characters (FR-009)"
+        },
+        "cites": {
+          "description": "One or more manifest ids (FR-009, SC-004).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "x-error": "must name at least one source, each once (FR-009)",
+          "items": { "$ref": "../defs.schema.json#/$defs/slug" }
+        },
+        "quotes": {
+          "description": "Optional quotes, each from a manifest source; at most 30 words per source across the brief (FR-011, checked by check-brief.ts).",
+          "type": "array",
+          "minItems": 1,
+          "x-error": "must hold at least one quote when present",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "text"],
+            "properties": {
+              "source": {
+                "description": "The manifest id quoted.",
+                "$ref": "../defs.schema.json#/$defs/slug"
+              },
+              "text": {
+                "description": "The quoted words, on one line.",
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+                "x-error": "must be one line of text, not starting or ending with spaces"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cited": {
+      "title": "WritingCitedSource",
+      "description": "One manifest entry (data-model.md, Cited source): the stored item's public metadata only (FR-025).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "url", "author", "date", "from"],
+      "properties": {
+        "id": {
+          "description": "Short id, unique within the brief, cited by items.",
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "title": {
+          "description": "The stored item's title: one line.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "x-error": "must be one line of 1 to 300 characters, not starting or ending with spaces"
+        },
+        "url": {
+          "description": "The stored item's https: address.",
+          "type": "string",
+          "pattern": "^https://[^\\s/]+(?:/\\S*)?$",
+          "x-error": "must be https (an address starting https://)"
+        },
+        "author": {
+          "description": "The stored item's author or publisher: one line.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "x-error": "must be one line of 1 to 200 characters, not starting or ending with spaces"
+        },
+        "date": {
+          "description": "The stored item's publication date.",
+          "$ref": "../defs.schema.json#/$defs/date"
+        },
+        "from": {
+          "description": "The allowlist source's id, or hand-in.",
+          "$ref": "../defs.schema.json#/$defs/slug"
+        }
+      }
+    }
+  }
+}

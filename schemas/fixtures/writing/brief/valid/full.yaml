@@ -1,0 +1,87 @@
+# Made up: five items with quotes, a trying line, a correction and a hand-in source.
+id: 2026-12-11
+week:
+  from: 2026-12-05
+  to: 2026-12-11
+title: "Agentic Perspectives: the week to 11 December 2026"
+summary: A made-up line saying what this week’s five items add up to.
+items:
+  - id: review-loops
+    headline: A made-up headline Magna dolore do
+    happened: Amet consequat nostrud enim commodo et commodo sit veniam do amet consequat nostrud elit ullamco ea sed elit nisi enim.
+    matters: Exercitation dolore consectetur commodo laboris commodo ipsum commodo ea dolore consequat lorem aliquip ad minim nisi enim ad.
+    cites:
+      - s1
+      - s2
+    quotes:
+      - source: s1
+        text: Amet consequat nostrud enim commodo et commodo sit veniam do amet consequat.
+  - id: evals-in-ci
+    headline: A made-up headline Incididunt consequat amet
+    happened: Consequat commodo enim adipiscing et ex do veniam consequat ex consectetur ad consectetur incididunt ut adipiscing elit incididunt et amet.
+    matters: |-
+      Consequat commodo enim adipiscing et ex do veniam consequat ex consectetur ad consectetur incididunt, as [an earlier brief](/writing/agentic-perspectives/2026-12-04/) said.
+
+      *Ad et lorem* Elit commodo et commodo minim incididunt consequat incididunt ipsum.
+    cites:
+      - s3
+  - id: sandboxes
+    headline: A made-up headline Nisi et labore
+    happened: Et commodo aliquip nostrud laboris eiusmod quis ad sit nostrud magna sed exercitation ex ut ex consequat ex et dolor.
+    matters: Dolor et eiusmod sit amet do ullamco et ex ea nisi laboris ex do ullamco tempor eiusmod do.
+    cites:
+      - s1
+    quotes:
+      - source: s1
+        text: Et commodo aliquip nostrud laboris eiusmod quis ad sit nostrud magna sed exercitation ex ut ex consequat ex.
+  - id: agent-memory
+    headline: A made-up headline Dolor et eiusmod
+    happened: Quis commodo do dolore et ullamco ut eiusmod consectetur amet quis nisi enim veniam consectetur sed minim veniam quis ullamco.
+    matters: Eiusmod et nostrud aliquip eiusmod exercitation lorem consectetur commodo tempor lorem aliquip nostrud ipsum lorem quis commodo ipsum.
+    cites:
+      - s4
+  - id: tool-budgets
+    headline: A made-up headline Eiusmod et nostrud
+    happened: Ea commodo consectetur sed minim nostrud sit lorem elit aliqua aliquip ex aliquip labore ut ad do labore et dolore.
+    matters: Aliqua et amet minim commodo quis nostrud aliquip lorem exercitation nostrud et lorem laboris ullamco ipsum ad laboris.
+    cites:
+      - s2
+      - s4
+    quotes:
+      - source: s4
+        text: Ea commodo consectetur sed minim nostrud sit lorem elit aliqua aliquip ex aliquip labore ut ad do labore et dolore enim adipiscing laboris ex enim sed tempor aliqua exercitation nisi.
+take:
+  by: owner
+  text: |-
+    Aliqua et amet minim commodo quis nostrud aliquip lorem exercitation nostrud et lorem laboris ullamco ipsum ad laboris eiusmod tempor nisi consequat ullamco enim amet sit adipiscing ea dolore elit.
+
+    Consectetur commodo enim lorem laboris adipiscing laboris nostrud do commodo ipsum dolore consectetur adipiscing consectetur commodo ut adipiscing quis adipiscing.
+sources:
+  - id: s1
+    title: A made-up release note
+    url: https://example.com/news/s1
+    author: Example Labs
+    date: 2026-12-08
+    from: example-labs
+  - id: s2
+    title: A made-up changelog entry
+    url: https://example.com/changelog/1-2
+    author: Example Labs
+    date: 2026-12-09
+    from: example-labs
+  - id: s3
+    title: A made-up essay
+    url: https://example.org/evals-in-ci
+    author: A. Writer
+    date: 2026-12-06
+    from: hand-in
+  - id: s4
+    title: A made-up interview
+    url: https://example.org/interviews/memory?part=2
+    author: A. Writer
+    date: 2026-12-10
+    from: a-writer
+trying: Ullamco ea lorem ut amet consectetur labore enim dolor consectetur ex magna.
+corrections:
+  - date: 2026-12-14
+    text: Ut labore consequat ullamco et amet magna labore tempor incididunt elit dolor et commodo.

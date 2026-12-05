@@ -1,0 +1,10 @@
+# Made up: a key the schema does not list, in a source.
+generated: 2026-12-10
+sources:
+  - id: example-labs
+    name: Aliquip ad news
+    kind: lab-or-tool
+    homepage: https://example.com/example-labs/
+    read: feed
+    checked: 2026-12-08
+    notes: Made up

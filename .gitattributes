@@ -7,3 +7,7 @@
 tests/fixtures/*/data/**/*.yaml text eol=lf
 tests/fixtures/*/data/**/*.json text eol=lf
 data/cv/**/*.yaml text eol=lf
+
+# Writing's files (spec 005) are written with LF by the projection script and the pipeline; a CRLF
+# checkout would otherwise show every one as modified.
+data/writing/**/*.yaml text eol=lf

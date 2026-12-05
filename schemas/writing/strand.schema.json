@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alexanderwebber.com/schemas/writing/strand.schema.json",
+  "title": "WritingStrand",
+  "description": "data/writing/agentic-perspectives/strand.yaml: the Agentic Perspectives intro page's title, description, intro and how a brief is made, and the how-it-was-made note shown on every brief (specs/005-writing/data-model.md, Strand; FR-007, FR-013). The prose fields' syntax is checked by validate.ts, not here. Messages never quote a value (contracts/content-files.md, Messages).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "description", "intro", "how_made", "note"],
+  "properties": {
+    "title": {
+      "description": "The intro page's <title>: one line, at most 60 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 60 characters, not starting or ending with spaces"
+    },
+    "description": {
+      "description": "The intro page's meta and share description: one line, at most 160 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 160 characters, not starting or ending with spaces"
+    },
+    "intro": {
+      "description": "Prose: what Agentic Perspectives is.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-error": "must be text, not empty"
+    },
+    "how_made": {
+      "description": "Prose: how a brief is made (the sources, the agent's draft, the owner's edit and approval; FR-007).",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-error": "must be text, not empty"
+    },
+    "note": {
+      "description": "The how-it-was-made note shown on every brief (FR-013): one line, at most 200 characters. Required: a missing note is refused here.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 200 characters, not starting or ending with spaces (FR-013)"
+    }
+  }
+}

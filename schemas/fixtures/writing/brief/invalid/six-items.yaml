@@ -1,0 +1,54 @@
+# Made up: six items, one over five.
+id: 2026-12-11
+week:
+  from: 2026-12-05
+  to: 2026-12-11
+title: "Agentic Perspectives: the week to 11 December 2026"
+summary: A made-up line saying what this week adds up to.
+items:
+  - id: item-a
+    headline: A made-up headline Aliquip labore do
+    happened: Dolore ea nostrud quis amet magna aliqua elit sed aliquip labore exercitation adipiscing ut ullamco et amet aliquip eiusmod quis.
+    matters: Sit labore quis dolor et lorem consectetur dolor magna dolor exercitation eiusmod tempor ullamco consectetur ex et sed.
+    cites:
+      - s1
+  - id: item-b
+    headline: A made-up headline Nostrud ea amet
+    happened: Tempor labore enim nisi minim commodo aliquip ullamco enim dolore et incididunt minim aliqua ut sed sit lorem ea sed.
+    matters: Commodo ea lorem elit commodo ea dolore minim incididunt quis ullamco ea ullamco ea ullamco consectetur labore ut.
+    cites:
+      - s1
+  - id: item-c
+    headline: A made-up headline Enim ex consequat
+    happened: Adipiscing ut labore consequat amet ut adipiscing tempor labore sit commodo consequat dolor quis aliqua magna aliqua consectetur aliqua tempor.
+    matters: Laboris ex aliquip incididunt et incididunt do adipiscing quis eiusmod laboris lorem elit dolor ut commodo aliquip aliqua.
+    cites:
+      - s1
+  - id: item-d
+    headline: A made-up headline Labore ut nisi
+    happened: Ipsum ex do amet minim nisi consequat ex exercitation nostrud consequat ad magna nisi consectetur eiusmod magna eiusmod consectetur ex.
+    matters: Veniam ut nostrud consequat commodo laboris ad exercitation aliqua ea eiusmod minim veniam elit aliqua exercitation nisi quis.
+    cites:
+      - s1
+  - id: item-e
+    headline: A made-up headline Do ex quis
+    happened: Ex ut amet exercitation amet exercitation eiusmod consequat ad tempor lorem elit commodo consequat ullamco sit dolore et ullamco et.
+    matters: Magna ex enim amet et sed ea nisi aliquip aliqua tempor sed sit incididunt consectetur lorem do nisi.
+    cites:
+      - s1
+  - id: item-f
+    headline: A made-up headline Amet ut aliqua
+    happened: Exercitation ex consequat ex minim adipiscing minim aliqua ea labore magna nisi ut amet ea incididunt ea ad ut aliqua.
+    matters: Incididunt aliquip labore do commodo consectetur nostrud ut nostrud minim incididunt aliquip aliqua magna ullamco laboris sed consequat.
+    cites:
+      - s1
+take:
+  by: owner
+  text: Tempor lorem exercitation incididunt laboris adipiscing laboris adipiscing sit aliqua ut dolor sit dolore minim nostrud exercitation lorem elit veniam quis ad exercitation dolor aliquip.
+sources:
+  - id: s1
+    title: A made-up release note
+    url: https://example.com/news/s1
+    author: Example Labs
+    date: 2026-12-08
+    from: example-labs

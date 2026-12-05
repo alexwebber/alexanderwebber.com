@@ -1,0 +1,23 @@
+# Made up: an item citing nothing.
+id: 2026-12-11
+week:
+  from: 2026-12-05
+  to: 2026-12-11
+title: "Agentic Perspectives: the week to 11 December 2026"
+summary: A made-up line saying what this week adds up to.
+items:
+  - id: review-loops
+    headline: A made-up headline Consectetur aliqua exercitation
+    happened: Ullamco ipsum nostrud ea eiusmod ut nisi consequat dolor elit nisi elit ullamco ipsum sed aliquip ex sit incididunt ea.
+    matters: Ut lorem consectetur eiusmod minim incididunt et nisi aliquip labore quis sed ea labore minim ullamco quis dolore.
+    cites: []
+take:
+  by: owner
+  text: Tempor lorem exercitation incididunt laboris adipiscing laboris adipiscing sit aliqua ut dolor sit dolore minim nostrud exercitation lorem elit veniam quis ad exercitation dolor aliquip.
+sources:
+  - id: s1
+    title: A made-up release note
+    url: https://example.com/news/s1
+    author: Example Labs
+    date: 2026-12-08
+    from: example-labs
