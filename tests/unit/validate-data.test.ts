@@ -4,6 +4,7 @@ import { formatIssue } from '../../src/shared/storage/errors.ts';
 import { validateData } from '../../scripts/validate-data.ts';
 import { run, runPath, tempRepo, type TempRepo } from '../helpers/temp-repo.ts';
 import { smallExport, writeCv } from '../helpers/cv.ts';
+import { BRIEF, writeWriting, writingFiles } from '../helpers/writing.ts';
 
 let repo: TempRepo;
 afterEach(() => repo?.cleanup());
@@ -240,5 +241,27 @@ describe('validate-data: the CV section (spec 004)', () => {
     const all = errors();
     expect(all).toContain('data/cv/timeline.yaml  change change-a  field card: has a phone number');
     expect(all.some((e) => e.startsWith('data/running/owner/goals.yaml'))).toBe(true);
+  });
+});
+
+describe('validate-data: Writing (spec 005)', () => {
+  it('reports nothing for Writing while data/writing/ does not exist', () => {
+    owner();
+    expect(validateData(repo.root, { today: TODAY }).filter((i) => i.file.startsWith('data/writing/'))).toEqual([]);
+  });
+
+  it("fails on a planted take by the agent alongside the other sections' issues, and warns on two items", () => {
+    owner();
+    repo.write('data/running/owner/goals.yaml', '- { id: Bad Id }\n');
+    writeCv(repo.root, smallExport());
+    const files = writingFiles();
+    files.briefs[0]!.take.by = 'agent';
+    files.briefs[0]!.items = files.briefs[0]!.items.slice(0, 2);
+    files.briefs[0]!.items[1].cites = ['s2', 's3'];
+    writeWriting(repo.root, files);
+    const all = errors();
+    expect(all).toContain(`${BRIEF}  field take.by: is the agent's (FR-012): rewrite or confirm it and set by: owner`);
+    expect(all.some((e) => e.startsWith('data/running/owner/goals.yaml'))).toBe(true);
+    expect(warnings()).toContain(`${BRIEF}  field items: has 2 items (FR-008: three to five normally; fewer only in a short week)`);
   });
 });

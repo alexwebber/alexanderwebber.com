@@ -9,6 +9,8 @@
 //   definition with its validation, src/sections/cv/domain/phone.ts). Running's pages hold run
 //   figures the phone rule shouldn't be asked about, so it applies to the CV only. PDFs aren't text
 //   here; their text is read by the CV's validation (slice 5);
+// - phone numbers in Writing's files and built pages (data/writing/, dist/writing/: spec 005's
+//   contracts/gate.md *Privacy scan*), by the CV's rule, since a source's text could carry one;
 // - with --provider-ids=<file> (R2 state/run-ids.json, fetched by the gate when it has R2
 //   credentials): any known provider activity ID anywhere.
 //
@@ -19,8 +21,9 @@
 // (a time, an ID) redact the match too, and so does every finding in story text (the journey's
 // files, the campaign stories and the built story page: specs/003-journey-story/contracts/gate.md
 // §2, FR-035), and every finding in the CV's files and built page (specs/004-interactive-cv/
-// contracts/gate.md *Privacy scan*), whatever the rule, because there the match is a word of the
-// story or the CV. The rules still apply to those files unchanged (FR-022).
+// contracts/gate.md *Privacy scan*), and every finding in Writing's files and built pages
+// (specs/005-writing/contracts/gate.md *Privacy scan*), whatever the rule, because there the match is
+// a word of the story, the CV or a brief. The rules still apply to those files unchanged (FR-022).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { findPhone } from '../src/sections/cv/domain/phone.ts';
@@ -68,6 +71,8 @@ const STORY_FILE = /^data\/running\/owner\/stories\//;
 export const STORY_TEXT = /^(?:data\/running\/owner\/journey\/|data\/running\/owner\/stories\/|dist\/running\/story\/)/;
 /** The CV's files and built page (spec 004): a finding here is redacted too, whatever the rule. */
 export const CV_TEXT = /^(?:data\/cv\/|dist\/cv\/)/;
+/** Writing's files and built pages (spec 005): a finding here is redacted too, whatever the rule. */
+export const WRITING_TEXT = /^(?:data\/writing\/|dist\/writing\/)/;
 
 /** The first phone number in `text` as a match, for the rule below. */
 function firstPhone(text: string): RegExpMatchArray | null {
@@ -146,6 +151,12 @@ export const RULES: Rule[] = [
     redact: true,
   },
   {
+    name: 'phone number in Writing',
+    pattern: firstPhone,
+    applies: (f) => WRITING_TEXT.test(f),
+    redact: true,
+  },
+  {
     name: 'Gift Aid figure on a page',
     pattern: /£\s?\d[\s\S]{0,40}?\bgift aid\b|\bgift aid\b[\s\S]{0,40}?£\s?\d/i,
     applies: inDist,
@@ -157,7 +168,7 @@ function finding(file: string, rule: string, text: string, match: RegExpExecArra
   const before = text.slice(0, match.index);
   const line = before.split('\n').length;
   const column = match.index! - before.lastIndexOf('\n');
-  const excerpt = redact || STORY_TEXT.test(file) || CV_TEXT.test(file) ? `[${match[0].length} chars redacted]` : match[0].replace(/\s+/g, ' ').trim();
+  const excerpt = redact || STORY_TEXT.test(file) || CV_TEXT.test(file) || WRITING_TEXT.test(file) ? `[${match[0].length} chars redacted]` : match[0].replace(/\s+/g, ' ').trim();
   return { file, rule, line, column, excerpt };
 }
 

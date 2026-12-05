@@ -1,7 +1,9 @@
 // Validates every section's data files (T038, FR-070): each section checks its own schemas and
 // references: Running's data/running/, then the CV's data/cv/ (spec 004: schemas, approvals and the
 // rules across items, then its PDFs' text and metadata; nothing while data/cv/page.yaml doesn't
-// exist). Prints file/entry/field messages and exits non-zero on any error, so the gate stops before
+// exist), then Writing's data/writing/ (spec 005: schemas, layout and every rule of its gate contract,
+// a take still by: agent among them, and fewer than three items as a warning; nothing while
+// data/writing/section.yaml doesn't exist). Prints file/entry/field messages and exits non-zero on any error, so the gate stops before
 // anything deploys.
 //
 // validateData is the synchronous rules, which most tests call; validatePdfs is the CV's PDF reads
@@ -14,12 +16,15 @@ import { DATA_DIR as RUNNING_DATA_DIR } from '../src/sections/running/data/store
 import { validateRunning, type ValidateOptions } from '../src/sections/running/validate.ts';
 import { DATA_DIR as CV_DATA_DIR } from '../src/sections/cv/data/store/files.ts';
 import { validateCv, validateCvPdfs } from '../src/sections/cv/validate.ts';
+import { DATA_DIR as WRITING_DATA_DIR } from '../src/sections/writing/data/store/files.ts';
+import { validateWriting } from '../src/sections/writing/validate.ts';
 import { isMain } from './lib/walk.ts';
 
 /** Each section's data folder and validator, and its async file reads if it has any. */
 const SECTIONS: { dataDir: string; validate: (root: string, options: ValidateOptions) => DataIssue[]; read?: (root: string, options: ValidateOptions) => Promise<DataIssue[]> }[] = [
   { dataDir: RUNNING_DATA_DIR, validate: validateRunning },
   { dataDir: CV_DATA_DIR, validate: validateCv, read: validateCvPdfs },
+  { dataDir: WRITING_DATA_DIR, validate: validateWriting },
 ];
 
 /** Every section's synchronous issues, errors and warnings, in section order (not the CV's PDFs: validatePdfs). */

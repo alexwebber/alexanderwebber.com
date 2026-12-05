@@ -1,5 +1,5 @@
 // The process scripts' pure helpers (scripts/process/lib.ts): PR boxes, dated triggers, the
-// private-term search and the dist/ comparison.
+// private-term search, the dist/ comparison and the main check.
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,6 +24,7 @@ import {
   tail,
   termMatchers,
   touchedTests,
+  writingRefreshCommits,
 } from '../../scripts/process/lib.ts';
 
 describe('skill candidates', () => {
@@ -295,5 +296,24 @@ describe("main's commits (owner, 2026-11-19)", () => {
       ]),
     );
     expect(directCommits(commits, new Set()).map((c) => c.sha)).toEqual(['d1', 'm1', 'r2', 'r1']);
+  });
+});
+
+describe("main's commits: Writing's files (spec 005, FR-016)", () => {
+  const log = (rows: { sha: string; parents: string; author: string; committer?: string; subject: string; files?: string[] }[]) =>
+    rows.map((r) => `\x1e${r.sha}\x1f${r.parents}\x1f${r.author}\x1f${r.committer ?? r.author}\x1f2026-12-11\x1f${r.subject}\n\n${(r.files ?? []).join('\n')}\n`).join('');
+
+  it('flags a Refresh commit touching data/writing/, whatever its subject, and nothing else', () => {
+    const commits = parseMainLog(
+      log([
+        { sha: 'w2', parents: 'w1', author: REFRESH_EMAIL, subject: 'data: publish running data', files: ['data/running/published/a.json', 'data/writing/agentic-perspectives/briefs/2026-12-11.yaml'] },
+        { sha: 'w1', parents: 'm1', author: REFRESH_EMAIL, subject: 'writing: a brief', files: ['data/writing/section.yaml'] },
+        { sha: 'm1', parents: 'a1 b1', author: 'owner@example.com', committer: 'noreply@github.com', subject: 'Merge pull request #190 from alexwebber/x', files: ['data/writing/agentic-perspectives/briefs/2026-12-11.yaml'] },
+        { sha: 'r1', parents: 'x', author: REFRESH_EMAIL, subject: 'data: publish running data', files: ['data/running/published/a.json'] },
+      ]),
+    );
+    expect(writingRefreshCommits(commits).map((c) => c.sha)).toEqual(['w2', 'w1']);
+    // directCommits flags them too: session-start prints both.
+    expect(directCommits(commits, new Set()).map((c) => c.sha)).toEqual(['w2', 'w1']);
   });
 });
