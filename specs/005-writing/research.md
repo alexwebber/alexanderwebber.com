@@ -79,9 +79,10 @@ metadata FR-025 allows: `id`, `title`, `url`, `author`, `date`, and the allowlis
 - **In the private repository**, before the draft PR opens: every manifest entry must match a stored item
   exactly (URL, title, author, date). The public Gate can't see the store, so this is where "among the stored
   items" is proven.
-- **After the owner's edits**: the weekly prepare step audits every published brief and every open draft PR
-  (both public) against the store, and opens an issue in the private repository on any manifest entry with no
-  stored item. A link the owner adds by hand therefore can't stay unnoticed beyond a week.
+- **After the owner's edits**: the daily fetch audits every open Writing PR, and the weekly prepare step every
+  published brief and open draft PR (all public), against the store, and an issue opens in the private
+  repository on any manifest entry with no stored item. A link the owner adds by hand is noticed within a day
+  while its PR is open, and within a week after it merges.
 
 **Rationale**: FR-010 and SC-004 need a check that sees the store, which only the private side has, and a
 check on every PR, which only the public Gate runs. The manifest is the bridge: public by FR-025, checkable on
@@ -248,6 +249,11 @@ What the documentation says, and how each is used:
   authenticates with `CLAUDE_CODE_OAUTH_TOKEN`. Instead the step runs in a fresh directory holding only the
   prepared inputs (no `.claude/`, no `.mcp.json`), with `HOME` set to an empty temporary folder, so no
   settings, hooks, skills or MCP servers can load.
+- **The first brief's local run** (Windows, slice 1b) is set up the same way: `CLAUDE_CODE_OAUTH_TOKEN` from
+  `claude setup-token` rather than the owner's own login, and `HOME` and `USERPROFILE` both pointed at an empty
+  folder (and `CLAUDE_CONFIG_DIR` too if the CLI reads it: checked on the day), so nothing from his profile can
+  load. It is rehearsed on Wed 9 or Thu 10 Dec over one made-up stored item, and the init check must print
+  `mcp: none` before the real run.
 
 **Isolation around the step** (one job, `draft`):
 
@@ -256,8 +262,10 @@ What the documentation says, and how each is used:
   tool, the agent can't read environment variables anyway.
 - **Proof on every run**: the `system/init` event in the stream lists the session's `tools` and `mcp_servers`.
   A step with no AI checks the tools are exactly `Read, Write, Edit, Glob, Grep` (plus `EndConversation`) and
-  that `mcp_servers` is empty, and that the result has no `permission_denials` for any other tool; if not, the
-  draft is discarded, the run fails and an issue opens. The figures go in the run's record.
+  that `mcp_servers` is empty, and that the result has no `permission_denials` at all. **Any denial discards the
+  draft** (owner, 5 Dec): an attempt outside the lane most likely means a stored item steered the agent, so no PR
+  opens that week from that run, and the lock-down issue names the window's stored-item ids (ids only, never
+  text). A rerun by hand may leave a source out with `exclude`. The figures go in the run's record.
 - Whatever the agent writes, only `out/brief.yaml` (or the review or revision file) is carried out of the job.
 
 **Rationale**: FR-020 must be enforced by the setup, not the prompt (owner, 4 Dec). Each property above is a
@@ -305,10 +313,13 @@ any commit on `main` that isn't a PR merge. A required-PR ruleset isn't possible
 - **Fetch health**: one rolling issue, *Fetch health*, opened or reopened by the daily fetch on a source's first
   failed day, listing each failing source with its first failure date, and closed when all recover. A source
   failing for four weeks is also proposed for removal in the monthly review (FR-028).
-- **Missed Friday**: a watchdog job, scheduled Friday 08:10 UTC and again on the daily fetch, checks the site
-  repository (public, no token) for an open draft PR or a published brief for this week. If neither, it opens
-  *No draft for the week to <date>*, saying why it knows (run failed, didn't run, or no new items) and how to
-  start the draft by hand (FR-019).
+- **The watchdog**: a job scheduled daily at 08:10 UTC reads the site repository (public, through the API with
+  the job's own `GITHUB_TOKEN`) and this repository's records. Every day it checks the last fetch is under
+  26 hours old; on Fridays, that there is an open draft PR or a published brief for this week; from slice 3, on
+  the first Friday of the month the living-page PR and on the first Monday the source review. If one is missing,
+  it opens an issue (*No draft for the week to <date>* and so on), saying why it knows (run failed, didn't run,
+  or no new items) and how to start the run by hand (FR-019). It also runs the main check: any commit on `main`
+  that is neither a PR's merge nor the jobs' own commit raises an issue.
 - **Audit findings** (R4, R5) and **lock-down failures** (R10): one issue each, naming file, item and rule.
 
 **Rationale**: SC-009 asks for a report within a day; issues in the repository that owns the jobs need no new
@@ -338,14 +349,21 @@ usage beyond it is blocked with no payment method. Jobs are billed per job, each
 
 | Job | Billed minutes per run | Runs a month | Minutes |
 |---|---|---|---|
-| Daily fetch (with the health and watchdog checks) | 3 | 31 | 93 |
+| Daily fetch (with the health check and the daily audit of open PRs) | 3 | 31 | 93 |
 | Weekly draft: fetch, prepare, draft, open | 3 + 1 + 12 + 2 | 4.35 | 78 |
-| Friday watchdog | 1 | 4.35 | 5 |
+| Daily watchdog (with the main check) | 1 | 31 | 31 |
 | Hand-ins | 2 | about 8 | 16 |
 | Monthly source review with discovery | 10 + 1 + 12 + 1 | 1 | 24 |
 | Monthly living-page revision | 1 + 12 + 2 | 1 | 15 |
 | Eval suite (on a change to drafting) | 3 cases x 12 + 2 | about 2 | 76 |
-| **Total** | | | **about 307 (15% of the allowance, about $1.84 of $12)** |
+| Weekly rules check over the eval cases (no AI) | 1 | 4.35 | 4 |
+| Tests (`tests.yml`, on PRs and pushes to `main`) | 1 | about 20 | 20 |
+| **Total** | | | **about 357 (18% of the allowance, about $2.14 of $12)** |
+
+The eval suite grows by one case with each approved brief, about 12 more minutes a run, and each run drafts
+every case on the owner's Claude plan too. It runs only when the drafting changes; its weekly scheduled job
+only rechecks the stored cases against the site's rules, with no AI. Whether to limit it to the latest cases
+is reviewed with the owner alongside the first three Fridays' usage figures.
 
 The store's growth: about 60 items a week at up to 15 KB each, about 50 MB a year, well inside GitHub's
 repository guidance.
@@ -400,11 +418,14 @@ the prepared inputs' item ids and text, the agent's draft as it was opened, and 
 - **Edit distance**: the share of words the owner changed between the draft and the approved text, for the
   historical draft, as the baseline the new draft's distance to the approved text is compared with.
 
-A change to the prompts, the drafting scripts or the Claude Code pin runs the suite in its PR; it fails if any
-rule fails or if mean selection or mean edit distance is worse than the recorded baseline by more than 10%.
+A change to the prompts, the drafting scripts or the Claude Code pin runs the suite in its PR, and it also runs
+weekly on a schedule, so a change in the model behind the pinned CLI shows up too. It fails if any rule fails or
+if mean selection or mean edit distance is worse than the recorded baseline by more than 10%. Drafting isn't
+deterministic, so a failing case is rerun once and counts as failed only if it fails both times.
 The first case is the first brief (slice 1); each approved brief adds one. For posts (slice 4) the first case is
-the Martlets story, anonymised: the anonymised text is prepared outside this repository and kept in the private
-repository's `evals/posts/`, never here.
+the Martlets story, anonymised: its inputs are the owner's original notes, anonymised (`inputs.md`), paired with
+the text he approved (`approved.md`), both prepared outside this repository and kept in the private
+repository's `evals/posts/martlets/`, never here.
 
 **Rationale**: Principle II(b) at graduation: the weekly drafting goes live in slice 2, so the suite ships
 with it.
@@ -418,7 +439,7 @@ canary rule); waiting for several briefs before having a suite (the graduation b
 take, a link in prose, an uncited or unknown source, 31 quoted words from one source, a 13-word quoted span in
 prose, a missing note, a non-https source), the feed's XML, the token test (R7), and a sentinel test that no
 message quotes prose. Playwright and axe over `/writing-preview/<state>/` (states: `first` with one brief, `typical`
-with eight briefs and a post, `stress` with five items of long titles and many sources, and `short` with one item)
+with eight briefs (a post joins in slice 4), `stress` with five items of long titles and many sources, and `short` with one item)
 at 320, 375, 768, 1024 and 1440 px, light and dark, no horizontal scroll at 320 px; Lighthouse on the previews.
 In the private repository: Vitest over fixture feeds and pages for every read kind, robots.txt cases, the
 conditional-request path, failure handling (a 404, a timeout, a bad feed: the others still run, FR-027), the

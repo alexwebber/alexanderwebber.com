@@ -78,14 +78,23 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   page and a LinkedIn profile; then the CV page as spec 004, unlisted at first. **2. Writing (the
   blog), spec 005, alongside spec 004** (owner, 2026-11-27: public as soon as possible). The private
   family-admin tool lives in its own repo, not this site (details in the agent's local memory).
-- **Spec 005, Writing (2026-12-04):** planned (`specs/005-writing/plan.md`, research R1 to R18, two
-  question rounds in `DECISIONS.md`, nothing left open). **Next: `/speckit-tasks`**, in a session opened
-  from HQ's *content* stream once the plan's PR is merged, following the plan's *Delivery order*. SC-001
-  is **Sun 13 Dec**: slice 1a (the section on made-up text) from Sun 6 Dec, the private store
-  `alexwebber/writing-sources` beside it (terms of the 30 sources checked in a local session, first fetch
-  Thu 10 Dec), the first brief drafted Fri 11 Dec with Opus by the locked-down command, the owner's edits
-  and take on **Sat 12 Dec**. Fetched text never enters this repository (FR-025). The drafting eval
-  suite's first post example is the Martlets story, anonymised (below).
+- **Spec 005, Writing (2026-12-05):** tasked (`specs/005-writing/tasks.md`, 139 tasks; the analysis and
+  the owner's three answers in `DECISIONS.md`; constitution **1.1.0**: an open PR may carry draft site
+  text, the merge is publication). **Next, from HQ's *content* stream, two sessions side by side:**
+  - **Slice 1a, Phases 1 to 3 (T001–T058), from Sun 6 Dec**, in this repository on made-up text; the PR
+    by Tue 8 Dec, nothing a visitor sees changes (byte-identical `dist/`); T058 asks the owner to merge it
+    by **Thu 10 Dec**.
+  - **Slice 1-store, Phase 4 (T059–T081), from Mon 7 Dec**, in the private `alexwebber/writing-sources`
+    (created by T061, cloned to `C:\Projects\writing-sources`). At its start: the issues for the
+    terms-check session (T059, due **Wed 9 Dec**, the owner watching) and `claude setup-token` (T060,
+    due **Thu 10 Dec**); the rehearsal of the locked-down command (T076) must show `mcp: none` before the
+    first fetch on Thu 10 Dec. The owner's ticked list of 30 sources goes into that repository as
+    `allowlist-seed.md` (T061), from the session's own hand-off.
+  - Then **slice 1b (T082–T095)**: the first brief drafted Fri 11 Dec, his edits and take and the words
+    on **Sat 12 Dec**, the merge and deploy on **Sun 13 Dec** (SC-001). *If time runs short* in
+    tasks.md says what may move to slice 2 and what never does.
+  Fetched text never enters this repository (FR-025). The drafting eval suite's first post example is
+  the Martlets story, anonymised (below).
 - **The career SSOT (private):** facts are marked `[draft]`, `[confirmed]` or `[approved]`, each with
   its source; work sources come through the repo's `briefs/`, run by the owner at work, outputs in
   `C:\temp\career-sources\` (raw files never committed anywhere). Its PRs follow the house rule.
@@ -302,6 +311,13 @@ which took every entry up to then:
 - A plan's owner confirmations are better asked in a second in-session question round once the plan is
   drafted than left as PR checkboxes: the owner answered four in one round, and the PR went up with none open
   (spec 005 plan, 2026-12-04).
+- A plan's constitution check passed a design that put an agent's unapproved draft in a public repository's
+  PR (Principle VI: nothing committed that isn't meant for the site); only `/speckit-analyze` caught it. The
+  plan's check should ask, for every piece of text a pipeline writes, where it first lands and who can read it
+  there before approval (spec 005 tasks, 2026-12-05).
+- A subagent costing a recurring job put a weekly AI eval run on the owner's plan to catch a change to rules
+  that need no AI to check; when a schedule is added to catch drift, ask what actually drifts and check only
+  that (spec 005 tasks, 2026-12-05).
 
 ## Open questions
 

@@ -3060,3 +3060,41 @@ end. Add each new decision as a dated entry at the end, as it's made.
   - **The agent's calls, said in the PR:** the repository name `alexwebber/writing-sources`, the fetcher's user
     agent with the intro page's address and no personal details, each brief at its Friday's date, the take
     confirmed by `by: owner`, and fewer than three items a warning rather than a refusal.
+- **2026-12-05** — **Spec 005's tasks** (`specs/005-writing/tasks.md`: 139 tasks, one PR per slice and
+  repository: Phase 1 setup 5, Phase 2 foundational 25, Phase 3 the pages 28 (slice 1a, one PR), Phase 4 the
+  private store 23, Phase 5 the content PR 14, Phase 6 the weekly brief 19, Phase 7 the longer view 13,
+  Phase 8 posts 7, later follow-ups 5; tasks subagent about 260k tokens, analyze subagent about 194k).
+  `/speckit-analyze` found 1 critical, 4 high, 14 medium and 10 low issues, all fixed in the spec, plan,
+  research, data model, contracts, quickstart and tasks. The owner's answers in a question round
+  (recommended option each time):
+  - **Draft PRs stay public, and the constitution says so.** The weekly draft is an open PR in this public
+    repository before he has read it, which Principle VI's "nothing may be committed that is not already
+    intended to be public on the site" didn't plainly allow. The whole design (the Gate on the draft, his edits
+    in the PR, the merge as approval) rests on that PR, and the draft holds only the agent's own summaries,
+    public metadata and checked quotes, never fetched text. **Constitution v1.1.0** (MINOR, via
+    `/speckit-constitution`): Principle VI gains a bullet that an open PR may carry draft text meant for the
+    site, clearly marked as a draft; the merge is publication, and Principle VIII's approval comes first.
+    MINOR rather than PATCH because it permits something the old wording arguably ruled out and sets
+    conditions on it; not MAJOR, since nothing is removed or redefined. The first brief's PR no longer keeps
+    the unedited draft as its first commit: `VOICE.md`'s lessons are read against the private eval case.
+  - **Any permission denial discards the draft.** A denial means the agent tried something outside its lane,
+    most likely steered by a stored item, so a draft written under that influence never reaches him: no PR
+    that week, a lock-down issue naming the window's stored-item ids (no text), and a rerun by hand that can
+    leave a source out (`--exclude`).
+  - **The jobs with no AI commit data straight to writing-sources' `main`** (the fetch, the run record,
+    hand-ins, the review's apply step, the eval-case capture), as the site's Refresh does, rather than a PR a
+    day for him to merge. They share one concurrency group and rebase and retry a refused push; a daily main
+    check there raises an issue for any other commit.
+  - Fixed without a decision: the setup token moves to slice 1-store (due Thu 10 Dec), and the first brief's
+    local run uses it with `HOME` and `USERPROFILE` pointed at an empty folder, after a rehearsal over a
+    made-up item that must show `mcp: none`; the drafting window is capped at 14 days; `active` and `stale`
+    sources are fetched and listed, and a proposal to drop is no longer a stored status; the short-week
+    sentence goes in `out/pr-notes.md`, checked like prose; the watchdog runs daily at 08:10 (the fetch's age,
+    Friday's draft, from slice 3 the monthly runs, with day guards in the scripts because a cron line with both
+    a day of the month and a weekday fires on either); the audit runs daily over open PRs and weekly over
+    published briefs; `checkBrief` lives in its own file with no package imports, so writing-sources can run it;
+    the eval reruns a failing case once, and a weekly job with no AI rechecks its stored cases against the site's current rules (so a site-side rules change is caught without spending plan usage); the pipeline is proven on a public scratch copy
+    (`SITE_REPO`); SC-003 is a pair of checkboxes in each draft PR; budgets of 700 characters for an item's
+    *what happened* and *why it matters*; Actions minutes re-estimated at about 357 a month (18% of the free
+    allowance). Task numbers from T060 on moved: the settled status question (old T070) went, and the setup
+    token (T060), the rehearsal (T076), the store PR's merge issue (T081) and the main check (T107) arrived.

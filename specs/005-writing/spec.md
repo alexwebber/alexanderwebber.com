@@ -36,7 +36,9 @@ edited and approved it.
 with no AI in it fetches what is new from each into a store (Principle III: ingest, store, render).
 The drafting agent reads only that stored text: it has no web access of its own and no way to
 publish; its only output is a pull request. A source page that carries instructions aimed at an
-agent can at worst put bad text into a draft the owner reads before anything is published.
+agent can at worst put bad text into a draft. That draft is publicly visible on GitHub as an open
+pull request, marked as a draft, before the owner reviews it; only the owner's merge publishes it
+(Principle VI, as amended on 2026-12-05).
 
 **What may be public.** This repository is public (Principle VI), and the sources' text belongs to
 their authors. The fetched text is kept privately, outside this repository and outside the site; the
@@ -244,8 +246,9 @@ its share preview.
 - **FR-002**: Writing MUST be public from its launch: linked from the site's home page, and open to
   search engines.
 - **FR-003**: Writing MUST share the CV's professional look and the site's layout and design system.
-- **FR-004**: Writing MUST have a feed listing every published piece with its title, date, summary
-  and address, newest first, and every page of Writing MUST point to it.
+- **FR-004**: Writing MUST have a feed listing every published brief and post with its title, date,
+  summary and address, newest first, and every page of Writing MUST point to it. *(Amended after
+  the analysis, 2026-12-05: the living page isn't a feed item.)*
 - **FR-005**: Every piece MUST have a title, a description and a share image, as the site's quality
   bars require.
 - **FR-006**: Writing MUST have no comments, accounts or reader tracking on the page (Principle V).
