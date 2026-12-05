@@ -1,0 +1,29 @@
+---
+// The sources followed (FR-007, FR-023; US1 scenario 5), by kind, each named and linked to its own
+// homepage: sources.yaml, the private allowlist's public projection, so the list matches it.
+import type { SourceGroup } from '../data/writing.ts';
+
+interface Props {
+  groups: SourceGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<section class="writing-section writing-followed-sources">
+  <h2>Sources followed</h2>
+  {
+    groups.map((group) => (
+      <>
+        <h3>{group.heading}</h3>
+        <ul class="writing-followed">
+          {group.sources.map((source) => (
+            <li>
+              <a href={source.homepage}>{source.name}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))
+  }
+</section>

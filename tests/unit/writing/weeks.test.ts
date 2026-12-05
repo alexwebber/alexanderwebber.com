@@ -2,7 +2,7 @@
 // across months and across years; six- and thirteen-day weeks accepted, five and seven refused; `to`
 // not the id refused; previous and next at both ends.
 import { describe, expect, it } from 'vitest';
-import { dayText, daysBetween, neighbours, parseDay, weekDatetimes, weekIssues, weekText } from '../../../src/sections/writing/domain/weeks.ts';
+import { dayText, daysBetween, neighbours, parseDay, weekDatetimes, weekIssues, weekParts, weekText } from '../../../src/sections/writing/domain/weeks.ts';
 
 describe('weekText', () => {
   it('within a month, across months and across years', () => {
@@ -10,6 +10,12 @@ describe('weekText', () => {
     expect(weekText({ from: '2026-11-28', to: '2026-12-04' })).toBe('28 November to 4 December 2026');
     expect(weekText({ from: '2026-12-26', to: '2027-01-01' })).toBe('26 December 2026 to 1 January 2027');
     expect(weekText({ from: '2026-12-12', to: '2026-12-25' })).toBe('12 to 25 December 2026');
+  });
+
+  it('splits into the two halves the page puts in <time> elements', () => {
+    expect(weekParts({ from: '2026-12-05', to: '2026-12-11' })).toEqual(['5', '11 December 2026']);
+    expect(weekParts({ from: '2026-11-28', to: '2026-12-04' })).toEqual(['28 November', '4 December 2026']);
+    expect(weekParts({ from: '2026-12-26', to: '2027-01-01' })).toEqual(['26 December 2026', '1 January 2027']);
   });
 
   it('days in words, and the datetime values', () => {

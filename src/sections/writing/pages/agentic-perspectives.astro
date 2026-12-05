@@ -1,0 +1,12 @@
+---
+// /writing/agentic-perspectives/ (contracts/routes.md): the strand's intro, its sources and every brief.
+// Injected by integration.ts only when data/writing/section.yaml exists.
+import StrandIntro from '../components/StrandIntro.astro';
+import { loadWriting } from '../data/writing.ts';
+import { WritingStore } from '../data/store/index.ts';
+
+const view = loadWriting(new WritingStore());
+if (!view) throw new Error('/writing/agentic-perspectives/ is built only when data/writing/section.yaml exists');
+---
+
+<StrandIntro view={view} />

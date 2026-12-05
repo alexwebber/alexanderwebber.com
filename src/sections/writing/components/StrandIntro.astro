@@ -1,0 +1,53 @@
+---
+// /writing/agentic-perspectives/ (spec 005 T035; contracts/routes.md; FR-007, US1 scenario 5): what the
+// strand is, how a brief is made, the sources followed by kind, then every brief newest first with the
+// latest brief's date. *All briefs* on a brief opens this page at its list (#briefs).
+import Base from '../../../shared/layout/Base.astro';
+import { dayText } from '../domain/weeks.ts';
+import type { WritingView } from '../data/writing.ts';
+import { briefPath, strandImage, type WritingPaths, WRITING_PATHS } from '../paths.ts';
+import FollowedSources from './FollowedSources.astro';
+import Latest from './Latest.astro';
+import Prose from './Prose.astro';
+import WritingHead from './WritingHead.astro';
+import WritingNav from './WritingNav.astro';
+import { pageTitle } from './titles.ts';
+import '../styles/writing.css';
+
+interface Props {
+  view: WritingView;
+  paths?: WritingPaths;
+}
+
+const { view, paths = WRITING_PATHS } = Astro.props;
+const { section, strand, briefs, latest, sourceGroups } = view;
+---
+
+<Base title={pageTitle(strand.title, section.title)} description={strand.description} image={strandImage(paths)} imageAlt={strand.title} theme="theme-writing">
+  <Fragment slot="head"><WritingHead paths={paths} /></Fragment>
+  <WritingNav slot="nav" view={view} paths={paths} current="strand" />
+  <div class="writing writing-strand">
+    <h1>{strand.title}</h1>
+    <Prose text={strand.intro} />
+    <section class="writing-section">
+      <h2>How a brief is made</h2>
+      <Prose text={strand.how_made} />
+    </section>
+    <FollowedSources groups={sourceGroups} />
+    <section class="writing-section">
+      <h2 id="briefs">All briefs</h2>
+      <Latest date={latest} />
+      <ol class="writing-list">
+        {
+          briefs.map(({ brief }) => (
+            <li>
+              <p class="writing-meta"><time datetime={brief.id}>{dayText(brief.id)}</time></p>
+              <h3><a href={briefPath(paths, brief.id)}>{brief.title}</a></h3>
+              <p>{brief.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+</Base>

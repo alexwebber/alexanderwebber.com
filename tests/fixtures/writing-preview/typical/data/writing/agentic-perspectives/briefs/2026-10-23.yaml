@@ -1,0 +1,57 @@
+id: 2026-10-23
+week:
+  from: 2026-10-17
+  to: 2026-10-23
+title: "Agentic Perspectives: the week to 23 October 2026"
+summary: "A made-up week: review moves earlier, logs get longer and sandboxes get stricter."
+items:
+  - id: item-1
+    headline: The example runner caps how many turns an agent takes
+    happened: This matters because the cost of a wrong change grows with every step nobody reviews. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial.
+    matters: A made-up change made the agent explain its plan before touching any file. Engineers can try this on a small repository first and measure what changes.
+    cites:
+      - s1
+      - s4
+    quotes:
+      - source: s1
+        text: Logs turned out to be the most useful thing we added.
+  - id: item-2
+    headline: A made-up team moves the review step before the merge
+    happened: The trade-off is speed against the time it takes to read and trust each result. The example runner added a limit on how many turns an agent may take before it stops and asks.
+    matters: It is a reminder that tools & tests shape how agents behave as much as prompts do. A made-up release split one large agent into three small ones, each with a single job.
+    cites:
+      - s2
+  - id: item-3
+    headline: Showing which lines came from an agent
+    happened: For teams building with agents, the review step is where trust is earned or lost. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    matters: "The pattern is worth copying: make the safe path the default, and the risky one deliberate. It suggests the useful unit of work is a change a person can read in one sitting."
+    cites:
+      - s3
+take:
+  by: owner
+  text: Made-up take. It points to evaluation becoming part of the build, not a separate project. An invented lab published notes on running agents inside a sandbox with no network access. A made-up change made the agent explain its plan before touching any file.
+sources:
+  - id: s1
+    title: A made-up conference talk summary
+    url: https://example.com/example-labs/2026-10-23-s1
+    author: Example Labs
+    date: 2026-10-23
+    from: example-labs
+  - id: s2
+    title: A made-up engineering blog post
+    url: https://example.com/example-tools/2026-10-23-s2
+    author: Example Labs
+    date: 2026-10-22
+    from: example-tools
+  - id: s3
+    title: A made-up conference talk summary
+    url: https://example.com/a-writer/2026-10-23-s3
+    author: A. Writer
+    date: 2026-10-21
+    from: a-writer
+  - id: s4
+    title: A made-up changelog entry
+    url: https://example.com/b-writer/2026-10-23-s4
+    author: B. Writer
+    date: 2026-10-20
+    from: b-writer

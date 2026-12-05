@@ -1,0 +1,45 @@
+---
+// /writing/ (spec 005 T035; contracts/routes.md; FR-001, US1 scenario 1): the section's intro, a link
+// to the strand's intro with its one-line description, the latest brief's date (Principle V), then every
+// piece newest first, each with its kind, date, title and summary. Slice 4 adds posts to the list.
+import Base from '../../../shared/layout/Base.astro';
+import { dayText } from '../domain/weeks.ts';
+import type { WritingView } from '../data/writing.ts';
+import { briefPath, listImage, strandPath, type WritingPaths, WRITING_PATHS } from '../paths.ts';
+import Latest from './Latest.astro';
+import Prose from './Prose.astro';
+import WritingHead from './WritingHead.astro';
+import WritingNav from './WritingNav.astro';
+import { pageTitle } from './titles.ts';
+import '../styles/writing.css';
+
+interface Props {
+  view: WritingView;
+  paths?: WritingPaths;
+}
+
+const { view, paths = WRITING_PATHS } = Astro.props;
+const { section, strand, entries, latest } = view;
+---
+
+<Base title={pageTitle(section.title)} description={section.description} image={listImage(paths)} imageAlt={section.title} theme="theme-writing">
+  <Fragment slot="head"><WritingHead paths={paths} /></Fragment>
+  <WritingNav slot="nav" view={view} paths={paths} current="list" />
+  <div class="writing writing-home">
+    <h1>{section.title}</h1>
+    <Prose text={section.intro} />
+    <p class="writing-strand-link"><a href={strandPath(paths)}>{strand.title}</a>: {strand.description}</p>
+    <Latest date={latest} />
+    <ol class="writing-list">
+      {
+        entries.map((entry) => (
+          <li>
+            <p class="writing-meta"><span class="writing-kind">{entry.kind}</span> · <time datetime={entry.date}>{dayText(entry.date)}</time></p>
+            <h2><a href={briefPath(paths, entry.id)}>{entry.title}</a></h2>
+            <p>{entry.summary}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>

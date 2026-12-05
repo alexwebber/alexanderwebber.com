@@ -1,0 +1,137 @@
+id: 2026-12-11
+week:
+  from: 2026-12-05
+  to: 2026-12-11
+title: "Agentic Perspectives: Exampleagentorchestrationframeworkreleasenotes in one week"
+summary: Made-up summary. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. It suggests the useful unit of work is a change aa.
+items:
+  - id: item-1
+    headline: Showing which lines came from an agent, and a made-up headline long enough to reach its budget Show.
+    happened: For teams building with agents, the review step is where trust is earned or lost. The example editor plug-in now shows which lines came from an agent and which from a person. None of this replaces judgement; it gives judgement better material to work with. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. The example runner added a limit on how many turns an agent may take before it stops and asks. It is a reminder that tools & tests shape how agents behave as much as prompts do. For teams building with agents, the review step is where trust is earned or lost. The example editor plug-in now shows which lines came from an agent and which.
+    matters: A made-up release split one large agent into three small ones, each with a single job. The trade-off is speed against the time it takes to read and trust each result. The example runner added a limit on how many turns an agent may take before it stops and asks. A made-up survey of teams found that most still read every line an agent writes before shipping it. An invented lab published notes on running agents inside a sandbox with no network access. The trade-off is speed against the time it takes to read and trust each result. A made-up release split one large agent into three small ones, each with a single job. The trade-off is speed against the time it takes to read and trust each result..
+    cites:
+      - s1
+      - s6
+      - s11
+      - s2
+    quotes:
+      - source: s1
+        text: For teams building with agents, the review step is where trust is
+      - source: s2
+        text: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The trade-off is speed against the time it takes to read and trust each result. An
+  - id: item-2
+    headline: The example runner caps how many turns an agent takes, and a made-up headline long enough to reacha.
+    happened: It points to evaluation becoming part of the build, not a separate project. A made-up release split one large agent into three small ones, each with a single job. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. The example runner added a limit on how many turns an agent may take before it stops and asks. It points to evaluation becoming part of the build, not a separate project. An invented lab published notes on running agents inside a sandbox with no network access. It points to evaluation becoming part of the build, not a separate project. A made-up release split one large agent into three small ones, each with a single job. One fictiona.
+    matters: The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. The example runner added a limit on how many turns an agent may take before it stops and asks. The example editor plug-in now shows which lines came from an agent and which from a person. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. For teams building with agents, the review step is where trust is earned or lost. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. The example runner added a l.
+    cites:
+      - s2
+      - s7
+      - s12
+      - s1
+    quotes:
+      - source: s1
+        text: It points to evaluation becoming part of the build, not a separate project. An invented lab published notes
+  - id: item-3
+    headline: Showing which lines came from an agent, and a made-up headline long enough to reach its budget Show.
+    happened: "A made-up team moved its agent’s review step to before the merge rather than after it. A made-up survey of teams found that most still read every line an agent writes before shipping it. The pattern is worth copying: make the safe path the default, and the risky one deliberate. A made-up change made the agent explain its plan before touching any file. The example runner added a limit on how many turns an agent may take before it stops and asks. It points to evaluation becoming part of the build, not a separate project. A made-up team moved its agent’s review step to before the merge rather than after it. A made-up survey of teams found that most still read every line an agent writes beforea."
+    matters: "Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The trade-off is speed against the time it takes to read and trust each result. An imaginary engineering blog compared two ways of giving agents access to a repository. It points to evaluation becoming part of the build, not a separate project. The pattern is worth copying: make the safe path the default, and the risky one deliberate. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The trade-off is speed against the time it takes to read and trust each r."
+    cites:
+      - s3
+      - s8
+  - id: item-4
+    headline: An invented lab runs agents with no network access, and a made-up headline long enough to reach its.
+    happened: A made-up survey of teams found that most still read every line an agent writes before shipping it. An invented lab published notes on running agents inside a sandbox with no network access. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. The example runner added a limit on how many turns an agent may take before it stops and asks. The example editor plug-in now shows which lines came from an agent and which from a person. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. A made-up survey of teams found that most still read every line an agent writes before shipping it. An invented lab published not.
+    matters: The trade-off is speed against the time it takes to read and trust each result. For teams building with agents, the review step is where trust is earned or lost. A made-up survey of teams found that most still read every line an agent writes before shipping it. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. Engineers can try this on a small repository first and measure what changes. The trade-off is speed against the time it takes to read and trust each result. For teams building with agents, the review step is where trust is earned or lost. A.
+    cites:
+      - s4
+      - s9
+  - id: item-5
+    headline: The example toolkit logs every tool call for replay, and a made-up headline long enough to reach it.
+    happened: An invented lab published notes on running agents inside a sandbox with no network access. It suggests the useful unit of work is a change a person can read in one sitting. A made-up team moved its agent’s review step to before the merge rather than after it. A made-up survey of teams found that most still read every line an agent writes before shipping it. An invented lab published notes on running agents inside a sandbox with no network access. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. An invented lab published notes on running agents inside a sandbox with no network access. It suggests the useful unit of work is a change a person c.
+    matters: An imaginary engineering blog compared two ways of giving agents access to a repository. It is a reminder that tools & tests shape how agents behave as much as prompts do. A made-up release split one large agent into three small ones, each with a single job. It suggests the useful unit of work is a change a person can read in one sitting. An imaginary engineering blog compared two ways of giving agents access to a repository. A made-up survey of teams found that most still read every line an agent writes before shipping it. An imaginary engineering blog compared two ways of giving agents access to a repository. It is a reminder that tools & tests shape how agents behave as much as prompts d.
+    cites:
+      - s5
+      - s10
+take:
+  by: owner
+  text: |-
+    Made-up take. A made-up survey of teams found that most still read every line an agent writes before shipping it. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. A made-up team moved its agent’s review step to before the merge rather than after it. It points to evaluation becoming part of the build, not a separate project. A made-up release split one large agent into three small ones, each with a single job.
+
+    The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. A made-up team moved its agent’s review step to before the merge rather than after it. A made-up survey of teams found that most still read every line an agent writes before shipping it. An invented lab published notes on running agents inside a sandbox with no network access. The trade-off is speed against the time it takes to read and trust each result. Engineers can try this on a small repository first and measure what changes. Made-up take. A made-up survey of teams found that most still read every line an agent writes before sh.
+trying: "Made-up line: It is a reminder that tools & tests shape how agents behave as much as prompts do. None of this replaces judgement; it gives judgement better material to work with. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. M."
+sources:
+  - id: s1
+    title: A made-up note on <b>bold</b> claims & caveats, with a title long enough to wrap twice on a narrow phone screen
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-1?with=a-long-query-string-and-no-break-points-1
+    author: A made-up author with a long name, and a co-author, and their team
+    date: 2026-12-11
+    from: example-labs
+  - id: s2
+    title: A made-up release note with a very long made-up title A made-up release note with a very long made-up title A made-up release note with a very long made-up tit.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-2?with=a-long-query-string-and-no-break-points-2
+    author: Example Labs
+    date: 2026-12-10
+    from: example-tools
+  - id: s3
+    title: A made-up engineering blog post with a very long made-up title A made-up engineering blog post with a very long made-up title A made-up engineering blog post w.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-3?with=a-long-query-string-and-no-break-points-3
+    author: Example Labs
+    date: 2026-12-09
+    from: a-writer
+  - id: s4
+    title: A made-up essay on review loops with a very long made-up title A made-up essay on review loops with a very long made-up title A made-up essay on review loops w.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-4?with=a-long-query-string-and-no-break-points-4
+    author: A made-up author with a long name, and a co-author, and their team
+    date: 2026-12-08
+    from: b-writer
+  - id: s5
+    title: A made-up engineering blog post with a very long made-up title A made-up engineering blog post with a very long made-up title A made-up engineering blog post w.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-5?with=a-long-query-string-and-no-break-points-5
+    author: Example Labs
+    date: 2026-12-07
+    from: hand-in
+  - id: s6
+    title: A made-up essay on review loops with a very long made-up title A made-up essay on review loops with a very long made-up title A made-up essay on review loops w.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-6?with=a-long-query-string-and-no-break-points-6
+    author: Example Labs
+    date: 2026-12-06
+    from: example-labs
+  - id: s7
+    title: A made-up changelog entry with a very long made-up title A made-up changelog entry with a very long made-up title A made-up changelog entry with a very long ma.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-7?with=a-long-query-string-and-no-break-points-7
+    author: A made-up author with a long name, and a co-author, and their team
+    date: 2026-12-05
+    from: example-tools
+  - id: s8
+    title: A made-up conference talk summary with a very long made-up title A made-up conference talk summary with a very long made-up title A made-up conference talk sum.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-8?with=a-long-query-string-and-no-break-points-8
+    author: Example Labs
+    date: 2026-12-11
+    from: a-writer
+  - id: s9
+    title: A made-up engineering blog post with a very long made-up title A made-up engineering blog post with a very long made-up title A made-up engineering blog post w.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-9?with=a-long-query-string-and-no-break-points-9
+    author: Example Labs
+    date: 2026-12-10
+    from: b-writer
+  - id: s10
+    title: A made-up essay on review loops with a very long made-up title A made-up essay on review loops with a very long made-up title A made-up essay on review loops w.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-10?with=a-long-query-string-and-no-break-points-10
+    author: A made-up author with a long name, and a co-author, and their team
+    date: 2026-12-09
+    from: hand-in
+  - id: s11
+    title: A made-up changelog entry with a very long made-up title A made-up changelog entry with a very long made-up title A made-up changelog entry with a very long ma.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-11?with=a-long-query-string-and-no-break-points-11
+    author: Example Labs
+    date: 2026-12-08
+    from: example-labs
+  - id: s12
+    title: A made-up conference talk summary with a very long made-up title A made-up conference talk summary with a very long made-up title A made-up conference talk sum.
+    url: https://example.com/a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-a-very-long-unbroken-path-segment-12?with=a-long-query-string-and-no-break-points-12
+    author: Example Labs
+    date: 2026-12-07
+    from: example-tools
+corrections:
+  - date: 2026-12-12
+    text: "Made-up correction: For teams building with agents, the review step is where trust is earned or lost. A made-up survey of teams found that most still read every line an agent writes before shipping it. None of this replaces judgement; it gives judgement better material to work with. A made-up change made the agent explain its plan before touching any file. Made-up correction: For teams building w."

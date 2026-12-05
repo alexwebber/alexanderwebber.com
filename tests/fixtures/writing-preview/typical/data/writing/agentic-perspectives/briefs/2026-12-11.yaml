@@ -1,0 +1,79 @@
+id: 2026-12-11
+week:
+  from: 2026-12-05
+  to: 2026-12-11
+title: "Agentic Perspectives: the week to 11 December 2026"
+summary: Made-up notes on smaller tasks, clearer checks and agents that ask before acting.
+items:
+  - id: item-1
+    headline: Two ways to give agents a repository, compared
+    happened: A made-up change made the agent explain its plan before touching any file. A made-up team moved its agent’s review step to before the merge rather than after it.
+    matters: It is a reminder that tools & tests shape how agents behave as much as prompts do. An invented lab published notes on running agents inside a sandbox with no network access.
+    cites:
+      - s1
+      - s6
+  - id: item-2
+    headline: The example toolkit logs every tool call for replay
+    happened: A made-up team moved its agent’s review step to before the merge rather than after it. It points to evaluation becoming part of the build, not a separate project.
+    matters: None of this replaces judgement; it gives judgement better material to work with. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
+    cites:
+      - s2
+  - id: item-3
+    headline: One large agent split into three small ones
+    happened: "This matters because the cost of a wrong change grows with every step nobody reviews. The pattern is worth copying: make the safe path the default, and the risky one deliberate."
+    matters: One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. For teams building with agents, the review step is where trust is earned or lost.
+    cites:
+      - s3
+  - id: item-4
+    headline: "A fictional survey: most teams still read every line"
+    happened: An invented lab published notes on running agents inside a sandbox with no network access. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs.
+    matters: A made-up team moved its agent’s review step to before the merge rather than after it. A made-up survey of teams found that most still read every line an agent writes before shipping it.
+    cites:
+      - s4
+  - id: item-5
+    headline: Two ways to give agents a repository, compared
+    happened: It suggests the useful unit of work is a change a person can read in one sitting. A made-up team moved its agent’s review step to before the merge rather than after it.
+    matters: The example editor plug-in now shows which lines came from an agent and which from a person. An invented lab published notes on running agents inside a sandbox with no network access.
+    cites:
+      - s5
+take:
+  by: owner
+  text: Made-up take. For teams building with agents, the review step is where trust is earned or lost. This matters because the cost of a wrong change grows with every step nobody reviews. An invented lab published notes on running agents inside a sandbox with no network access.
+sources:
+  - id: s1
+    title: A made-up release note
+    url: https://example.com/example-labs/2026-12-11-s1
+    author: Example Labs
+    date: 2026-12-11
+    from: example-labs
+  - id: s2
+    title: A made-up changelog entry
+    url: https://example.com/example-tools/2026-12-11-s2
+    author: Example Labs
+    date: 2026-12-10
+    from: example-tools
+  - id: s3
+    title: A made-up conference talk summary
+    url: https://example.com/a-writer/2026-12-11-s3
+    author: A. Writer
+    date: 2026-12-09
+    from: a-writer
+  - id: s4
+    title: A made-up engineering blog post
+    url: https://example.com/b-writer/2026-12-11-s4
+    author: B. Writer
+    date: 2026-12-08
+    from: b-writer
+  - id: s5
+    title: A made-up essay on review loops
+    url: https://example.com/hand-in/2026-12-11-s5
+    author: Example Labs
+    date: 2026-12-07
+    from: hand-in
+  - id: s6
+    title: A made-up changelog entry
+    url: https://example.com/example-labs/2026-12-11-s6
+    author: Example Labs
+    date: 2026-12-06
+    from: example-labs
+trying: "Made-up line: One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs."

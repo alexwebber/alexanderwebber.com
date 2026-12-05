@@ -1,0 +1,35 @@
+---
+// Previous, next and *All briefs* (FR-015; US1 scenario 4): previous and next each name their brief's
+// week; at either end that link is left out rather than dead. *All briefs* opens the intro at its list.
+import { weekText } from '../domain/weeks.ts';
+import type { WritingBrief } from '../data/store/index.ts';
+import { allBriefsPath, briefPath, type WritingPaths } from '../paths.ts';
+
+interface Props {
+  previous: WritingBrief | undefined;
+  next: WritingBrief | undefined;
+  paths: WritingPaths;
+}
+
+const { previous, next, paths } = Astro.props;
+---
+
+<nav class="writing-briefnav" aria-label="Briefs">
+  <ul>
+    {
+      previous && (
+        <li>
+          <a href={briefPath(paths, previous.id)} rel="prev">Previous: {weekText(previous.week)}</a>
+        </li>
+      )
+    }
+    {
+      next && (
+        <li>
+          <a href={briefPath(paths, next.id)} rel="next">Next: {weekText(next.week)}</a>
+        </li>
+      )
+    }
+    <li><a href={allBriefsPath(paths)}>All briefs</a></li>
+  </ul>
+</nav>

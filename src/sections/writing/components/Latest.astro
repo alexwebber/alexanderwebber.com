@@ -1,0 +1,13 @@
+---
+// The latest brief's date (constitution Principle V: every data-driven view shows when its data was
+// last updated; a missed week shows as an older date, never an error). Nothing while there's no brief.
+import { dayText } from '../domain/weeks.ts';
+
+interface Props {
+  date: string | undefined;
+}
+
+const { date } = Astro.props;
+---
+
+{date && <p class="writing-latest">Latest brief: <time datetime={date}>{dayText(date)}</time></p>}

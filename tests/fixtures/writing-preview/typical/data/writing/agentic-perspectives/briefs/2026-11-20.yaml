@@ -1,0 +1,69 @@
+id: 2026-11-20
+week:
+  from: 2026-11-14
+  to: 2026-11-20
+title: "Agentic Perspectives: the week to 20 November 2026"
+summary: "A made-up summary: evaluation joins the build and reviews get easier to read."
+items:
+  - id: item-1
+    headline: Showing which lines came from an agent
+    happened: None of this replaces judgement; it gives judgement better material to work with. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
+    matters: A made-up team moved its agent’s review step to before the merge rather than after it. The example editor plug-in now shows which lines came from an agent and which from a person.
+    cites:
+      - s1
+      - s5
+    quotes:
+      - source: s1
+        text: Smaller steps made the reviews faster, not slower.
+  - id: item-2
+    headline: Agents that explain the plan before editing
+    happened: For teams building with agents, the review step is where trust is earned or lost. The example editor plug-in now shows which lines came from an agent and which from a person.
+    matters: None of this replaces judgement; it gives judgement better material to work with. A made-up change made the agent explain its plan before touching any file.
+    cites:
+      - s2
+  - id: item-3
+    headline: The example runner caps how many turns an agent takes
+    happened: It points to evaluation becoming part of the build, not a separate project. An invented lab published notes on running agents inside a sandbox with no network access.
+    matters: The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step. An imaginary engineering blog compared two ways of giving agents access to a repository.
+    cites:
+      - s3
+  - id: item-4
+    headline: Showing which lines came from an agent
+    happened: An invented lab published notes on running agents inside a sandbox with no network access. A made-up change made the agent explain its plan before touching any file.
+    matters: The example runner added a limit on how many turns an agent may take before it stops and asks. This matters because the cost of a wrong change grows with every step nobody reviews.
+    cites:
+      - s4
+take:
+  by: owner
+  text: Made-up take. It suggests the useful unit of work is a change a person can read in one sitting. For teams building with agents, the review step is where trust is earned or lost. The example editor plug-in now shows which lines came from an agent and which from a person.
+sources:
+  - id: s1
+    title: A made-up conference talk summary
+    url: https://example.com/example-labs/2026-11-20-s1
+    author: Example Labs
+    date: 2026-11-20
+    from: example-labs
+  - id: s2
+    title: A made-up changelog entry
+    url: https://example.com/example-tools/2026-11-20-s2
+    author: Example Labs
+    date: 2026-11-19
+    from: example-tools
+  - id: s3
+    title: A made-up release note
+    url: https://example.com/a-writer/2026-11-20-s3
+    author: A. Writer
+    date: 2026-11-18
+    from: a-writer
+  - id: s4
+    title: A made-up survey write-up
+    url: https://example.com/b-writer/2026-11-20-s4
+    author: B. Writer
+    date: 2026-11-17
+    from: b-writer
+  - id: s5
+    title: A made-up essay on review loops
+    url: https://example.com/hand-in/2026-11-20-s5
+    author: Example Labs
+    date: 2026-11-16
+    from: hand-in

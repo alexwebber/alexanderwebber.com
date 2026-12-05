@@ -1,0 +1,17 @@
+---
+// What every Writing page adds to Base's head slot (FR-003, FR-004; US3 scenario 3): the CV's fonts
+// through the Fonts API (Space Grotesk 700 preloaded, Inter Tight 400 and 600), and the feed's
+// <link rel="alternate">. On Writing's pages only, so no other page loads the fonts.
+import { Font } from 'astro:assets';
+import { feedPath, type WritingPaths } from '../paths.ts';
+
+interface Props {
+  paths: WritingPaths;
+}
+
+const { paths } = Astro.props;
+---
+
+<Font cssVariable="--font-cv-display" preload />
+<Font cssVariable="--font-cv-text" />
+<link rel="alternate" type="application/rss+xml" title="Writing" href={feedPath(paths)} />

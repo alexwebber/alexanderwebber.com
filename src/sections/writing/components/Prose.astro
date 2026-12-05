@@ -1,0 +1,15 @@
+---
+// Writing's prose (data-model.md *Common fields* **Prose**; research.md R2): paragraphs, *emphasis* and
+// links to the site's own pages, from domain/prose.ts's nodes, every piece of text and every address
+// escaped (proseHtml). A Markdown link to another site never becomes a link here (the Gate refuses it
+// first: contracts/gate.md *No outside links in prose*).
+import { proseHtml } from '../domain/prose.ts';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<Fragment set:html={proseHtml(text)} />

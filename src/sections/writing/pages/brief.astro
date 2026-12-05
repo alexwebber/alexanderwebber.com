@@ -1,0 +1,24 @@
+---
+// /writing/agentic-perspectives/<YYYY-MM-DD>/ (contracts/routes.md; owner decision 7: the Friday the
+// brief was drafted for): one page per brief in data/writing/. Injected by integration.ts only when
+// data/writing/section.yaml exists.
+import type { GetStaticPaths } from 'astro';
+import BriefPage from '../components/BriefPage.astro';
+import { loadWriting, type BriefView, type WritingView } from '../data/writing.ts';
+import { WritingStore } from '../data/store/index.ts';
+
+export const getStaticPaths = (() => {
+  const view = loadWriting(new WritingStore());
+  if (!view) throw new Error('/writing/agentic-perspectives/<date>/ is built only when data/writing/section.yaml exists');
+  return view.briefs.map((brief) => ({ params: { date: brief.brief.id }, props: { view, brief } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  view: WritingView;
+  brief: BriefView;
+}
+
+const { view, brief } = Astro.props;
+---
+
+<BriefPage view={view} brief={brief} />

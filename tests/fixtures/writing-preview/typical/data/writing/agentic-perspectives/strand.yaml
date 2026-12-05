@@ -1,0 +1,8 @@
+title: Agentic Perspectives
+description: A made-up weekly brief on what changed for engineers building with agents.
+intro: |-
+  The example editor plug-in now shows which lines came from an agent and which from a person. A made-up release split one large agent into three small ones, each with a single job.
+
+  One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. The example runner added a limit on how many turns an agent may take before it stops and asks.
+how_made: "Made-up words: each week an agent reads the *followed sources* below and drafts a brief. The example editor plug-in now shows which lines came from an agent and which from a person. The owner edits it, writes the take and approves it before it is published."
+note: "Made-up note: an AI agent drafted this brief from the listed sources; the owner edited and approved it."

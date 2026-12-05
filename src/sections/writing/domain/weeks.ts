@@ -51,11 +51,20 @@ export function dayText(date: string): string {
  * "26 December 2026 to 1 January 2027" across years.
  */
 export function weekText(week: Week): string {
+  const [from, to] = weekParts(week);
+  return `${from} to ${to}`;
+}
+
+/**
+ * The week's two halves in words, for its two `<time>` elements joined by "to": ["5", "11 December
+ * 2026"], ["28 November", "4 December 2026"], ["26 December 2026", "1 January 2027"].
+ */
+export function weekParts(week: Week): [string, string] {
   const from = mustParse(week.from);
   const to = mustParse(week.to);
-  if (from.year !== to.year) return `${dayText(week.from)} to ${dayText(week.to)}`;
-  if (from.month !== to.month) return `${from.day} ${MONTHS[from.month - 1]} to ${dayText(week.to)}`;
-  return `${from.day} to ${dayText(week.to)}`;
+  if (from.year !== to.year) return [dayText(week.from), dayText(week.to)];
+  if (from.month !== to.month) return [`${from.day} ${MONTHS[from.month - 1]}`, dayText(week.to)];
+  return [String(from.day), dayText(week.to)];
 }
 
 /** The `datetime` attribute values of the week's two `<time>` elements: its first and last day. */
