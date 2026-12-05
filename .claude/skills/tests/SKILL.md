@@ -61,7 +61,7 @@ II(a)). Playwright page tests have their own skill, `page-tests`.
 
 ## Running them
 
-- `npm test` (runs `gen-types` first); one file: `npx vitest run tests/unit/<file>.test.ts`.
+- `npm test` (runs `gen-types` first); one file: `npm test -- tests/unit/<file>.test.ts` (`npx vitest run` fails on a lower-case drive letter, which `scripts/process/vitest.ts` exists to work around: spec 005 slice 1a).
 - `cd ingest; uv run pytest` when `schemas/` or `ingest/` changed.
 - `node scripts/process/pr-ready.ts` runs the touched files' tests; the PR's checks run the full
   suites. `--suites` runs them here, for what CI can't cover (`/pr-ready` says when).

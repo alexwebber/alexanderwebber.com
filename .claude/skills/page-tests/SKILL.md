@@ -104,6 +104,11 @@ Load the `gate-drill` skill: `runGate` runs the gate's steps on the copy, and `s
 - CI runs them only when paths in `tests.yml`'s `playwright` filter change, so a test over bot data
   can go red on the next UI PR without its own change at fault. The nightly Quality run is
   Lighthouse only (`BACKLOG.md` has the scheduled Playwright run).
+- From Git Bash, a `/…` argument (`--path=/writing/`, a screenshot path) becomes a Windows path:
+  prefix `MSYS_NO_PATHCONV=1` (lighthouse-budget, screenshots).
+- **Overlap checks compare block-level boxes only**: a link and the text after it intersect by design.
+- **`inline-block` on a link in running text** pushes the text after it onto its own line once the link
+  wraps (", author, date" on a line of its own). Only a long-title state shows it: screenshot `stress`.
 
 ## Done when
 

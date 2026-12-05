@@ -72,6 +72,8 @@ screenshots run against it (`page-tests`, `pr-screenshots`).
 - Imports go one way: the preview imports `src/`, and nothing under `src/` imports `tests/`
   (`check-boundaries` doesn't check this, so look at the diff).
 - A preview state is a test fixture: change it with the tests that read it, never to make one pass.
+- A deeper fixture layout (`<section>-preview/<state>/data/`) escapes the `tests/fixtures/*/data/**`
+  rule in `.gitattributes`: add a line that reaches it (spec 005 slice 1a).
 
 ## Done when
 

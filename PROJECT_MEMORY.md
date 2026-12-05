@@ -320,6 +320,17 @@ which took every entry up to then:
 - A subagent costing a recurring job put a weekly AI eval run on the owner's plan to catch a change to rules
   that need no AI to check; when a schedule is added to catch drift, ask what actually drifts and check only
   that (spec 005 tasks, 2026-12-05).
+- Satori's `lineClamp` needs `display: block`, and an unbroken word needs `wordBreak: 'break-word'`, or a
+  long title runs off a share card; only a stress state with a 50-character word showed it (spec 005
+  slice 1a, 2026-12-05).
+- A JSON Schema `x-error` replaces the message of every rule failing in its subschema: write one message
+  that covers them all (spec 005 slice 1a, 2026-12-05).
+- A long implement subagent stalled (no output for 10 minutes on one silent command) and later stopped at
+  the plan's 5-hour limit mid-phase; resumed with SendMessage it lost nothing it had committed. Briefs for
+  long slices should say: commit after each group of tasks, background long runs, keep commands short
+  (spec 005 slice 1a, 2026-12-05).
+- A background command that wraps its own `&` returns at once: watch its log, not the task (spec 005
+  slice 1a, 2026-12-05).
 
 ## Open questions
 

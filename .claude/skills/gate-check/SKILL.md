@@ -58,3 +58,8 @@ what's wrong without leaking what it found. Copy `scripts/check-boundaries.ts` (
   `check-links` refuses an outside link on a `/writing/` page that isn't a cited source or a followed
   source's homepage, naming the `data-writing-item`. Drills: `tests/e2e/writing-none.spec.ts`,
   `tests/e2e/writing-launch.spec.ts`.
+- **A section that adds no gate step** (the CV, Writing) gives `check-links` its rule's data through its
+  store, with a `dataRoot` option for drills; and each section's text needs its own redaction pattern in
+  `scan-privacy`, or a finding prints the text.
+- **Plant a drill's fault in the parsed YAML, not its text**: the YAML writer may quote a field, and a
+  text replace then misses (spec 005 slice 1a).

@@ -3205,3 +3205,10 @@ end. Add each new decision as a dated entry at the end, as it's made.
     isn't checked; a followed source shows its name only, not its `checked` date. Fixed on the way: the
     stress card's unbroken word ran off the share image, and the preview generator could repeat a
     headline within a brief.
+  - **Cost**: implement subagents about **344k tokens** (Phases 1–2: 150 tool calls, 27 min) and about
+    **158k** (Phase 3: 146 tool calls, 16 min of its own time over three runs), about 500k for the slice
+    (004's slices 1 and 2: inline, 477k). Phase 3 stalled once (no output for 10 minutes) and stopped once
+    at the plan's 5-hour limit; resumed both times from its commits. The main conversation reran
+    `pr-ready` with the private-term file (0 matches over 7,451 lines), looked at the screenshots and
+    published them, and applied the skill gaps the runs found (`tests`, `owner-data-file`, `gate-check`,
+    `page-tests`, `preview-state`, `pr-ready`).

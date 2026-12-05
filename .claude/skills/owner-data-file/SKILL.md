@@ -83,6 +83,18 @@ schema, its fixtures, the store and validation in one PR. Copy the nearest prece
   the def's title or key. Its index now exports each name once and stops if two declarations of one
   name differ (spec 004, slice 1). So share a def by reference to one file (the CV's `approval` lives
   in `cv/timeline`), not by copying it with edits: a copy that drifts stops gen-types.
+- **A whole new section** touches more than its schemas: `SECTIONS` in `scripts/gen-types.ts`, the
+  section's names in `tests/contract/schemas.test.ts`, `SECTIONS` in `scripts/validate-data.ts`,
+  `copySite` in `tests/helpers/scratch-site.ts`, the path filters in `.github/workflows/tests.yml`, an
+  `eol=lf` line in `.gitattributes` that also reaches any preview's `data/`, and the section's own
+  redaction pattern in `scripts/scan-privacy.ts` (spec 005 slice 1a did each by hand).
+- **`x-error` replaces the message of every rule that fails in its subschema**, so one message must
+  cover the pattern, minimum and maximum together; code can prefix a length (`has 701 characters: …`)
+  without quoting the value.
+- **Give every `$defs` entry a `title`**, or gen-types emits generic names (`Item`, `Cited`).
+- **A preview's store takes `schemaRoot`** (the repository), since the preview folder holds only `data/`.
+- **A store whose `load()` checks only schemas** lets `astro dev` or a preview render what the build hook
+  refuses: run the section's full rules in the store (Writing's does).
 
 ## Another section (the CV)
 
