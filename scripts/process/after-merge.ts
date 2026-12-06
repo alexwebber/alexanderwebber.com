@@ -23,6 +23,14 @@ if (pr === undefined) {
 const timeoutMinutes = Number(args.find((a) => a.startsWith('--timeout='))?.slice(10) ?? 30);
 const live = args.filter((a) => a.startsWith('--live=')).map((a) => a.slice(7));
 if (live.length === 0) live.push('/', '/running/');
+// Git Bash rewrites `--live=/running/` into `--live=C:/Program Files/Git/running/`, which reached the
+// live check as an unknown host and read as a DNS fault (2026-12-06). Refuse it with the reason.
+const mangled = live.filter((spec) => !spec.startsWith('/'));
+if (mangled.length > 0) {
+  console.error(`--live paths must start with "/": got ${mangled.join(', ')}.`);
+  console.error('Git Bash rewrites them: run from PowerShell, or with MSYS_NO_PATHCONV=1.');
+  process.exit(2);
+}
 
 let attention = false;
 const flag = (ok: boolean, text: string) => {

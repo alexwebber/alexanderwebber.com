@@ -3233,3 +3233,9 @@ end. Add each new decision as a dated entry at the end, as it's made.
   cards read from another worker. On the owner's laptop one full run of two failed there (ENOENT on a
   brief's YAML), and the gate tests in `scratch-site.test.ts` timed out at 5 s in both; every file passes
   run alone. Left to the Writing work: generate into a fresh folder and swap it in, or read the store once.
+- **2026-12-06** — **#181 live** (merged 08:50 UTC): `/after-merge 181`: 11 checks, `main`'s Gate and deploy
+  green, `/`, `/running/` and `/running/races/` 200, the running share card (`/og/running.png`) served. The
+  race map has no live page yet: race pages are built only from published race results, and none is
+  published, so MapLibre 6.21.0 is first seen with the first result. **`after-merge.ts` now refuses a
+  `--live` path that doesn't start with `/`:** run from Git Bash, `--live=/running/races/` reached the
+  script as `C:/Program Files/Git/running/races/` and the live check failed as ENOTFOUND, which read as DNS.
