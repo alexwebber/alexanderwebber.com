@@ -17,18 +17,19 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-03T10:02:28.402530+00:00"
+      "installed_at": "2026-12-06T08:23:11.940157+00:00"
     },
     "house-process": {
-      "version": "0.17.0",
+      "version": "0.19.0",
       "source": "local",
-      "manifest_hash": "sha256:ef5431426cffaa586dd836e70f29ae1397e4d720d7960b736ea248b469b99d00",
+      "manifest_hash": "sha256:f42c11c80796c827f1b9f34496af799e00cf9cad0399d952bfe16824035f5d33",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
         "claude": [
           "speckit.house-process.scaffold-memory",
           "speckit.house-process.harvest-lessons",
+          "speckit.house-process.match-solutions",
           "speckit.house-process.model-canary",
           "speckit.house-process.implement-brief",
           "speckit.house-process.handoff",
@@ -36,6 +37,7 @@
           "speckit.house-process.graduation-review",
           "speckit.house-process.question-round",
           "speckit.house-process.upgrade-speckit",
+          "speckit.house-process.commit-step",
           "speckit.house-process.tips-astro",
           "speckit.house-process.tips-background-agents",
           "speckit.house-process.tips-cloudflare",
@@ -51,13 +53,14 @@
           "speckit.house-process.tips-secrets",
           "speckit.house-process.tips-share-images",
           "speckit.house-process.tips-shell",
+          "speckit.house-process.tips-sveltekit",
           "speckit.house-process.tips-testing",
           "speckit.house-process.tips-ui-accessibility",
           "speckit.house-process.tips-windows-cloud"
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-03T10:02:30.936658+00:00"
+      "installed_at": "2026-12-06T08:23:14.246164+00:00"
     }
   }
 }

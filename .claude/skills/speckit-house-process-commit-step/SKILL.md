@@ -1,0 +1,44 @@
+---
+name: speckit-house-process-commit-step
+description: 'Commit a Spec Kit step''s output (specify, clarify, plan, tasks, an implement slice) by hand: only the paths named, with the Co-Authored-By trailer. Use instead of the git extension''s auto-commit, which is off by default, can''t carry the trailer, and stages everything when on.'
+compatibility: Requires spec-kit project structure with .specify/ directory
+metadata:
+  author: Alex Webber
+  source: house-process:commands/speckit.house-process.commit-step.md
+  version: 0.19.0
+user-invocable: true
+disable-model-invocation: false
+---
+
+# Commit a Spec Kit step
+
+The git extension's `after_*` auto-commit is off by default
+(`.specify/extensions/git/git-config.yml`), its `fixed` message style can't carry the
+Co-Authored-By line, and when turned on it runs `git add .`, which in a checkout shared with the
+main conversation sweeps in unrelated edits. Commit by hand with the script instead. Subagents
+running a `/speckit-*` step use it too.
+
+## Steps
+
+1. List exactly what the step wrote (e.g. the feature folder, plus `PROJECT_MEMORY.md` only if the
+   brief says you own that edit). Never pass `.`.
+2. Run, from the repo root:
+
+   ```powershell
+   pwsh .specify/extensions/house-process/scripts/powershell/commit-step.ps1 `
+     -Message "<type>(<feature>): <what>" `
+     -Paths <path1>,<path2> `
+     -CoAuthor "<the model name and email from your attribution instructions>"
+   ```
+
+   Commas or separate array items both work (`pwsh file.ps1` passes `a,b` as one string; the
+   script splits it). The co-author is the one your session's attribution reminder gives, not a
+   remembered one.
+3. Read the file list it prints. If something unexpected is in it, `git reset --soft HEAD~1` and
+   fix the paths.
+
+## Done when
+
+- `git log -1 --format=%B` ends with the `Co-Authored-By:` line.
+- `git show --stat HEAD` lists only the step's own files.
+- `git status --short` shows nothing of the step's left unstaged.

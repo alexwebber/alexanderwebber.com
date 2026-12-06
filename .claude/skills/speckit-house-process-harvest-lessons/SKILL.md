@@ -1,19 +1,21 @@
 ---
 name: speckit-house-process-harvest-lessons
-description: Review recent work for lessons that should be sent upstream to software-factory (or global norms) instead of staying trapped in this project
+description: 'Review recent work for lessons that should be sent upstream to software-factory (or global norms) instead of staying trapped in this project, and for what it built and reused: new solutions, reuse and each brief''s record for the catalogue, and constitution amendments'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.harvest-lessons.md
-  version: 0.17.0
+  version: 0.19.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
 # Harvest Lessons Upstream
 
-Lessons learned in one project don't spread to the next unless someone moves them. This command
-looks back over the work just completed and proposes which lessons should be sent upstream.
+Lessons learned in one project don't spread to the next unless someone moves them, and nor do the
+things it built. This command looks back over the work just completed and proposes which lessons
+should be sent upstream, what the solutions catalogue should gain, and whether the constitution
+still says what the project now does.
 
 ## Behavior
 
@@ -54,6 +56,31 @@ looks back over the work just completed and proposes which lessons should be sen
      read on demand (e.g. `DECISIONS.md`, with a pointer left behind), and trimming *Next session*
      to status and follow-ups.
 
+   **Then look at what was built**, against software-factory's solutions catalogue (read
+   `solutions/README.md` from its `origin/main`):
+   - **New solutions.** Something this work built that another project could reuse, and that
+     isn't catalogued: a building block, a pattern, a direction, or a new kind of app. Propose an
+     entry in the catalogue's format, with the project that proved it and the versions it used.
+     The brief's *Built new* line is the first place to look.
+   - **Reuse.** Each entry the work reused (the brief's *The match*) gains this project in its
+     `reused-by`, with the level. When that is a building block's second project, propose
+     extracting its code into the factory as its own piece of work (the catalogue's *Extracting*),
+     not inside the harvest PR. An entry the project dropped or replaced, with no other project
+     still using it, is proposed for deletion.
+   - **Records.** For each brief in `briefs/` whose first slice went live since the last harvest,
+     fill in its *Record* and propose a record file for `solutions/records/` (its `README.md`
+     gives the format). For each brief whose last slice has since gone live, propose updating its
+     record's `done`.
+   - **The constitution.** Read the decisions since the last harvest against the constitution. A
+     decision that amounts to a principle the constitution lacks, or that works against one it
+     has, is a proposed amendment. For a light-lane project, check the brief's graduation signs
+     (someone else uses it, money flows through it, another project depends on it): one that has
+     happened means proposing graduation to the full lane, which starts with a full constitution
+     round (PLAYBOOK, *The light lane*).
+
+   A private project's entries and records are generic: no project, data, people or paths, only
+   the kind of work and the catalogue's ids.
+
 2. **Classify each candidate** into exactly one destination:
    - **Global working preference** (applies to any project, SDD or not) → the owner's
      `~/.claude/CLAUDE.md`.
@@ -64,6 +91,9 @@ looks back over the work just completed and proposes which lessons should be sen
      technical tip for one area (a framework, CI, a host, a shell) goes in the matching topic
      skill, `commands/speckit.house-process.tips-<topic>.md`, or a new topic; a procedure any
      project repeats becomes a house-process command.
+   - **Solution or record** → software-factory's `solutions/`: a new entry, a `reused-by` line,
+     a deletion, or a file in `solutions/records/`.
+   - **Constitution amendment or graduation** → this project, through `/speckit-constitution`.
    - **Project-specific** → stays in this project's `PROJECT_MEMORY.md`; not sent upstream.
    Skip anything already captured upstream (read the playbook's templates and `PLAYBOOK.md`
    first).
@@ -78,7 +108,11 @@ looks back over the work just completed and proposes which lessons should be sen
    - software-factory: locate it as a sibling folder (`../software-factory`) or clone
      https://github.com/alexwebber/software-factory. Create a branch, make the changes (bump
      versions per its README if .specify/extensions/house-process/templates/extension/preset change), and raise a **pull
-     request** — never commit to `main`.
+     request** — never commit to `main`. Solutions and records go in the same PR. When it adds a
+     record, its body shows every record in `solutions/records/` as a table, oldest first
+     (briefed, kind, lane, days to first live, reuse at each level), so the owner sees the trend.
+   - Constitution amendments and graduation: run `/speckit-constitution` with the wording the
+     owner picked, in this project's own PR.
    - Global `~/.claude/CLAUDE.md`: show the exact lines and add them only with the owner's
      agreement.
    - Add a one-line entry to this project's decisions log (in `PROJECT_MEMORY.md`, or the file it

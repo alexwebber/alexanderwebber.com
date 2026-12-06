@@ -3212,3 +3212,24 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `pr-ready` with the private-term file (0 matches over 7,451 lines), looked at the screenshots and
     published them, and applied the skill gaps the runs found (`tests`, `owner-data-file`, `gate-check`,
     `page-tests`, `preview-state`, `pr-ready`).
+- **2026-12-06** — **Spec Kit 1.4.7 → 1.4.8** (4 Dec) with `upgrade-speckit.ps1`, run under PowerShell 7.7.0
+  (`pwsh`) for the first time: it ran cleanly. The project's only script change matches the notes
+  (`markdown_sections.py` skips HTML comment blocks when replacing a section, github/spec-kit#5683); the
+  rest is version stamps. The same run brings the house-process extension from 0.17.0 to 0.19.0
+  (software-factory's slice 2 and its lesson harvest): three new commands (`match-solutions`, `commit-step`,
+  `tips-sveltekit`), a `before_specify` hook offering the match step, and revised briefs, harvest and tips.
+  Parsed, `extensions.yml` differs from 1.4.7's only by that hook: every other hook is the same, reordered.
+- **2026-12-06** — **Astro 7.4.13 → 7.4.14, MapLibre GL 6.20.0 → 6.21.0, Satori 0.63.2 → 0.64.3** (the owner's
+  rule: the framework and key libraries are adopted). Astro 7.4.14 (1 Dec) carries two security fixes: template
+  expressions escape objects that stringify to text, and `image.domains`/`remotePatterns` entries without a
+  protocol no longer allow data URIs (this site sets neither). MapLibre GL 6.21.0 (4 Dec) is features and bug
+  fixes. Satori 0.64.0 (30 Nov) "matches Chrome on more sections"; 0.64.1–0.64.3 followed within a day and
+  nothing since, so it was held to settle until now. **The comparison:** the site built on the old and new
+  versions differs only in the MapLibre bundles (six files under `_astro/`); all ten share images under
+  `og/` are byte-identical, and the CV and Writing cards' tests (`og.test.ts`) pass. `astro check` 0 errors,
+  `npm audit --omit=dev` 0. TypeScript stays at 6.0.3 (7.1 is at 7.1.1-rc, 4 Dec).
+- **2026-12-06** — **A race in the unit suite since slice 1a:** `writing/validate.test.ts` reruns
+  `tests/fixtures/writing-preview/generate.ts`, which rewrites the fixture tree that `og.test.ts`'s Writing
+  cards read from another worker. On the owner's laptop one full run of two failed there (ENOENT on a
+  brief's YAML), and the gate tests in `scratch-site.test.ts` timed out at 5 s in both; every file passes
+  run alone. Left to the Writing work: generate into a fresh folder and swap it in, or read the store once.

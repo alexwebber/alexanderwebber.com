@@ -24,11 +24,14 @@ Write it in this order, as plain instructions:
 
 1. **The command and scope**: which `.claude/skills/speckit-*/SKILL.md` to follow, the feature
    folder, the exact task range (e.g. T001–T023) and the phase header's *Goes live* and *How to
-   view it* text. Say what's out of scope.
+   view it* text. Say what's out of scope. For `/speckit-specify`, the brief file in `briefs/`
+   with its match filled in: the spec builds on that reuse and links back to the brief, and the
+   subagent skips the optional match hook, since the main conversation has run it.
 2. **Skills to load**, by name, each with the tasks it covers ("`owner-data-file` for T002–T006"),
    plus the house-process topic skills (`speckit-house-process-tips-*`) for the areas touched.
    A feature's graduation or polish slice names `speckit-house-process-graduation-review`.
-   Ask it to follow each skill's *Done when* list.
+   Ask it to follow each skill's steps, and its *Done when* list where it has one (the tips
+   skills don't).
 3. **The owner's answers, quoted word for word**, with their dates, and the decisions-log entries
    the slice builds on. Never paraphrase an answer: "no one else in the family appears" became
    "names no one else" in one brief and reached the spec, where it banned crediting a published
@@ -49,6 +52,32 @@ Write it in this order, as plain instructions:
    - the suites it ran and their results.
 7. **Model**: the session's default; an override (e.g. Opus) only for an architecturally
    consequential step, said in the brief and to the owner.
+
+## Specify, clarify and plan in a subagent
+
+Spec Kit's `speckit-specify`, `speckit-clarify` and `speckit-plan` assume someone is there to
+answer. A subagent can't ask, so the brief says how each one runs without the owner:
+
+- **Specify:** leave at most three `[NEEDS CLARIFICATION]` markers, and report each with two to
+  four options and a recommendation. The main conversation turns them into a question round.
+- **Clarify:** skip the one-question-at-a-time loop and its five-question cap. The brief carries
+  every answer from the house rounds (eleven in one project), quoted word for word. Then:
+  - under each `- Q: … → A: …` bullet, put a long owner quote as a nested quote rather than
+    squeezing it onto the line;
+  - when a marker is resolved, also update any note that still says it is pending (step 9 says
+    to change only the marker);
+  - letter new requirements after the one they extend (FR-020a, FR-020b) rather than
+    renumbering, so cross-references stay stable.
+- **Plan, in two parts.** Part one is phase 0: the comparisons for each choice, from sources read
+  that day, and a stop. The owner picks in question rounds, since the skill's
+  Decision/Rationale/Alternatives format assumes the agent decides. Part two resumes the same
+  subagent with the picks to write the design. If a merged PR's unticked boxes or a feature the
+  owner added has reopened the spec, start part one with a clarify pass that writes the new
+  answers into `spec.md` before any research.
+- **Branch:** `setup-plan.ps1` reports the feature from `.specify/feature.json`, not the branch
+  that's checked out. Name the branch in the brief and have the subagent check it before
+  committing.
+- **Commits:** by hand with `speckit-house-process-commit-step`, naming the step's own paths.
 
 ## When it returns
 
