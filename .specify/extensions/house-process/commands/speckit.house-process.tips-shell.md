@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for shell commands and processes: stopping servers safely, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1's trailing backslashes, byte-order marks and CRLF splices, and wait loops without jq. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh."
+description: "Agent tips for shell commands and processes: stopping servers safely, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1's trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, and lists passed through pwsh -File. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh."
 ---
 
 # Agent tips: Shell and processes
@@ -78,3 +78,6 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **`jq` may not be installed in Git Bash,** and a wait loop built on it failed silently on every
   poll. Use `gh ... --json ... --jq`, and make a wait loop fail loudly when its command errors
   (alexanderwebber.com).
+- **`pwsh file.ps1 -Paths a,b` passes the list as one string, `"a,b"`.** `-File` doesn't parse
+  PowerShell arrays, so a `[string[]]` parameter gets a single item and a path check fails on it.
+  A script taking a list splits each item on commas (`$_ -split ','`) so both call styles work.

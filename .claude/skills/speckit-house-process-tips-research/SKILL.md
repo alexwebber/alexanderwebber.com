@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-research
-description: 'Agent tips for research: reading a platform''s terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment''s existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer''s whole stock, per-variant specification sheets, a buyer''s own duties, vendors'' end-of-feature notices, and publishers that refuse automated reads. Read before researching a platform, an API, a purchase or a sign-up step for the owner.'
+description: 'Agent tips for research: reading a platform''s terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment''s existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer''s whole stock, per-variant specification sheets, a buyer''s own duties, vendors'' end-of-feature notices, publishers that refuse automated reads, and fit to the core interaction before reuse. Read before researching a platform, an API, a purchase or a sign-up step for the owner.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-research.md
-  version: 0.17.0
+  version: 0.19.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -71,3 +71,9 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **Some publishers refuse automated reads** (a login redirect, a cookie gate: Nature and PubMed
   did). Take a paper's figures from search results or a repository copy, and say the full text
   wasn't read.
+- **Weigh fit to the product's core interaction first, reuse second.** A plan's framework
+  comparison recommended the factory's usual stack mainly because its building blocks could be
+  reused. Asked for the no-compromises view, the agent found that a chat-first app's one
+  interactive screen fitted another framework better, and the owner picked it. Compare on how
+  well each option serves the main thing people do, then give reuse as days saved, not as a
+  reason.

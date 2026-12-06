@@ -53,8 +53,8 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   the full suites; `--suites` is for what CI can't cover (the skill says when).
 - **Next session (here):** work in this repo comes from HQ's *maintenance* stream: the recurring
   site-upkeep task, designed after HQ's cloud-sessions review. Releases of Astro (the framework) and
-  key libraries are adopted, not skipped as routine (the owner's rule): Astro 7.4.13 and MapLibre GL
-  6.20.0 are in #169 (1 Dec); Satori 0.64 waits until about 8 Dec to settle (four releases in two days). Wrangler is
+  key libraries are adopted, not skipped as routine (the owner's rule): Astro 7.4.14, MapLibre GL
+  6.21.0 and Satori 0.64.3 came in on 6 Dec with Spec Kit 1.4.8 (`DECISIONS.md`). Wrangler is
   adopted the same way since 3 Dec: its hold at 4.152.0 is lifted (`DECISIONS.md`).
   Deploy builds take freshness from the live site since 1 Dec (`DECISIONS.md`). Sessions open in
   `C:\Projects\hq`. Nothing from the career repo comes into this repo before the owner approves that

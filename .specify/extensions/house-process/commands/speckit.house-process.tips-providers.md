@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for external providers and file formats: intervals.icu FIT endpoints, garmin-fit-sdk, proving a response with a live call, urllib redirects and headers, credential shape checks, Decimal precision and strict Python regexes, sign-up screens that differ from the help pages, and DNS checks red from a cached answer. Read before writing or changing a provider adapter or parser, or guiding the owner through a provider's sign-up."
+description: "Agent tips for external providers and file formats: intervals.icu FIT endpoints, garmin-fit-sdk, proving a response with a live call, urllib redirects and headers, credential shape checks, Decimal precision and strict Python regexes, sign-up screens that differ from the help pages, DNS checks red from a cached answer, an AI provider's processing region, and email-link sign-in's own email provider. Read before writing or changing a provider adapter or parser, or guiding the owner through a provider's sign-up."
 ---
 
 # Agent tips: Providers and file formats
@@ -34,3 +34,12 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **A DNS check that turns red straight after records are added can be the checker's cached "no
   record" answer,** kept for up to the zone's negative TTL (30 minutes here). Confirm against the
   authoritative name servers and carry on.
+- **Check where an AI provider processes requests, not only where you store data.** On
+  2026-12-05 Anthropic's first-party API offered global or US-only processing, with no UK or EU
+  option, and its retention docs and privacy centre were worded differently. A UK or EU product's
+  plan records the processing region per provider; check the provider's current docs that day
+  rather than trusting this line.
+- **Email-link sign-in usually needs your own email provider.** On 2026-12-05 the hosted sign-in
+  providers compared, except Clerk, sent email links only through an email service you supply,
+  which shaped one project's pick (Google sign-in and passkeys first, email links later). Check
+  each provider's current docs before planning email links.

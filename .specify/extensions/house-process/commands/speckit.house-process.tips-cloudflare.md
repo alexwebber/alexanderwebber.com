@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, and least-privilege CI deploy tokens. Read before DNS, Workers, R2 or Cloudflare token work."
+description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, least-privilege CI deploy tokens, and D1 batches in place of transactions. Read before DNS, Workers, R2 or Cloudflare token work."
 ---
 
 # Agent tips: Cloudflare
@@ -38,3 +38,6 @@ candidates* in the moment, and the lesson harvest adds it here.
   more. A custom token with Workers Scripts Edit, Workers R2 Storage Read (only for an R2
   binding), and Workers Routes Edit and Zone Read on the zone deployed a Worker with custom
   domains and a cron. Test it first with read-only API calls.
+- **D1 rejects transaction statements.** Interactive `BEGIN`/`COMMIT` is refused; a `batch()` of
+  prepared statements runs as one SQLite transaction, and none of it takes effect if one fails.
+  Write each multi-step change as one batch (D1 Worker API docs, read 2026-12-05).

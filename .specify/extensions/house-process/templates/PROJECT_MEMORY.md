@@ -52,6 +52,12 @@ Update this as decisions get made — treat it as the source of truth alongside
 - **Draw requirements out with questions.** For the constitution, specs, clarifications and
   design decisions, the agent asks focused rounds of questions with recommended options rather
   than expecting the owner to supply everything up front.
+- **Every piece of work starts as a brief, matched to what the factory has built.** A one-page
+  brief in `briefs/`, and the match step (`/speckit-house-process-match-solutions`) before
+  anything is built: the agent proposes a reuse at each level from software-factory's solutions
+  catalogue, and a lane (light until the app graduates, or full), and the owner confirms them in
+  the first question round. The brief's record (days to the first usable slice, what was reused)
+  and anything built new go upstream with the lesson harvest.
 - **Run spec-kit commands as real subagents.** `/speckit-*` commands are dispatched via the
   Agent tool to a subagent that follows the actual `.claude/skills/speckit-*/SKILL.md`, not
   simulated inline by the main conversation. Subagents can't converse with the owner, so the
