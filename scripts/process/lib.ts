@@ -374,3 +374,14 @@ export function directCommits(commits: MainCommit[], allowed: ReadonlySet<string
     return !refresh;
   });
 }
+
+export const WRITING_DATA = 'data/writing/';
+
+/**
+ * Refresh's commits on main that touch Writing's files (specs/005-writing/research.md R3, contracts/gate.md
+ * *Main check*, FR-016): a brief reaches main only through the owner's merge of its PR, so any bot commit
+ * there is an incident, whatever its subject, even one directCommits would also flag.
+ */
+export function writingRefreshCommits(commits: MainCommit[]): MainCommit[] {
+  return commits.filter((c) => c.authorEmail === REFRESH_EMAIL && c.files.some((f) => f.startsWith(WRITING_DATA)));
+}

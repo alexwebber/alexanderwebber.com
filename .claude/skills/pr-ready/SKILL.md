@@ -33,3 +33,6 @@ description: The PR routine's checks for the current branch in this project — 
    previews.
 5. After `gh pr create`, run it again with `--no-dist` until the **PR checks** section is green
    (every check, not just the required ones), then tell the owner the PR is ready.
+
+A subagent barred from `C:	emp` gets "Skipped: no term file": the main conversation reruns
+`pr-ready` with the real file before raising the PR, and never counts a hand search as the check.

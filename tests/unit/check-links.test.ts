@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkLinks } from '../../scripts/check-links.ts';
 import { tempRepo, type TempRepo } from '../helpers/temp-repo.ts';
+import { writeWriting, writingFiles } from '../helpers/writing.ts';
 
 let repo: TempRepo;
 afterEach(() => repo?.cleanup());
@@ -124,5 +125,67 @@ describe('check-links: the CV page (spec 004)', () => {
 
   it('fails a missing download', () => {
     expect(messages(site({ 'dist/cv/index.html': CV }))).toEqual(["dist/cv/index.html: links to /cv/alexander-webber-cv.pdf, which the build didn't make"]);
+  });
+});
+
+describe('check-links: outbound links on Writing pages (spec 005)', () => {
+  /** A built brief page: the canonical link, a cited source inside its item, and a followed source's homepage. */
+  const BRIEF_PAGE = page(
+    '<link rel="canonical" href="https://alexanderwebber.com/writing/agentic-perspectives/2026-12-11/">' +
+      '<article data-writing-item="review-loops"><h2 id="item-review-loops">Made up</h2><p>Lorem ipsum.</p>' +
+      '<p>Sources: <a href="https://example.com/news/s1">A made-up release note</a></p></article>' +
+      '<a href="/writing/">All briefs</a>',
+  );
+  const INTRO_PAGE = page('<ul><li><a href="https://example.com/example-labs/">Lorem news</a></li><li><a href="https://example.org/">A. Writer</a></li></ul>');
+
+  /** The small site plus Writing's made-up data and pages. */
+  function writingSite(pages: Record<string, string>) {
+    const dist = site({ 'dist/writing/index.html': page('<a href="/writing/agentic-perspectives/">Intro</a>'), ...pages });
+    writeWriting(repo.root, writingFiles());
+    return dist;
+  }
+
+  it("passes a manifest URL and a followed source's homepage", () => {
+    const dist = writingSite({ 'dist/writing/agentic-perspectives/2026-12-11/index.html': BRIEF_PAGE, 'dist/writing/agentic-perspectives/index.html': INTRO_PAGE });
+    expect(checkLinks(dist)).toEqual([]);
+  });
+
+  it("fails any other outside link, naming the page, the address and the item, never the link's text", () => {
+    const html = BRIEF_PAGE.replace('<p>Lorem ipsum.</p>', '<p>Lorem <a href="https://example.net/elsewhere">ipsum dolor</a>.</p>');
+    const dist = writingSite({ 'dist/writing/agentic-perspectives/2026-12-11/index.html': html, 'dist/writing/agentic-perspectives/index.html': INTRO_PAGE });
+    const issues = checkLinks(dist);
+    expect(issues).toEqual([
+      {
+        file: 'dist/writing/agentic-perspectives/2026-12-11/index.html',
+        path: 'https://example.net/elsewhere',
+        writingItem: 'review-loops',
+        message: `item "review-loops" links outside the site to https://example.net/elsewhere, which isn't a cited source of a published brief or a followed source's homepage (FR-010)`,
+      },
+    ]);
+    expect(JSON.stringify(issues)).not.toContain('ipsum dolor');
+  });
+
+  it('fails an outside link outside any item, a //host link and a mailto:, each alone', () => {
+    for (const href of ['https://example.net/x', '//example.net/x', 'mailto:someone@example.com', 'http://example.com/news/s1']) {
+      const dist = writingSite({ 'dist/writing/agentic-perspectives/index.html': page(`<a href="${href}">Lorem</a>`) });
+      expect(messages(dist)).toEqual([
+        `dist/writing/agentic-perspectives/index.html: links outside the site to ${href}, which isn't a cited source of a published brief or a followed source's homepage (FR-010)`,
+      ]);
+    }
+  });
+
+  it('fails every outside link on a Writing page when there is no Writing data', () => {
+    const dist = site({ 'dist/writing/index.html': page('<a href="https://example.com/news/s1">Lorem</a>') });
+    expect(messages(dist)).toHaveLength(1);
+  });
+
+  it('still ignores an outside link on a Running page', () => {
+    const dist = writingSite({ 'dist/writing/agentic-perspectives/index.html': INTRO_PAGE, 'dist/running/index.html': page('<a href="https://example.net/elsewhere">Lorem</a>') });
+    expect(checkLinks(dist)).toEqual([]);
+  });
+
+  it('reads the data from another folder when asked', () => {
+    const dist = writingSite({ 'dist/writing/agentic-perspectives/index.html': INTRO_PAGE });
+    expect(checkLinks(dist, { pages: 0, links: 0 }, { dataRoot: join(repo.root, 'nothing-here') })).toHaveLength(2);
   });
 });

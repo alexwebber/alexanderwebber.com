@@ -39,6 +39,21 @@ are in [contracts/data-files.md](../specs/001-running-section/contracts/data-fil
     with its fixed file name.
   - `cv/export`: the career record's export, the import's only input (never stored here; tests use
     made-up exports in `tests/fixtures/cv-export/`).
+- `writing/*.schema.json`: Writing's files in `data/writing/` ([spec 005's contracts](../specs/005-writing/contracts/content-files.md)).
+  Every object is closed (`additionalProperties: false`), so no free field can carry a source's text
+  into the repository, and each rule's `x-error` names its limit without quoting the value. Text
+  budgets are in the schemas; the rules across fields (the take's author, the file name, the week,
+  cites, quotes, prose links) are `src/sections/writing/domain/check-brief.ts`'s:
+  - `writing/section`: `section.yaml`, `/writing/`'s title, description and intro. Its existence
+    switches Writing on.
+  - `writing/strand`: `agentic-perspectives/strand.yaml`, the intro page's title, description, intro,
+    `how_made` and the note shown on every brief (200 characters).
+  - `writing/sources`: `agentic-perspectives/sources.yaml`, the followed sources, projected from the
+    private allowlist by its script, never typed.
+  - `writing/brief`: `agentic-perspectives/briefs/<YYYY-MM-DD>.yaml`, one brief: its week, one to five
+    items, the take (`by: owner` to build), the optional *What I'm trying* and corrections, and the
+    manifest of cited sources.
+  Fixtures in `fixtures/writing/{section,strand,sources,brief}/`, one invalid file per rule.
 - `defs.schema.json`: shared building blocks (dates, run IDs, owner times and distances), used
   through `$ref: ../defs.schema.json#/$defs/...`.
 - `distances.json`: each named race distance in metres, the one table for both languages

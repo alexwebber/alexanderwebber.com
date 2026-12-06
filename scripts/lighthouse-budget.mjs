@@ -81,6 +81,11 @@ const PAGE_TYPES = [
   { type: 'story', path: () => '/running/story/' },
   // The CV (spec 004 T101): skipped until data/cv/page.yaml exists, so the nightly run checks the real page from launch.
   { type: 'cv', path: () => '/cv/' },
+  // Writing (spec 005 T040): skipped until data/writing/section.yaml exists (slice 1b), so the nightly
+  // run checks the real pages from launch. A brief is the first one built (dates sort before names).
+  { type: 'writing', path: () => '/writing/' },
+  { type: 'writing intro', path: () => '/writing/agentic-perspectives/' },
+  { type: 'brief', path: () => firstBuilt('writing/agentic-perspectives') },
 ];
 
 async function exists(baseUrl, path, local) {

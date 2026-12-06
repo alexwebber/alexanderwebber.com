@@ -86,7 +86,7 @@ describe('snapshotDist', () => {
 
 describe('copySite', () => {
   /** The smallest source copySite accepts: its folders and files, empty. */
-  function fakeSource(withCv: boolean): string {
+  function fakeSource(withCv: boolean, withWriting = false): string {
     const from = mkdtempSync(join(tmpdir(), 'aw-source-'));
     for (const dir of ['src', 'public', 'schemas', 'data/running']) mkdirSync(join(from, dir), { recursive: true });
     for (const file of ['astro.config.mjs', 'package.json', 'tsconfig.json']) writeFileSync(join(from, file), '');
@@ -94,6 +94,11 @@ describe('copySite', () => {
       mkdirSync(join(from, 'data/cv/downloads'), { recursive: true });
       writeFileSync(join(from, 'data/cv/page.yaml'), '# made up\n');
       writeFileSync(join(from, 'data/cv/downloads/alexander-webber-cv.pdf'), 'made up');
+    }
+    if (withWriting) {
+      mkdirSync(join(from, 'data/writing/agentic-perspectives/briefs'), { recursive: true });
+      writeFileSync(join(from, 'data/writing/section.yaml'), '# made up\n');
+      writeFileSync(join(from, 'data/writing/agentic-perspectives/briefs/2026-12-11.yaml'), '# made up\n');
     }
     return from;
   }
@@ -118,6 +123,20 @@ describe('copySite', () => {
       copySite(to, from);
       expect(existsSync(join(to, 'data/running'))).toBe(true);
       expect(existsSync(join(to, 'data/cv'))).toBe(false);
+      expect(existsSync(join(to, 'data/writing'))).toBe(false);
+    } finally {
+      rmSync(from, { recursive: true, force: true });
+      rmSync(join(to, '..'), { recursive: true, force: true });
+    }
+  });
+
+  it('copies data/writing/ when the source has it (spec 005, after the content PR)', () => {
+    const from = fakeSource(false, true);
+    const to = join(mkdtempSync(join(tmpdir(), 'aw-copy-')), 'site');
+    try {
+      copySite(to, from);
+      expect(readFileSync(join(to, 'data/writing/section.yaml'), 'utf8')).toBe('# made up\n');
+      expect(existsSync(join(to, 'data/writing/agentic-perspectives/briefs/2026-12-11.yaml'))).toBe(true);
     } finally {
       rmSync(from, { recursive: true, force: true });
       rmSync(join(to, '..'), { recursive: true, force: true });

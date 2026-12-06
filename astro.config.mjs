@@ -3,6 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import running from './src/sections/running/integration.ts';
 import cv, { sitemapFilter as cvSitemapFilter } from './src/sections/cv/integration.ts';
+import writing from './src/sections/writing/integration.ts';
 
 // SHELL_PREVIEW=1 adds test-only pages over synthetic data, for the browser and axe checks:
 // /shell-preview/, the shared shell's components (tests/a11y/shell.spec.ts), and /race-preview/,
@@ -15,8 +16,11 @@ import cv, { sitemapFilter as cvSitemapFilter } from './src/sections/cv/integrat
 // chapters, before the real story is in the repo (tests/e2e/story.spec.ts, tests/a11y/story.spec.ts),
 // and /cv-preview/<state>/, the CV page over made-up CVs imported from tests/fixtures/cv-export/
 // (tests/e2e/cv-phone.spec.ts, tests/e2e/cv-noscript.spec.ts, tests/a11y/cv.spec.ts), with each
-// state's made-up PDFs at /cv-preview/<state>/<file> and its share image at /og/cv-preview-<state>.png.
-// Deploy builds never set it.
+// state's made-up PDFs at /cv-preview/<state>/<file> and its share image at /og/cv-preview-<state>.png,
+// and /writing-preview/<state>/, Writing's list, /writing-preview/<state>/agentic-perspectives/ and each
+// brief beneath it, and /writing-preview/<state>/feed.xml, over made-up files in
+// tests/fixtures/writing-preview/ (tests/e2e/writing.spec.ts, tests/a11y/writing.spec.ts), with every
+// share image at /og/writing-preview-<state>[...].png. Deploy builds never set it.
 /** @type {import('astro').AstroIntegration} */
 const shellPreview = {
   name: 'alexanderwebber:shell-preview',
@@ -34,18 +38,27 @@ const shellPreview = {
       injectRoute({ pattern: '/cv-preview/[state]', entrypoint: './tests/fixtures/cv-preview/[state].astro' });
       injectRoute({ pattern: '/cv-preview/[state]/[file]', entrypoint: './tests/fixtures/cv-preview/download.ts' });
       injectRoute({ pattern: '/og/cv-preview-[state].png', entrypoint: './tests/fixtures/cv-preview/og.ts' });
+      const writing = './tests/fixtures/writing-preview';
+      injectRoute({ pattern: '/writing-preview/[state]', entrypoint: `${writing}/list.astro` });
+      injectRoute({ pattern: '/writing-preview/[state]/agentic-perspectives', entrypoint: `${writing}/agentic-perspectives.astro` });
+      injectRoute({ pattern: '/writing-preview/[state]/agentic-perspectives/[date]', entrypoint: `${writing}/brief.astro` });
+      injectRoute({ pattern: '/writing-preview/[state]/feed.xml', entrypoint: `${writing}/feed.xml.ts` });
+      injectRoute({ pattern: '/og/writing-preview-[image].png', entrypoint: `${writing}/og.ts` });
     },
   },
 };
 
 // Sections: Running, then the CV (spec 004), which adds nothing until data/cv/page.yaml exists
 // (its build hook checks the CV's files and approvals before dist/ is emptied). While the CV is
-// unlisted, the sitemap leaves out /cv/ and its PDFs (src/sections/cv/unlisted.ts; FR-004).
+// unlisted, the sitemap leaves out /cv/ and its PDFs (src/sections/cv/unlisted.ts; FR-004). Then
+// Writing (spec 005), which adds nothing until data/writing/section.yaml exists; its build hook
+// checks every Writing file, and refuses a brief whose take is still the agent's, before dist/ is
+// emptied.
 export default defineConfig({
   output: 'static',
   site: 'https://alexanderwebber.com',
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: cvSitemapFilter() }), running(), cv(), ...(process.env.SHELL_PREVIEW === '1' ? [shellPreview] : [])],
+  integrations: [sitemap({ filter: cvSitemapFilter() }), running(), cv(), writing(), ...(process.env.SHELL_PREVIEW === '1' ? [shellPreview] : [])],
   // The CV's fonts (spec 004 research.md R5, R17), self-hosted from the @fontsource packages through
   // the Fonts API's local provider, latin only: Space Grotesk 700 for the name and headings, Inter
   // Tight 400 and 600 for text. Astro generates fallback faces with matched metrics from the last

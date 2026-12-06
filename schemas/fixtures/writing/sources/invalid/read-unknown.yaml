@@ -1,0 +1,9 @@
+# Made up: a read outside its list.
+generated: 2026-12-10
+sources:
+  - id: example-labs
+    name: Aliquip ad news
+    kind: lab-or-tool
+    homepage: https://example.com/example-labs/
+    read: scrape
+    checked: 2026-12-08

@@ -1,0 +1,10 @@
+---
+// The strand's how-it-was-made note (FR-013), on every brief, in its approved words (strand.yaml's note).
+interface Props {
+  note: string;
+}
+
+const { note } = Astro.props;
+---
+
+<p class="writing-note">{note}</p>

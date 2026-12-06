@@ -1,0 +1,17 @@
+---
+// *My take* (FR-012): the owner's own view, always shown. The Gate refuses a brief whose take is still
+// the agent's (`by: agent`) or empty, so only `by: owner` text reaches a page.
+import type { WritingBrief } from '../data/store/index.ts';
+import Prose from './Prose.astro';
+
+interface Props {
+  take: WritingBrief['take'];
+}
+
+const { take } = Astro.props;
+---
+
+<section class="writing-take">
+  <h2>My take</h2>
+  <Prose text={take.text} />
+</section>

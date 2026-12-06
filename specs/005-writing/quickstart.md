@@ -17,6 +17,11 @@ Previews: `/writing-preview/first/`, `/writing-preview/typical/`, `/writing-prev
 ([contracts/routes.md](contracts/routes.md)). A deploy build has no `/writing/` until
 `data/writing/section.yaml` exists.
 
+**Result (5 Dec 2026, slice 1a):** the `SHELL_PREVIEW=1` build passes `astro check` and builds 288 pages in
+about 35 s, every preview route and 23 preview share images included. `npx playwright test` refuses a `dist/`
+older than any file it treats as a build input, `README.md` among them: after a docs-only edit, rebuild or set
+`$env:PW_SKIP_DIST_CHECK = '1'`.
+
 ## 2. Files and checks (slice 1a; FR-008 to FR-013, SC-004 to SC-006)
 
 ```powershell
@@ -27,23 +32,27 @@ Every planted case fails with a message naming file, item and field, and no mess
 
 | Planted in a scratch copy | Expected |
 |---|---|
-| `take.by: agent` | `... take is the agent's (FR-012): rewrite or confirm it and set by: owner` |
+| `take.by: agent` | `... field take.by: is the agent's (FR-012): rewrite or confirm it and set by: owner` |
 | `strand.yaml` without `note` | schema: `note is required (FR-013)` |
-| An item with no `cites`; a cite not in the manifest; an uncited manifest entry | `... item <id> cites nothing` / `... cites s9, not in sources` / `... source s4 is not cited` |
-| `https://...` or `[x](https://...)` in `matters` | `... item <id>: matters links outside the site (FR-010)` |
-| Quotes from one source totalling 31 words | `... quotes from s1 total 31 words (limit 30)` |
-| A 13-word double-quoted span in prose | `... item <id>: happened has a 13-word quoted span: declare it as a quote` |
+| An item with no `cites`; a cite not in the manifest; an uncited manifest entry | `... item <id> ... cites nothing (FR-009)` / `... cites s9, not in sources (FR-009)` / `... s4 ... is not cited (FR-009)` |
+| `https://...` or `[x](https://...)` in `matters` | `... item <id>  field matters: links outside the site (FR-010): a web address at line <l>, column <c>` |
+| Quotes from one source totalling 31 words | `... quotes from s1 total 31 words (limit 30; FR-011)` |
+| A 13-word double-quoted span in prose | `... item <id>  field happened: has a 13-word quoted span at line <l>, column <c>: declare it as a quote (FR-011: ...)` |
 | A source with an `http:` URL | schema: `url must be https` |
 
 Then the build itself: `npm run build` over the same scratch copy stops in `astro:build:start` with the same
 message and `dist/` untouched.
+
+**Result (5 Dec 2026, slice 1a):** with `tests/unit/og.test.ts` added, 9 files, 509 passed and 1 skipped, in
+11 s. Every row of the table is planted by `tests/unit/writing/validate.test.ts` and the launch drill
+(`tests/e2e/writing-launch.spec.ts`), which also proves the build stops with `dist/` unchanged.
 
 ## 3. Pages, feed and share images (slice 1a; US1, US3, FR-001 to FR-007, FR-015)
 
 ```powershell
 npx playwright test tests/e2e/writing.spec.ts tests/a11y/writing.spec.ts
 npm test -- tests/unit/writing/feed.test.ts tests/unit/og.test.ts
-node scripts/lighthouse-budget.mjs --path=/writing-preview/typical/ --path=/writing-preview/typical/agentic-perspectives/2026-12-11/ --path=/writing-preview/stress/agentic-perspectives/2026-12-11/
+node scripts/lighthouse-budget.mjs --path=/writing-preview/typical/ --path=/writing-preview/typical/agentic-perspectives/ --path=/writing-preview/typical/agentic-perspectives/2026-12-11/ --path=/writing-preview/stress/agentic-perspectives/2026-12-11/
 ```
 
 At 320, 375, 768, 1024 and 1440 px, light and dark:
@@ -56,6 +65,12 @@ At 320, 375, 768, 1024 and 1440 px, light and dark:
 - No horizontal scroll at 320 px in `stress`; axe finds nothing; no client script on any Writing page.
 - The share image shows the title, the week and the headlines (US1 scenario 3).
 - Lighthouse (mobile): performance >= 90, accessibility 100, LCP <= 2.5 s, JS 0 KB, HTML+CSS <= 60 KB gzip.
+
+**Result (5 Dec 2026, slice 1a):** Lighthouse (mobile) on the four pages of T049, the intro added: performance 100,
+accessibility 100, LCP 0.91 s, JS 0 KB and no third-party request on each; HTML and CSS 4.4 KB gzip (the list),
+4.8 KB (the intro), 5.3 KB (the `typical` brief) and 6.0 KB (the `stress` brief). From Git Bash rather than
+PowerShell, prefix it with `MSYS_NO_PATHCONV=1`, or each `--path=/...` becomes a Windows path. The two browser specs pass on both projects
+(62 passed; 12 skipped by design: the width sweep runs on desktop, dark mode and forced colours on the phone), and the feed and share-image tests pass.
 
 ## 4. The store and the first fetch (slice 1, private repository)
 

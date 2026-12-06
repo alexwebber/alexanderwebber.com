@@ -3,14 +3,15 @@
 //
 //   node scripts/process/session-start.ts
 //
-// Sections: git, main's commits (each a merged PR or a Refresh data commit), main's workflows, open issues, security alerts, PRs (open, and recently merged with
+// Sections: git, main's commits (each a merged PR or a Refresh data commit; a Refresh commit touching
+// data/writing/ is a MAIN CHECK incident, spec 005), main's workflows, open issues, security alerts, PRs (open, and recently merged with
 // unticked boxes), live freshness, versions, dated triggers, skill candidates. A section that can't
 // run (e.g. no `gh api` in a cloud session) says UNAVAILABLE and the rest carry on. Lines needing
 // action start with "!".
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { today as londonToday } from '../../src/shared/format/dates.ts';
-import { checkboxes, directCommits, dueTriggers, ghJson, hoursAgo, parseCandidates, parseMainLog, parseTriggers, REPO, run, section, SITE } from './lib.ts';
+import { checkboxes, directCommits, dueTriggers, ghJson, hoursAgo, parseCandidates, parseMainLog, parseTriggers, REPO, run, section, SITE, writingRefreshCommits } from './lib.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const git = (...args: string[]) => run('git', args, ROOT).trim();
@@ -76,6 +77,12 @@ await section("main's commits", () => {
   const log = git('log', '--first-parent', '--name-only', '--format=%x1e%H%x1f%P%x1f%ae%x1f%ce%x1f%cs%x1f%s', 'origin/main');
   const commits = parseMainLog(log);
   const direct = directCommits(commits, BOOTSTRAP_COMMITS);
+  // Writing's files arrive only through the owner's merge (spec 005, FR-016): a Refresh commit there is an incident of its own.
+  const writing = writingRefreshCommits(commits);
+  if (writing.length > 0) {
+    console.log(`! MAIN CHECK: ${writing.length} Refresh commit(s) on main touched data/writing/, which only the owner's merge of a PR may change:`);
+    for (const c of writing) console.log(`!   ${c.sha.slice(0, 7)} ${c.date} ${c.subject}`);
+  }
   if (direct.length === 0) {
     console.log(`  origin/main: ${commits.length} commits, each a merged PR or a Refresh data commit.`);
     return;

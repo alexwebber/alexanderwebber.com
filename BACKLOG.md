@@ -77,6 +77,10 @@ the decisions log in `DECISIONS.md` and remove it from here.
   OpenFreeMap tiles and a worker. Could be a `_headers` file in `public/`.
 - **Favicon** (T147 review). There is none, so browsers request `/favicon.ico` and get the 404
   page. Pick one when the CV & Blog section sets the site-wide identity.
+- **Lift the professional design tokens into `src/shared/design/`** (spec 005 research.md R7, T052).
+  The CV and Writing share ten base colour tokens, light and dark, copied into `.theme-writing` and
+  pinned by `tests/unit/writing/tokens.test.ts`. Once a third professional page wants them, move them
+  to a shared professional theme, import it from both sections and retire the copy check.
 - **Check layouts against real data nightly.** Playwright only runs on PRs touching UI paths, so a
   layout check can break on bot-published data and stay unseen until the next such PR (PR #85's
   320 px overflow). Add a small overflow check at 320 px to the nightly Quality run, against the

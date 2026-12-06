@@ -1,0 +1,25 @@
+---
+// An item's *Sources:* (FR-009, FR-010; contracts/routes.md, the brief row): each cited source's title,
+// linked to its address, then its author and its date in words. The link's text names the source. One
+// per line, wrapping anywhere, so a long title or address never scrolls a narrow screen sideways.
+import { dayText } from '../domain/weeks.ts';
+import type { WritingCitedSource } from '../data/store/index.ts';
+
+interface Props {
+  sources: WritingCitedSource[];
+}
+
+const { sources } = Astro.props;
+---
+
+<p class="writing-sources-label">Sources:</p>
+<ul class="writing-sources">
+  {
+    sources.map((source) => (
+      <li>
+        <a href={source.url}>{source.title}</a>
+        <span class="writing-source-by">, {source.author}, <time datetime={source.date}>{dayText(source.date)}</time></span>
+      </li>
+    ))
+  }
+</ul>

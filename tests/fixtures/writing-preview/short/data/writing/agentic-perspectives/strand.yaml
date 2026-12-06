@@ -1,0 +1,8 @@
+title: Agentic Perspectives
+description: A made-up weekly brief on what changed for engineers building with agents.
+intro: |-
+  Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs.
+
+  A made-up team moved its agent’s review step to before the merge rather than after it. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+how_made: "Made-up words: each week an agent reads the *followed sources* below and drafts a brief. An invented lab published notes on running agents inside a sandbox with no network access. The owner edits it, writes the take and approves it before it is published."
+note: "Made-up note: an AI agent drafted this brief from the listed sources; the owner edited and approved it."

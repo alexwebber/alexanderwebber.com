@@ -1,0 +1,24 @@
+# Made up: what happened, one character over its 700.
+id: 2026-12-11
+week:
+  from: 2026-12-05
+  to: 2026-12-11
+title: "Agentic Perspectives: the week to 11 December 2026"
+summary: A made-up line saying what this week adds up to.
+items:
+  - id: review-loops
+    headline: A made-up headline Consectetur aliqua exercitation
+    happened: Ex ut amet exercitation amet exercitation eiusmod consequat ad tempor lorem elit commodo consequat ullamco sit dolore et ullamco et nostrud ipsum ex enim sed ut ex elit eiusmod sit adipiscing magna amet exercitation incididunt ut ad consequat adipiscing laboris incididunt ut dolor magna aliqua enim aliqua laboris amet magna lorem magna commodo et adipiscing laboris lorem et adipiscing minim ullamco laboris lorem exercitation nisi et commodo consectetur nostrud tempor dolore consectetur nostrud minim amet do ad tempor incididunt do dolor consectetur sed exercitation amet ut commodo tempor ex et amet sit lorem et amet do ex enim sed ut labore ea sed ut ad elit ullamco aliquip sed sit ullamco te
+    matters: Ut lorem consectetur eiusmod minim incididunt et nisi aliquip labore quis sed ea labore minim ullamco quis dolore.
+    cites:
+      - s1
+take:
+  by: owner
+  text: Tempor lorem exercitation incididunt laboris adipiscing laboris adipiscing sit aliqua ut dolor sit dolore minim nostrud exercitation lorem elit veniam quis ad exercitation dolor aliquip.
+sources:
+  - id: s1
+    title: A made-up release note
+    url: https://example.com/news/s1
+    author: Example Labs
+    date: 2026-12-08
+    from: example-labs

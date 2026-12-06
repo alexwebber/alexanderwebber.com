@@ -1,0 +1,182 @@
+generated: 2026-12-10
+sources:
+  - id: source-01
+    name: A made-up source with a very long name that goes on and on, number 1
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-1/
+    read: feed
+    checked: 2026-12-08
+  - id: source-02
+    name: Made-up source 2
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-2/
+    read: feed
+    checked: 2026-12-08
+  - id: source-03
+    name: Made-up source 3
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-3/
+    read: feed
+    checked: 2026-12-08
+  - id: source-04
+    name: Made-up source 4
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-4/
+    read: feed
+    checked: 2026-12-08
+  - id: source-05
+    name: Made-up source 5
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-5/
+    read: feed
+    checked: 2026-12-08
+  - id: source-06
+    name: A made-up source with a very long name that goes on and on, number 6
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-6/
+    read: feed
+    checked: 2026-12-08
+  - id: source-07
+    name: Made-up source 7
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-7/
+    read: feed
+    checked: 2026-12-08
+  - id: source-08
+    name: Made-up source 8
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-8/
+    read: feed
+    checked: 2026-12-08
+  - id: source-09
+    name: Made-up source 9
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-9/
+    read: feed
+    checked: 2026-12-08
+  - id: source-10
+    name: Made-up source 10
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-10/
+    read: feed
+    checked: 2026-12-08
+  - id: source-11
+    name: A made-up source with a very long name that goes on and on, number 11
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-11/
+    read: feed
+    checked: 2026-12-08
+  - id: source-12
+    name: Made-up source 12
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-12/
+    read: feed
+    checked: 2026-12-08
+  - id: source-13
+    name: Made-up source 13
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-13/
+    read: feed
+    checked: 2026-12-08
+  - id: source-14
+    name: Made-up source 14
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-14/
+    read: feed
+    checked: 2026-12-08
+  - id: source-15
+    name: Made-up source 15
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-15/
+    read: feed
+    checked: 2026-12-08
+  - id: source-16
+    name: A made-up source with a very long name that goes on and on, number 16
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-16/
+    read: feed
+    checked: 2026-12-08
+  - id: source-17
+    name: Made-up source 17
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-17/
+    read: feed
+    checked: 2026-12-08
+  - id: source-18
+    name: Made-up source 18
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-18/
+    read: feed
+    checked: 2026-12-08
+  - id: source-19
+    name: Made-up source 19
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-19/
+    read: feed
+    checked: 2026-12-08
+  - id: source-20
+    name: Made-up source 20
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-20/
+    read: feed
+    checked: 2026-12-08
+  - id: source-21
+    name: A made-up source with a very long name that goes on and on, number 21
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-21/
+    read: feed
+    checked: 2026-12-08
+  - id: source-22
+    name: Made-up source 22
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-22/
+    read: feed
+    checked: 2026-12-08
+  - id: source-23
+    name: Made-up source 23
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-23/
+    read: feed
+    checked: 2026-12-08
+  - id: source-24
+    name: Made-up source 24
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-24/
+    read: feed
+    checked: 2026-12-08
+  - id: source-25
+    name: Made-up source 25
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-25/
+    read: feed
+    checked: 2026-12-08
+  - id: source-26
+    name: A made-up source with a very long name that goes on and on, number 26
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-26/
+    read: feed
+    checked: 2026-12-08
+  - id: source-27
+    name: Made-up source 27
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-27/
+    read: feed
+    checked: 2026-12-08
+  - id: source-28
+    name: Made-up source 28
+    kind: lab-or-tool
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-28/
+    read: feed
+    checked: 2026-12-08
+  - id: source-29
+    name: Made-up source 29
+    kind: writer
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-29/
+    read: feed
+    checked: 2026-12-08
+  - id: source-30
+    name: Made-up source 30
+    kind: other
+    homepage: https://example.org/an-unbroken-homepage-path-an-unbroken-homepage-path-30/
+    read: feed
+    checked: 2026-12-08

@@ -1,0 +1,8 @@
+title: Agentic Perspectives
+description: A made-up weekly brief on what changed for engineers building with agents.
+intro: |-
+  A made-up change made the agent explain its plan before touching any file. Engineers can try this on a small repository first and measure what changes.
+
+  This matters because the cost of a wrong change grows with every step nobody reviews. None of this replaces judgement; it gives judgement better material to work with.
+how_made: "Made-up words: each week an agent reads the *followed sources* below and drafts a brief. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. The owner edits it, writes the take and approves it before it is published."
+note: "Made-up note: an AI agent drafted this brief from the listed sources; the owner edited and approved it."

@@ -3098,3 +3098,117 @@ end. Add each new decision as a dated entry at the end, as it's made.
     *what happened* and *why it matters*; Actions minutes re-estimated at about 357 a month (18% of the free
     allowance). Task numbers from T060 on moved: the settled status question (old T070) went, and the setup
     token (T060), the rehearsal (T076), the store PR's merge issue (T081) and the main check (T107) arrived.
+- **2026-12-05** — **Spec 005 slice 1a, Phases 1–2** (T001–T030, made-up text only; nothing a visitor sees
+  changes: `validate-data` and the build's first hook gain Writing's checks, which do nothing while
+  `data/writing/` doesn't exist). Choices later work builds on, none needing the owner:
+  - **`@astrojs/rss` 4.0.20**, installed exact: the registry's current release on 5 Dec (published
+    2026-12-01; 4.0.19 was 2026-06-30), MIT, from the `withastro/astro` monorepo and published by the Astro
+    core team, not deprecated, dependencies `zod`, `fast-xml-parser` and `piccolore`. Unused until T037.
+  - **Messages** are `formatIssue`'s `<file>  <entry>  field <field>: <rule>`. The entry is `item <id>` or
+    `source <id>` (a manifest entry, or a followed source in `sources.yaml`), or nothing for a file's own
+    fields; the rule is quickstart.md §2's wording after the field, with its requirement (`is the agent's
+    (FR-012): rewrite or confirm it and set by: owner`, `cites s9, not in sources (FR-009)`, `quotes from s1
+    total 31 words (limit 30; FR-011)`, `has a 13-word quoted span at line 1, column 11: declare it as a
+    quote (FR-011: …)`, `links outside the site (FR-010): a web address at line 1, column 16`). An id is
+    printed only when it has an id's form (lower-case letters, digits, hyphens); otherwise `at position N`,
+    since it could be any text. Over-budget schema messages say the length (`has 701 characters: must be
+    text of 1 to 700 characters (FR-009)`), counted in code points as ajv counts them.
+  - **A word** is a whitespace-separated run, punctuation included (`countWords` in `domain/quotes.ts`, the
+    one definition, for quotes and quoted spans alike).
+  - **A quoted span** is the text between one double quote mark (`"`, `“` or `”`) and the next, within a
+    paragraph; one left open runs to its paragraph's end, so an unclosed quote can't hide a long one. More
+    than 12 words is refused.
+  - **Outside links in prose** (`proseIssues`): any `<scheme>://` address or `mailto:`, a `www.` or `//host`
+    address, `<` followed by a letter, `/`, `!` or `?` (a tag), and a Markdown link, image or reference
+    definition whose target isn't a site path. A site path starts with one `/` not followed by `/` or `\`
+    (browsers read `/\host` as another site), with no whitespace or backslash. An address inside a refused
+    link or tag is that one finding. A bare domain name (`example.com`) isn't refused: prose never renders it
+    as a link. The rules run over every prose field and also the one-line fields (a brief's title, summary
+    and headlines; section.yaml's and strand.yaml's titles, descriptions and note), never the manifest.
+  - **`parseProse`** returns paragraphs (split on blank lines, a paragraph's line breaks as spaces) of
+    `text`, `em` and `link` nodes; a link is made only for a site path, anything else stays text.
+    `proseHtml` renders them with every piece of text and every address escaped, for Prose.astro (T033) to
+    use or copy.
+  - **WritingStore refuses whatever validateWriting refuses** (it runs `writingRules` after loading), not
+    only schema and layout errors as `CvStore` does, so `astro dev`, a preview or a page can't render an
+    agent's take either; warnings don't stop it. The build hook (`checkWritingBuild`) prints warnings through
+    Astro's logger and throws on errors.
+  - **With `section.yaml`, `strand.yaml` and `sources.yaml` are always required**, briefs or not; any other
+    file under `data/writing/` is refused (a brief's file must be `briefs/<id>.yaml`).
+  - **Budgets live in the schemas** (unlike the CV's), each field's `x-error` naming its limit. Three the data
+    model doesn't give were set generously: a followed source's name 120 characters, a cited title 300 and an
+    author 200. Section and strand intros and `how_made` have no cap. Optional lists (quotes, corrections) need
+    at least one entry when present; an item can't cite one source twice.
+  - **check-links' outbound rule** covers `dist/writing/**`: any `href` with a scheme or `//` is outbound
+    except the site's own `https://alexanderwebber.com` (the canonical link); `mailto:` counts. The allowed
+    addresses come from WritingStore over the folder holding `dist/` (`dataRoot` to change it).
+  - **The main check** has its own line for any commit by Refresh's bot that touches `data/writing/`
+    (`writingRefreshCommits`), besides `directCommits`, which flags it too.
+- **2026-12-05** — **Spec 005 slice 1a, Phase 3** (T031–T055, made-up text only; nothing a visitor sees
+  changes: a deploy build has no `/writing/` until `data/writing/section.yaml` exists). Choices later work
+  builds on, none needing the owner beyond T056's four boxes:
+  - **Markup hooks**: each item is `<section class="writing-item" data-writing-item="<id>">` with its
+    headline as `<h2 id="item-<id>">` (check-links names an outside link by it); *What happened* and *Why
+    it matters* are `<h3 class="writing-part">`; a quote is `<figure class="writing-quote"><blockquote><p>`
+    with `<figcaption>author, <cite>title</cite></figcaption>`; each source is a `<li>` in
+    `ul.writing-sources`, its title the link's text, then `, author, <time>date</time>`. The week is
+    `<p class="writing-dateline">` with two `<time>` elements joined by "to" (`weekParts` in
+    `domain/weeks.ts`). The intro's brief list has `id="briefs"`, which *All briefs* opens.
+  - **Addresses** live in `src/sections/writing/paths.ts` (`WritingPaths`: `base` and `og`); every
+    component takes them, so previews render the same markup at `/writing-preview/<state>/`. Preview share
+    images use one route, `/og/writing-preview-[image].png`, named as the real ones under the state's prefix
+    (`-<state>.png`, `-<state>-agentic-perspectives.png`, `-<state>-brief-<date>.png`).
+  - **Page titles** follow the site's pattern: `Writing · Alexander Webber`, `Agentic Perspectives ·
+    Writing · Alexander Webber`, `<brief title> · Writing · Alexander Webber`, each part from the files.
+  - **Navigation**: a two-link `<nav aria-label="Writing">` in Base's nav slot (the list and the intro,
+    named by the files' titles), with no script, since the shared Nav carries one and Writing promises none.
+  - **Share images**: Writing draws its own card (`og/card.ts`), not the shared `cardTree`, which adds the
+    site name and has no room for headlines, and `src/shared` gains nothing. Accent bar, title in Inter
+    700, and for a brief the week in Inter 400 and up to five headlines, each one line with an ellipsis,
+    marked by a small accent square; a title is a block clamped at three lines, and an unbroken word
+    breaks (the stress preview's 46-character word ran off the card until `wordBreak` was set). No site
+    name, as the CV's card.
+  - **Feed**: `@astrojs/rss` with channel *Writing*, the section's description, the list's address as the
+    channel link, each brief's `pubDate` at midnight UTC on its id.
+  - **UI labels** written here (not from the files): "What happened", "Why it matters", "Sources:", "My
+    take", "What I'm trying", "Corrections", "Previous: <week>", "Next: <week>", "All briefs", "Latest
+    brief: <date>", "How a brief is made", "Sources followed", "Labs and tool makers", "Writers", "Other
+    sources", the kind "Brief", the nav's name "Writing" and the briefs' nav name "Briefs", and the feed
+    link's title "Writing". The share image's alt text: the page's title; a brief's is "<title>: <week>,
+    with the headlines of its <n> items."
+  - **Previews**: `tests/fixtures/writing-preview/generate.ts` writes each state from hand-written made-up
+    sentences picked by a fixed seed (deterministic; a test reruns it and compares), into
+    `<state>/data/writing/`. `.gitattributes` gains `tests/fixtures/writing-preview/*/data/**/*.yaml text
+    eol=lf`: the existing `tests/fixtures/*/data/**` rule doesn't reach a level deeper.
+  - **fast-xml-parser 5.12.1**, installed exact as a dev dependency for the feed test (T043): the
+    registry's latest on 5 Dec (published 2026-11-13; monthly releases since July), MIT, already in the
+    tree at the same version through `@astrojs/rss`.
+  - **Look, from the screenshots**: a source's link is inline, so the author and date run on after a long
+    title (an `inline-block` link pushed them below it with the comma starting the line); the section's nav
+    marks the current page as the shared Nav does (text colour, bold, a 2px accent underline).
+  - **Lighthouse (mobile, T049)**, on the `SHELL_PREVIEW=1` build: the list, the intro, the `typical` brief and
+    the `stress` brief each score performance 100 and accessibility 100, LCP 0.91 s, JS 0 KB, no third-party
+    request; HTML and CSS 4.4, 4.8, 5.3 and 6.0 KB gzip (budget 60 KB).
+  - **Drills (T047, T048)**: before `section.yaml`, no `/writing/`, no feed and no share image is built. The
+    launch drill's scratch copy passes the Gate (validate-data, scan-images, check-boundaries, build,
+    check-links, scan-privacy) in 21 s and builds 10 Writing pages, the feed with 8 items and 10 share images;
+    a take `by: agent` and a web address in `matters` stop validate-data and the build with `dist/` unchanged;
+    an outside link planted in the built page stops check-links, which names the item; a phone number in a
+    brief is reported by scan-privacy at file, line and column with the text redacted.
+  - **Graduation review (T053)**, run as an attack script over a scratch copy: the store refuses `by: agent`
+    on every build path and names `take.by` without the text; a YAML alias planted in prose is reported as
+    invalid YAML without the text; `//`, `/\`, `/ x` and `javascript:` in a prose link never become links,
+    and `/../..//x/` or `/%2F%2Fx/` resolve on the site's own host; an unclosed curly quote over 12 words is
+    refused; no Writing page has a script or asks another origin. Known limits, each covered elsewhere: three
+    undeclared 12-word quoted spans in one field pass the public Gate (the private 12-word overlap check is
+    the guard, contracts/gate.md); quote text isn't prose-checked but renders as text; a brief's weekday
+    isn't checked; a followed source shows its name only, not its `checked` date. Fixed on the way: the
+    stress card's unbroken word ran off the share image, and the preview generator could repeat a
+    headline within a brief.
+  - **Cost**: implement subagents about **344k tokens** (Phases 1–2: 150 tool calls, 27 min) and about
+    **158k** (Phase 3: 146 tool calls, 16 min of its own time over three runs), about 500k for the slice
+    (004's slices 1 and 2: inline, 477k). Phase 3 stalled once (no output for 10 minutes) and stopped once
+    at the plan's 5-hour limit; resumed both times from its commits. The main conversation reran
+    `pr-ready` with the private-term file (0 matches over 7,451 lines), looked at the screenshots and
+    published them, and applied the skill gaps the runs found (`tests`, `owner-data-file`, `gate-check`,
+    `page-tests`, `preview-state`, `pr-ready`).

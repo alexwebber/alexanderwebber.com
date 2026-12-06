@@ -1,0 +1,8 @@
+title: Agentic Perspectives
+description: A made-up weekly brief on what changed for engineers building with agents.
+intro: |-
+  A made-up team moved its agent’s review step to before the merge rather than after it. It points to evaluation becoming part of the build, not a separate project.
+
+  None of this replaces judgement; it gives judgement better material to work with. The example toolkit now keeps a log of every tool call, so a reviewer can replay a session step by step.
+how_made: "Made-up words: each week an agent reads the *followed sources* below and drafts a brief. Engineers can try this on a small repository first and measure what changes. The owner edits it, writes the take and approves it before it is published."
+note: "Made-up note: an AI agent drafted this brief from the listed sources; the owner edited and approved it."

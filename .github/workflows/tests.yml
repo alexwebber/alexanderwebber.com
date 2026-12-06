@@ -1,6 +1,9 @@
 # Path-filtered test jobs on PRs (T044; adopted by the owner on 2026-10-04). They are not part of
 # the build gate: each suite runs only when the PR touches the code it covers. Full lint on every
 # change stays deferred (BACKLOG).
+#
+# Writing's content PR and every weekly draft PR change only data/writing/ (spec 005), so that folder
+# starts Vitest (the feed test reads the real files) and Playwright, as data/cv/ does for the CV.
 name: Tests
 
 on:
@@ -37,8 +40,8 @@ jobs:
           match() { printf '%s\n' "$changed" | grep -qE "$1" && echo true || echo false; }
           {
             echo "pytest=$(match '^(ingest|schemas)/')"
-            echo "vitest=$(match '^((src|schemas|scripts|tests/unit|tests/contract|tests/helpers|tests/fixtures|\.github/workflows)/|vitest\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$)')"
-            echo "playwright=$(match '^((src|public|data/(running/owner|cv)|tests/e2e|tests/a11y|tests/fixtures|tests/helpers)/|scripts/(check-links|import-cv|compare-cv)\.ts$|playwright\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$)')"
+            echo "vitest=$(match '^((src|schemas|scripts|tests/unit|tests/contract|tests/helpers|tests/fixtures|data/writing|\.github/workflows)/|vitest\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$)')"
+            echo "playwright=$(match '^((src|public|data/(running/owner|cv|writing)|tests/e2e|tests/a11y|tests/fixtures|tests/helpers)/|scripts/(check-links|import-cv|compare-cv)\.ts$|playwright\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$)')"
           } >> "$GITHUB_OUTPUT"
 
   pytest:

@@ -1,0 +1,9 @@
+# Made up: a kind outside lab-or-tool, writer and other.
+generated: 2026-12-10
+sources:
+  - id: example-labs
+    name: Aliquip ad news
+    kind: newsletter
+    homepage: https://example.com/example-labs/
+    read: feed
+    checked: 2026-12-08

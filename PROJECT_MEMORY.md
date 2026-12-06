@@ -81,9 +81,11 @@ read on demand (search it for the topic at hand); this file keeps what's next an
 - **Spec 005, Writing (2026-12-05):** tasked (`specs/005-writing/tasks.md`, 139 tasks; the analysis and
   the owner's three answers in `DECISIONS.md`; constitution **1.1.0**: an open PR may carry draft site
   text, the merge is publication). **Next, from HQ's *content* stream, two sessions side by side:**
-  - **Slice 1a, Phases 1 to 3 (T001–T058), now**, in this repository on made-up text; the PR
-    by Tue 8 Dec, nothing a visitor sees changes (byte-identical `dist/`); T058 asks the owner to merge it
-    by **Thu 10 Dec**.
+  - **Slice 1a (T001–T055) is PR #180** (5 Dec), made-up text, nothing a visitor sees changes
+    (byte-identical `dist/`); the owner merges it by **Thu 10 Dec** (T058's issue is in HQ). Four
+    keep-or-change boxes (T056): any change he asks for is made on its branch before the merge; at the
+    next session, ask any box left unticked and record each pick in `DECISIONS.md`. After the merge,
+    `/after-merge 180`.
   - **Slice 1-store, Phase 4 (T059–T081), now**, in the private `alexwebber/writing-sources`
     (created by T061, cloned to `C:\Projects\writing-sources`). At its start: the issues for the
     terms-check session (T059, due **Wed 9 Dec**, the owner watching) and `claude setup-token` (T060,
@@ -320,6 +322,17 @@ which took every entry up to then:
 - A subagent costing a recurring job put a weekly AI eval run on the owner's plan to catch a change to rules
   that need no AI to check; when a schedule is added to catch drift, ask what actually drifts and check only
   that (spec 005 tasks, 2026-12-05).
+- Satori's `lineClamp` needs `display: block`, and an unbroken word needs `wordBreak: 'break-word'`, or a
+  long title runs off a share card; only a stress state with a 50-character word showed it (spec 005
+  slice 1a, 2026-12-05).
+- A JSON Schema `x-error` replaces the message of every rule failing in its subschema: write one message
+  that covers them all (spec 005 slice 1a, 2026-12-05).
+- A long implement subagent stalled (no output for 10 minutes on one silent command) and later stopped at
+  the plan's 5-hour limit mid-phase; resumed with SendMessage it lost nothing it had committed. Briefs for
+  long slices should say: commit after each group of tasks, background long runs, keep commands short
+  (spec 005 slice 1a, 2026-12-05).
+- A background command that wraps its own `&` returns at once: watch its log, not the task (spec 005
+  slice 1a, 2026-12-05).
 
 ## Open questions
 

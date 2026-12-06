@@ -1,0 +1,14 @@
+generated: 2026-12-10
+sources:
+  - id: example-labs
+    name: Example Labs news
+    kind: lab-or-tool
+    homepage: https://example.com/labs/
+    read: feed
+    checked: 2026-12-08
+  - id: example-tools
+    name: Example Tools changelog
+    kind: lab-or-tool
+    homepage: https://example.com/tools/
+    read: feed
+    checked: 2026-12-08

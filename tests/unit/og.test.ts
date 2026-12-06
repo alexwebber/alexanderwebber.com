@@ -9,6 +9,11 @@ import { lorem } from '../helpers/journey.ts';
 import { loadCv } from '../../src/sections/cv/data/cv.ts';
 import { CV_OG_COLOURS, LAYOUT, cardStrips, cvCardTree, cvOgEndpoint, renderCvOgPng, rowHeight, titleSize } from '../../src/sections/cv/og/card.ts';
 import { PREVIEW_STATES, previewStore, type PreviewState } from '../fixtures/cv-preview/store.ts';
+import { loadWriting } from '../../src/sections/writing/data/writing.ts';
+import { weekText } from '../../src/sections/writing/domain/weeks.ts';
+import { MAX_HEADLINES, WRITING_OG_COLOURS, briefCard, pageCard, renderWritingOgPng, writingCardTree, writingOgEndpoint } from '../../src/sections/writing/og/card.ts';
+import { WRITING_PATHS, briefImage, listImage, strandImage } from '../../src/sections/writing/paths.ts';
+import { PREVIEW_STATES as WRITING_PREVIEW_STATES, previewStore as writingPreviewStore, type PreviewState as WritingPreviewState } from '../fixtures/writing-preview/store.ts';
 
 const texts = (node: unknown): string[] => {
   if (typeof node === 'string') return [node];
@@ -128,5 +133,53 @@ describe('CV share image', () => {
 
   it('refuses to build with no CV, saying where', async () => {
     await expect(cvOgEndpoint(() => undefined, '/og/cv.png')({} as never)).rejects.toThrow(/^\/og\/cv\.png was built with no CV/);
+  });
+});
+
+// Writing's share images (spec 005 T038; contracts/routes.md; FR-005, US1 scenario 3): the list's and
+// the intro's carry the page's title, a brief's its title, its week in words and up to five headlines,
+// and no other words, in the section's light colours (styles/writing.css), at 1200 x 630.
+describe('Writing share images', () => {
+  const view = (state: WritingPreviewState) => loadWriting(writingPreviewStore(state))!;
+
+  it('are named as contracts/routes.md says', () => {
+    expect(ogPath('/writing/')).toBe(listImage(WRITING_PATHS));
+    expect(ogPath('/writing/agentic-perspectives/')).toBe(strandImage(WRITING_PATHS));
+    expect(briefImage(WRITING_PATHS, '2026-12-11')).toBe('/og/writing-brief-2026-12-11.png');
+  });
+
+  it("use the section's light colours as styles/writing.css has them", () => {
+    const css = readFileSync('src/sections/writing/styles/writing.css', 'utf8');
+    const light = css.slice(css.indexOf('.theme-writing {'), css.indexOf('@media (prefers-color-scheme: dark)'));
+    const token = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`).exec(light)?.[1];
+    expect(WRITING_OG_COLOURS.page).toBe(token('color-page'));
+    expect(WRITING_OG_COLOURS.text).toBe(token('color-text'));
+    expect(WRITING_OG_COLOURS.secondary).toBe(token('color-text-secondary'));
+    expect(WRITING_OG_COLOURS.accent).toBe(token('color-accent'));
+  });
+
+  it('a page card carries its title and no other words', () => {
+    expect(texts(writingCardTree(pageCard('Agentic Perspectives')))).toEqual(['Agentic Perspectives']);
+  });
+
+  it.each(WRITING_PREVIEW_STATES)("%s: each brief's card carries its title, week and headlines, nothing else", (state) => {
+    for (const { brief } of view(state).briefs) {
+      expect(texts(writingCardTree(briefCard(brief)))).toEqual([brief.title, weekText(brief.week), ...brief.items.map((i) => i.headline)]);
+    }
+  });
+
+  it('shows at most five headlines', () => {
+    const brief = view('typical').briefs[0]!.brief;
+    const items = Array.from({ length: 7 }, (_, n) => ({ ...brief.items[0]!, headline: `A made-up headline ${n}` }));
+    expect(briefCard({ ...brief, items } as never).headlines).toHaveLength(MAX_HEADLINES);
+  });
+
+  it.each(['typical', 'stress'] as const)("%s: the latest brief's card renders a 1200 x 630 PNG", async (state) => {
+    const meta = await sharp(await renderWritingOgPng(briefCard(view(state).briefs[0]!.brief))).metadata();
+    expect([meta.width, meta.height]).toEqual([OG_WIDTH, OG_HEIGHT]);
+  });
+
+  it('refuses to build with no Writing, saying where', async () => {
+    await expect(writingOgEndpoint(() => undefined, '/og/writing.png')({} as never)).rejects.toThrow(/^\/og\/writing\.png was built with no Writing/);
   });
 });

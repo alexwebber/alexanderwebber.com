@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alexanderwebber.com/schemas/writing/sources.schema.json",
+  "title": "WritingSources",
+  "description": "data/writing/agentic-perspectives/sources.yaml: the followed sources, the public projection of the private allowlist, written by its projection script, never typed (specs/005-writing/data-model.md, Followed source; FR-023). Unique ids are checked by validate.ts. Messages never quote a value (contracts/content-files.md, Messages).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated", "sources"],
+  "properties": {
+    "generated": {
+      "description": "The date the projection was written.",
+      "$ref": "../defs.schema.json#/$defs/date"
+    },
+    "sources": {
+      "description": "Every active or stale allowlist source whose terms allow it, in the projection's order.",
+      "type": "array",
+      "minItems": 1,
+      "x-error": "must list at least one source",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "kind", "homepage", "read", "checked"],
+        "properties": {
+          "id": {
+            "description": "The allowlist's id: lower-case letters, digits and hyphens, never changed.",
+            "$ref": "../defs.schema.json#/$defs/slug"
+          },
+          "name": {
+            "description": "The source's name as readers know it: one line.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+            "x-error": "must be one line of 1 to 120 characters, not starting or ending with spaces"
+          },
+          "kind": {
+            "description": "lab-or-tool, writer or other (FR-023).",
+            "enum": ["lab-or-tool", "writer", "other"],
+            "x-error": "must be lab-or-tool, writer or other"
+          },
+          "homepage": {
+            "description": "The https: address of the source's own page.",
+            "type": "string",
+            "pattern": "^https://[^\\s/]+(?:/\\S*)?$",
+            "x-error": "must be https (an address starting https://)"
+          },
+          "read": {
+            "description": "How the source is read: feed, feed+page, page-list or releases.",
+            "enum": ["feed", "feed+page", "page-list", "releases"],
+            "x-error": "must be feed, feed+page, page-list or releases"
+          },
+          "checked": {
+            "description": "The date the source's terms were last checked (FR-023).",
+            "$ref": "../defs.schema.json#/$defs/date"
+          }
+        }
+      }
+    }
+  }
+}

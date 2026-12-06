@@ -1,0 +1,72 @@
+---
+// A brief's page (spec 005 T034; contracts/routes.md, the brief row; FR-008 to FR-015): Base with
+// Writing's theme as an article, its title and summary as the page's title and description, its own
+// share image; the title as the <h1>, the week as two <time> elements joined by "to", the summary,
+// the items, *My take*, the optional *What I'm trying*, the strand's note, any corrections dated,
+// then previous, next and *All briefs*. The take and the note are always shown (FR-012, FR-013).
+// No client script (FR-006).
+import Base from '../../../shared/layout/Base.astro';
+import { dayText, weekParts, weekText } from '../domain/weeks.ts';
+import type { BriefView, WritingView } from '../data/writing.ts';
+import { briefImage, type WritingPaths, WRITING_PATHS } from '../paths.ts';
+import BriefItem from './BriefItem.astro';
+import BriefNav from './BriefNav.astro';
+import Note from './Note.astro';
+import Prose from './Prose.astro';
+import Take from './Take.astro';
+import WritingHead from './WritingHead.astro';
+import WritingNav from './WritingNav.astro';
+import { pageTitle } from './titles.ts';
+import '../styles/writing.css';
+
+interface Props {
+  view: WritingView;
+  brief: BriefView;
+  paths?: WritingPaths;
+}
+
+const { view, brief: briefView, paths = WRITING_PATHS } = Astro.props;
+const { brief, previous, next, cited } = briefView;
+const [from, to] = weekParts(brief.week);
+const items = brief.items.length;
+const imageAlt = `${brief.title}: ${weekText(brief.week)}, with the headlines of its ${items === 1 ? 'one item' : `${items} items`}.`;
+---
+
+<Base title={pageTitle(brief.title, view.section.title)} description={brief.summary} image={briefImage(paths, brief.id)} imageAlt={imageAlt} type="article" theme="theme-writing">
+  <Fragment slot="head"><WritingHead paths={paths} /></Fragment>
+  <WritingNav slot="nav" view={view} paths={paths} current="brief" />
+  <article class="writing writing-brief">
+    <header class="writing-brief-head">
+      <h1>{brief.title}</h1>
+      <p class="writing-dateline"><time datetime={brief.week.from}>{from}</time> to <time datetime={brief.week.to}>{to}</time></p>
+      <p class="writing-lede">{brief.summary}</p>
+    </header>
+    {brief.items.map((item) => <BriefItem item={item} cited={cited} />)}
+    <Take take={brief.take} />
+    {
+      brief.trying && (
+        <section class="writing-trying">
+          <h2>What I'm trying</h2>
+          <Prose text={brief.trying} />
+        </section>
+      )
+    }
+    <Note note={view.strand.note} />
+    {
+      brief.corrections && (
+        <section class="writing-corrections">
+          <h2>Corrections</h2>
+          <ul>
+            {brief.corrections.map((correction) => (
+              <li>
+                <p class="writing-meta"><time datetime={correction.date}>{dayText(correction.date)}</time></p>
+                <Prose text={correction.text} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <BriefNav previous={previous} next={next} paths={paths} />
+  </article>
+</Base>

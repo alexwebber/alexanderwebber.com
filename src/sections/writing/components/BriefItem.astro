@@ -1,0 +1,40 @@
+---
+// One item of a brief (FR-008, FR-009, FR-011; contracts/routes.md, the brief row): the headline as an
+// <h2 id="item-<id>">, what happened, why it matters, each quote as a <blockquote> with its source,
+// then its sources. The item's element carries data-writing-item="<id>", so check-links names a bad
+// outside link by its item, never its text (contracts/gate.md *Messages*).
+import type { WritingCitedSource, WritingItem } from '../data/store/index.ts';
+import Prose from './Prose.astro';
+import SourceList from './SourceList.astro';
+
+interface Props {
+  item: WritingItem;
+  cited: ReadonlyMap<string, WritingCitedSource>;
+}
+
+const { item, cited } = Astro.props;
+// The Gate guarantees every cite and quote source is in the manifest (check-brief.ts).
+const sources = item.cites.map((id) => cited.get(id)!);
+---
+
+<section class="writing-item" data-writing-item={item.id}>
+  <h2 id={`item-${item.id}`}>{item.headline}</h2>
+  <h3 class="writing-part">What happened</h3>
+  <Prose text={item.happened} />
+  <h3 class="writing-part">Why it matters</h3>
+  <Prose text={item.matters} />
+  {
+    item.quotes?.map((quote) => {
+      const source = cited.get(quote.source)!;
+      return (
+        <figure class="writing-quote">
+          <blockquote>
+            <p>{quote.text}</p>
+          </blockquote>
+          <figcaption>{source.author}, <cite>{source.title}</cite></figcaption>
+        </figure>
+      );
+    })
+  }
+  <SourceList sources={sources} />
+</section>

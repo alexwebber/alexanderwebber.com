@@ -1,0 +1,32 @@
+---
+// Writing's own navigation, in Base's nav slot beside the site name: the list and the strand's intro,
+// named by their titles, the current one marked. Two links and no script (FR-006: no client script on a
+// Writing page), so it never needs the shared Nav's sideways scrolling.
+import type { WritingView } from '../data/writing.ts';
+import { listPath, strandPath, type WritingPaths } from '../paths.ts';
+
+interface Props {
+  view: Pick<WritingView, 'section' | 'strand'>;
+  paths: WritingPaths;
+  /** The page this is: `page` for the link's own page, `true` for a page under it (a brief). */
+  current: 'list' | 'strand' | 'brief';
+}
+
+const { view, paths, current } = Astro.props;
+const items = [
+  { href: listPath(paths), label: view.section.title, current: current === 'list' ? 'page' : undefined },
+  { href: strandPath(paths), label: view.strand.title, current: current === 'strand' ? 'page' : current === 'brief' ? 'true' : undefined },
+] as const;
+---
+
+<nav class="writing-nav" aria-label="Writing">
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} aria-current={item.current}>{item.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

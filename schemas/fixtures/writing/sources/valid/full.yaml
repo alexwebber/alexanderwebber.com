@@ -1,0 +1,27 @@
+# Made up: every kind and every way of reading.
+generated: 2026-12-10
+sources:
+  - id: example-labs
+    name: Aliquip ad news
+    kind: lab-or-tool
+    homepage: https://example.com/example-labs/
+    read: feed
+    checked: 2026-12-08
+  - id: a-writer
+    name: A. Writer
+    kind: writer
+    homepage: https://example.org/
+    read: feed+page
+    checked: 2026-12-08
+  - id: example-tools
+    name: Dolore sit news
+    kind: lab-or-tool
+    homepage: https://example.com/tools/releases
+    read: releases
+    checked: 2026-12-08
+  - id: example-digest
+    name: Sit ad news
+    kind: other
+    homepage: https://example.org/digest/
+    read: page-list
+    checked: 2026-12-08

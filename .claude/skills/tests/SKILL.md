@@ -34,6 +34,10 @@ II(a)). Playwright page tests have their own skill, `page-tests`.
 - `cv.ts` (spec 004): made-up CV exports (`exportItem`, `exportPage`, `smallExport`, `smallPdfs`),
   `writeExport` for the import, `writeCv` to write `data/cv/` approved but unchecked (to plant one
   problem), and `minimalPdf` for a small valid PDF with chosen text and metadata.
+- `writing.ts` (spec 005): made-up Writing files (`section`, `strand`, `sources`, `followed`, `brief`,
+  `item`, `cited`, `writingFiles`), `writeWriting(root, files)` and `withSentinel(files, word)` for
+  the no-quoting test; the section's own pieces are `WRITING_SCHEMAS`, `WritingStore`,
+  `validateWriting` and `checkBrief`. Previews: `tests/fixtures/writing-preview/store.ts`.
 - `stripTags` (`html.ts`) to assert on rendered text; `a11y.ts` for axe in Playwright.
 
 ## Rules
@@ -57,7 +61,7 @@ II(a)). Playwright page tests have their own skill, `page-tests`.
 
 ## Running them
 
-- `npm test` (runs `gen-types` first); one file: `npx vitest run tests/unit/<file>.test.ts`.
+- `npm test` (runs `gen-types` first); one file: `npm test -- tests/unit/<file>.test.ts` (`npx vitest run` fails on a lower-case drive letter, which `scripts/process/vitest.ts` exists to work around: spec 005 slice 1a).
 - `cd ingest; uv run pytest` when `schemas/` or `ingest/` changed.
 - `node scripts/process/pr-ready.ts` runs the touched files' tests; the PR's checks run the full
   suites. `--suites` runs them here, for what CI can't cover (`/pr-ready` says when).

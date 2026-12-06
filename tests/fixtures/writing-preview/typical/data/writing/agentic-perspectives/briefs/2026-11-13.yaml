@@ -1,0 +1,54 @@
+id: 2026-11-13
+week:
+  from: 2026-11-07
+  to: 2026-11-13
+title: "Agentic Perspectives: the week to 13 November 2026"
+summary: An invented week of release notes, survey results and one useful pattern to copy.
+items:
+  - id: item-1
+    headline: A made-up team moves the review step before the merge
+    happened: It points to evaluation becoming part of the build, not a separate project. None of this replaces judgement; it gives judgement better material to work with.
+    matters: The trade-off is speed against the time it takes to read and trust each result. A made-up team moved its agent’s review step to before the merge rather than after it.
+    cites:
+      - s1
+      - s4
+  - id: item-2
+    headline: The example toolkit logs every tool call for replay
+    happened: "It points to evaluation becoming part of the build, not a separate project. The pattern is worth copying: make the safe path the default, and the risky one deliberate."
+    matters: The trade-off is speed against the time it takes to read and trust each result. Engineers can try this on a small repository first and measure what changes.
+    cites:
+      - s2
+  - id: item-3
+    headline: An invented lab runs agents with no network access
+    happened: A made-up survey of teams found that most still read every line an agent writes before shipping it. Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial.
+    matters: One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs. An imaginary engineering blog compared two ways of giving agents access to a repository.
+    cites:
+      - s3
+take:
+  by: owner
+  text: Made-up take. An invented lab published notes on running agents inside a sandbox with no network access. It suggests the useful unit of work is a change a person can read in one sitting. For teams building with agents, the review step is where trust is earned or lost.
+sources:
+  - id: s1
+    title: A made-up essay on review loops
+    url: https://example.com/example-labs/2026-11-13-s1
+    author: Example Labs
+    date: 2026-11-13
+    from: example-labs
+  - id: s2
+    title: A made-up survey write-up
+    url: https://example.com/example-tools/2026-11-13-s2
+    author: Example Labs
+    date: 2026-11-12
+    from: example-tools
+  - id: s3
+    title: A made-up essay on review loops
+    url: https://example.com/a-writer/2026-11-13-s3
+    author: A. Writer
+    date: 2026-11-11
+    from: a-writer
+  - id: s4
+    title: A made-up survey write-up
+    url: https://example.com/b-writer/2026-11-13-s4
+    author: B. Writer
+    date: 2026-11-10
+    from: b-writer

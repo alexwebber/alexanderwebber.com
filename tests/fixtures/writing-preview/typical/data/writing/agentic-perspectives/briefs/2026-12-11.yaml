@@ -1,0 +1,79 @@
+id: 2026-12-11
+week:
+  from: 2026-12-05
+  to: 2026-12-11
+title: "Agentic Perspectives: the week to 11 December 2026"
+summary: "A made-up summary: evaluation joins the build and reviews get easier to read."
+items:
+  - id: item-1
+    headline: Testing prompts like code, with fixtures and diffs
+    happened: "The pattern is worth copying: make the safe path the default, and the risky one deliberate. It suggests the useful unit of work is a change a person can read in one sitting."
+    matters: The example runner added a limit on how many turns an agent may take before it stops and asks. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+    cites:
+      - s1
+      - s6
+  - id: item-2
+    headline: One large agent split into three small ones
+    happened: None of this replaces judgement; it gives judgement better material to work with. It suggests the useful unit of work is a change a person can read in one sitting.
+    matters: For teams building with agents, the review step is where trust is earned or lost. The example editor plug-in now shows which lines came from an agent and which from a person.
+    cites:
+      - s2
+  - id: item-3
+    headline: Showing which lines came from an agent
+    happened: An invented lab published notes on running agents inside a sandbox with no network access. The trade-off is speed against the time it takes to read and trust each result.
+    matters: An imaginary engineering blog compared two ways of giving agents access to a repository. This matters because the cost of a wrong change grows with every step nobody reviews.
+    cites:
+      - s3
+  - id: item-4
+    headline: Two ways to give agents a repository, compared
+    happened: Smaller tasks with clear checks still beat long open-ended sessions in every made-up trial. One fictional team wrote up how they test prompts the way they test code, with fixtures and diffs.
+    matters: A made-up team moved its agent’s review step to before the merge rather than after it. The example editor plug-in now shows which lines came from an agent and which from a person.
+    cites:
+      - s4
+  - id: item-5
+    headline: Agents that explain the plan before editing
+    happened: A made-up release split one large agent into three small ones, each with a single job. A made-up change made the agent explain its plan before touching any file.
+    matters: Engineers can try this on a small repository first and measure what changes. The example editor plug-in now shows which lines came from an agent and which from a person.
+    cites:
+      - s5
+take:
+  by: owner
+  text: Made-up take. A made-up change made the agent explain its plan before touching any file. A made-up team moved its agent’s review step to before the merge rather than after it. It is a reminder that tools & tests shape how agents behave as much as prompts do.
+sources:
+  - id: s1
+    title: A made-up changelog entry
+    url: https://example.com/example-labs/2026-12-11-s1
+    author: Example Labs
+    date: 2026-12-11
+    from: example-labs
+  - id: s2
+    title: A made-up conference talk summary
+    url: https://example.com/example-tools/2026-12-11-s2
+    author: Example Labs
+    date: 2026-12-10
+    from: example-tools
+  - id: s3
+    title: A made-up engineering blog post
+    url: https://example.com/a-writer/2026-12-11-s3
+    author: A. Writer
+    date: 2026-12-09
+    from: a-writer
+  - id: s4
+    title: A made-up essay on review loops
+    url: https://example.com/b-writer/2026-12-11-s4
+    author: B. Writer
+    date: 2026-12-08
+    from: b-writer
+  - id: s5
+    title: A made-up survey write-up
+    url: https://example.com/hand-in/2026-12-11-s5
+    author: Example Labs
+    date: 2026-12-07
+    from: hand-in
+  - id: s6
+    title: A made-up release note
+    url: https://example.com/example-labs/2026-12-11-s6
+    author: Example Labs
+    date: 2026-12-06
+    from: example-labs
+trying: "Made-up line: A made-up release split one large agent into three small ones, each with a single job."
