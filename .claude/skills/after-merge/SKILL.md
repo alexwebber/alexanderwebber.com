@@ -11,6 +11,8 @@ description: After one of this project's PRs merges, check its boxes and checks,
      `=<text>` set to a phrase the change put on the page. Without `--live` it checks `/` and
      `/running/`.
    - `--timeout=<minutes>` (default 30) limits the wait.
+   - From Git Bash, prefix `MSYS_NO_PATHCONV=1` (or use PowerShell): Git Bash rewrites `/running/`
+     into a Windows path, and the script refuses it.
 2. When it finishes, act on each `!` line:
    - **Unticked boxes**: ask the owner now, or record that they answered in a comment.
    - **The PR's checks or the Gate weren't green**: find out why (`gh run view <id> --log-failed`).
