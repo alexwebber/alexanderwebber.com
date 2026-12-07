@@ -3239,3 +3239,9 @@ end. Add each new decision as a dated entry at the end, as it's made.
   published, so MapLibre 6.21.0 is first seen with the first result. **`after-merge.ts` now refuses a
   `--live` path that doesn't start with `/`:** run from Git Bash, `--live=/running/races/` reached the
   script as `C:/Program Files/Git/running/races/` and the live check failed as ENOTFOUND, which read as DNS.
+- **2026-12-06** — **#182 live** (merged 09:04 UTC): `/after-merge 182`, run from PowerShell: 10 checks, `main`'s Gate
+  and deploy green, `/` and `/running/` 200. Nothing a visitor sees changed.
+- **2026-12-07** — **Garmin's readings of 7 Dec** (`manual-metrics.yaml`, new dated entries; the earlier ones
+  stay as the trend): race predictions 5k 19:03, 10k 39:57, half 1:28:01, marathon 3:10:29; training status
+  productive, as on 6 Nov. The 10k prediction is now under its goal's 40 minutes; goals are still achieved
+  only by a run, never by a prediction.
