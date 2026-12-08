@@ -3245,3 +3245,25 @@ end. Add each new decision as a dated entry at the end, as it's made.
   stay as the trend): race predictions 5k 19:03, 10k 39:57, half 1:28:01, marathon 3:10:29; training status
   productive, as on 6 Nov. The 10k prediction is now under its goal's 40 minutes; goals are still achieved
   only by a run, never by a prediction.
+- **2026-12-08** — **#180 live** (spec 005 slice 1a, merged 6 Dec 08:20 UTC): T056's four boxes all **kept as
+  recommended**, ticked by the owner on the PR: (a) the brief page's order, (b) the list and the intro with the
+  followed sources by kind, (c) the CV's colours and fonts with the section nav, (d) the share image without the
+  site name. `/after-merge 180`: 11 checks green, `main`'s Gate and deploy green for the merge commit, `/` and
+  `/running/` 200. Nothing a visitor sees changed: `/writing/` is built only once `section.yaml` arrives with the
+  content PR (slice 1b).
+- **2026-12-08** — **The unit suite's race fixed** (found 6 Dec): `generate.ts` takes `--out=<folder>`, and
+  `validate.test.ts` checks that it reproduces the committed previews by generating into a temporary folder,
+  so no test rewrites the tree `og.test.ts`, `feed.test.ts` and `page.test.ts` read. A changed fixture still
+  fails the test (checked by planting a line). `scratch-site.test.ts` gives the site copy and the gate runs,
+  which spawn `npm run` steps, 60 s instead of vitest's 5 s default. The full unit suite passed (1,956 tests,
+  38 s), then the nine affected files four times running.
+- **2026-12-08** — **Writing's words approved early** (T086, T089's words; owner decision 4 had them on Sat 12 Dec
+  with his brief edits): asked whether to do them now, the owner picked now (recommended), to leave Saturday for
+  the brief and his take. Two in-chat rounds with previews, every pick the recommended option: the note on every
+  brief (first person, 130 characters); `/writing/`'s title, description and intro, which links the strand and
+  says his own posts will join it; the strand's title, description and intro; *How a brief is made* in three
+  paragraphs (collect, draft, approve), naming the fetcher (owner decision 6), with no source count so the terms
+  check can't make it wrong; the home page's Writing line and a description that no longer says the blog is
+  coming; and the UI labels as built in slice 1a. Committed exactly on `005-writing-slice1b` (the content PR's
+  branch); the site's validator passed them. Nothing was reworded, so `VOICE.md` gains no lesson from them yet:
+  T090 looks at the brief's edits.
