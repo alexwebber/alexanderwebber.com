@@ -1,0 +1,11 @@
+title: Agentic Perspectives
+description: "A weekly brief on where agentic software engineering is heading: three to five items from labs, tool makers and writers, with Alexander Webber's take."
+intro: |-
+  A short weekly brief on where thinking about agentic software engineering is heading. Each one picks three to five things from the week, says what happened and why it matters to engineers building with agents, and links to the sources. It's about a five-minute read, and it ends with my take.
+how_made: |-
+  A script with no AI in it collects new posts from the sources below and keeps them privately: the articles stay with their authors, and only summaries and short quotes appear here. It reads a source only if its terms allow automated reading and summarising, and a page only if its robots.txt allows both the script and Anthropic's crawlers. It identifies itself as AgenticPerspectivesFetcher, with a link back to this page. I can also hand in pieces I've read elsewhere.
+
+  Each Friday, an AI agent (Claude) reads that week's posts and drafts the brief: what happened, why it matters, short quotes (never more than 30 words from one source) and links to the sources. It has no web access, works only from what the script collected, and proposes a take for me to rewrite.
+
+  I edit the draft, write the take in my own words and approve it. Nothing is published until I have, and every brief says so in a note at the end.
+note: An AI agent drafted this brief from the sources linked above. I edited it, wrote the take and approved it before it was published.
