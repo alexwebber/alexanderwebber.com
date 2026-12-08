@@ -81,11 +81,8 @@ read on demand (search it for the topic at hand); this file keeps what's next an
 - **Spec 005, Writing (2026-12-05):** tasked (`specs/005-writing/tasks.md`, 139 tasks; the analysis and
   the owner's three answers in `DECISIONS.md`; constitution **1.1.0**: an open PR may carry draft site
   text, the merge is publication). **Next, from HQ's *content* stream, two sessions side by side:**
-  - **Slice 1a (T001–T055) is PR #180** (5 Dec), made-up text, nothing a visitor sees changes
-    (byte-identical `dist/`); the owner merges it by **Thu 10 Dec** (T058's issue is in HQ). Four
-    keep-or-change boxes (T056): any change he asks for is made on its branch before the merge; at the
-    next session, ask any box left unticked and record each pick in `DECISIONS.md`. After the merge,
-    `/after-merge 180`.
+  - **Slice 1a (T001–T055) is merged and live** (#180, 6 Dec; nothing a visitor sees changed): all four
+    boxes kept as recommended (`DECISIONS.md`, 8 Dec), `/after-merge 180` green.
   - **Slice 1-store, Phase 4 (T059–T081), now**, in the private `alexwebber/writing-sources`
     (created by T061, cloned to `C:\Projects\writing-sources`). At its start: the issues for the
     terms-check session (T059, due **Wed 9 Dec**, the owner watching) and `claude setup-token` (T060,

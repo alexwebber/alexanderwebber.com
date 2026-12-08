@@ -11,16 +11,20 @@ import { copySite, GATE_STEPS, REPO, runGate, scratchRepo, snapshotDist } from '
 
 let root: string;
 
+// The gate steps spawn npm runs over a full copy of the site: vitest's 5 s default timed out on the
+// owner's laptop under a full parallel run (DECISIONS.md, 6 Dec), so the copy and the runs get a minute.
+const SLOW = 60_000;
+
 beforeAll(() => {
   root = join(mkdtempSync(join(tmpdir(), 'aw-scratch-')), 'site');
   copySite(root);
-});
+}, SLOW);
 
 afterAll(() => {
   if (root) rmSync(join(root, '..'), { recursive: true, force: true });
 });
 
-describe('runGate', () => {
+describe('runGate', { timeout: SLOW }, () => {
   it('runs the gate action’s checks, in its order (all but gen-types, which the copy shares)', () => {
     const action = readFileSync(join(REPO, '.github/actions/gate/action.yml'), 'utf8');
     const steps = [...action.matchAll(/npm run ([\w-]+)/g)].map((m) => m[1]).filter((name) => name !== 'gen-types');
