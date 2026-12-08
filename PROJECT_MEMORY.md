@@ -83,6 +83,11 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   text, the merge is publication). **Next, from HQ's *content* stream, two sessions side by side:**
   - **Slice 1a (T001–T055) is merged and live** (#180, 6 Dec; nothing a visitor sees changed): all four
     boxes kept as recommended (`DECISIONS.md`, 8 Dec), `/after-merge 180` green.
+  - **The words are approved** (T086, T089's words, 8 Dec, brought forward by the owner's pick): the
+    section's and strand's files, the note and the home page's line are committed exactly on
+    `005-writing-slice1b`, the content PR's branch (no PR yet), and the UI labels stay as built. Friday
+    builds the PR on that branch (rebased on `main`), adding the brief and `sources.yaml`; T082's issue
+    says the words are done, so Saturday is his edits and take only.
   - **Slice 1-store, Phase 4 (T059–T081), now**, in the private `alexwebber/writing-sources`
     (created by T061, cloned to `C:\Projects\writing-sources`). At its start: the issues for the
     terms-check session (T059, due **Wed 9 Dec**, the owner watching) and `claude setup-token` (T060,

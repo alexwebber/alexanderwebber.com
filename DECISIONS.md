@@ -3257,3 +3257,13 @@ end. Add each new decision as a dated entry at the end, as it's made.
   fails the test (checked by planting a line). `scratch-site.test.ts` gives the site copy and the gate runs,
   which spawn `npm run` steps, 60 s instead of vitest's 5 s default. The full unit suite passed (1,956 tests,
   38 s), then the nine affected files four times running.
+- **2026-12-08** — **Writing's words approved early** (T086, T089's words; owner decision 4 had them on Sat 12 Dec
+  with his brief edits): asked whether to do them now, the owner picked now (recommended), to leave Saturday for
+  the brief and his take. Two in-chat rounds with previews, every pick the recommended option: the note on every
+  brief (first person, 130 characters); `/writing/`'s title, description and intro, which links the strand and
+  says his own posts will join it; the strand's title, description and intro; *How a brief is made* in three
+  paragraphs (collect, draft, approve), naming the fetcher (owner decision 6), with no source count so the terms
+  check can't make it wrong; the home page's Writing line and a description that no longer says the blog is
+  coming; and the UI labels as built in slice 1a. Committed exactly on `005-writing-slice1b` (the content PR's
+  branch); the site's validator passed them. Nothing was reworded, so `VOICE.md` gains no lesson from them yet:
+  T090 looks at the brief's edits.
