@@ -3245,9 +3245,18 @@ end. Add each new decision as a dated entry at the end, as it's made.
   stay as the trend): race predictions 5k 19:03, 10k 39:57, half 1:28:01, marathon 3:10:29; training status
   productive, as on 6 Nov. The 10k prediction is now under its goal's 40 minutes; goals are still achieved
   only by a run, never by a prediction.
+- **2026-12-08** — **#183 live** (merged 09:34 UTC): `/after-merge 183`, run from PowerShell: 11 checks, `main`'s Gate
+  and deploy green, `/running/health/` and `/running/` 200. The health and goals pages show Garmin's readings of 7 Dec.
+- **2026-12-08** — **unpdf 2.2.3 → 3.0.0** (7 Dec, MIT, unjs; 0 open issues on GitHub that day). Its one breaking
+  change is that `unpdf/pdfjs` no longer exports PDF.js's viewer layers (`TextLayer`, `AnnotationLayer` and the
+  like); the site imports only `extractText`, `getDocumentProxy` and `getMeta` from `unpdf`. Two behaviour changes
+  checked against `src/sections/cv/pdf.ts`: passing the same `Uint8Array` twice now rejects (`readPdf` already hands
+  PDF.js a copy and reuses one document proxy for the text and the metadata), and a PDF that fails to open no
+  longer stays in memory (the unreadable-file case). Adopted now rather than after the CV's slice 7, so that slice
+  builds on the current version. `tests/unit/cv-pdf.test.ts` passes (10 tests), `npm audit --omit=dev` 0.
 - **2026-12-09** — **`readPdf` copies the caller's bytes with `new Uint8Array(bytes)`, not `bytes.slice()`.** On a
   Node `Buffer` (what `readFileSync` gives) `slice()` is a view, and PDF.js takes over the memory it is
   handed: the career export's plain CV (137 KB) came out of `import-cv` as 0 bytes, with its size and approval
   hash taken from the emptied buffer, and `validate-data` then refused it as unreadable. A file under 4 KB
   shares Node's pool, which PDF.js can't take over, so the 1.5 KB fixtures never showed it; the new test uses a
-  PDF over 8 KB and fails without the fix. unpdf 3.0 (#185) relies on the same copy.
+  PDF over 8 KB and fails without the fix. unpdf 3.0 (#185, merged first) assumed the same copy; the tests pass on 3.0.
