@@ -333,6 +333,14 @@ which took every entry up to then:
   (spec 005 slice 1a, 2026-12-05).
 - A background command that wraps its own `&` returns at once: watch its log, not the task (spec 005
   slice 1a, 2026-12-05).
+- `Buffer.prototype.slice()` is a view, not a copy, so it can't protect bytes PDF.js takes over: the
+  real 137 KB CV came out of `import-cv` as 0 bytes. Tests missed it because Node puts files under 4 KB in
+  its shared 8 KB pool, which PDF.js can't take over; every fixture PDF was 1.5 KB. Copy with `new
+  Uint8Array(bytes)`, and test a buffer-handling path with a file over 4 KB (spec 004 slice 7, 2026-12-09).
+- Local Vitest's "failed to find the runner" (every file, since slice 3) comes from a lower-case drive
+  letter in the working directory (`c:\Projects\...`, which Git Bash's `cd /c/...` gives): run from
+  `C:\Projects\...` (`cd C:/Projects/...` in Git Bash, or PowerShell) and the suites run (spec 004
+  slice 7, 2026-12-09).
 
 ## Open questions
 

@@ -3264,3 +3264,9 @@ end. Add each new decision as a dated entry at the end, as it's made.
   `implement-brief` and `graduation-review`, new tips (Cloudflare, GitHub Actions, shell, SvelteKit, secrets and
   others), and `stop-dev-server.ps1`, which stops a `wrangler dev` or Vite server by its port. The rest is version
   stamps.
+- **2026-12-09** — **`readPdf` copies the caller's bytes with `new Uint8Array(bytes)`, not `bytes.slice()`.** On a
+  Node `Buffer` (what `readFileSync` gives) `slice()` is a view, and PDF.js takes over the memory it is
+  handed: the career export's plain CV (137 KB) came out of `import-cv` as 0 bytes, with its size and approval
+  hash taken from the emptied buffer, and `validate-data` then refused it as unreadable. A file under 4 KB
+  shares Node's pool, which PDF.js can't take over, so the 1.5 KB fixtures never showed it; the new test uses a
+  PDF over 8 KB and fails without the fix. unpdf 3.0 (#185, merged first) assumed the same copy; the tests pass on 3.0.

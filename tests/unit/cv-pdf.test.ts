@@ -93,4 +93,21 @@ describe('unpdf on the made-up plain CV (quickstart.md §6)', () => {
     writeFileSync(join(repo.root, 'copy.pdf'), plain);
     expect(await readPdf(new Uint8Array(readFileSync(join(repo.root, 'copy.pdf'))))).toEqual(read);
   });
+
+  it('leaves a Node Buffer whole, as readFileSync gives it, so import-cv writes the PDF it read', async () => {
+    // A file over 4 KB gets a Buffer of its own memory, which PDF.js takes over (a smaller one shares
+    // Node's pool, which it can't, so the 1.5 KB fixtures never showed it). Buffer.slice() is a view,
+    // not a copy: the real 137 KB CV was emptied, and import-cv wrote it as 0 bytes (9 Dec).
+    const large = minimalPdf({ text: `A made-up CV${' lorem ipsum'.repeat(800)}` });
+    expect(large.byteLength).toBeGreaterThan(8192);
+    writeFileSync(join(repo.root, 'large.pdf'), large);
+    const buffer = readFileSync(join(repo.root, 'large.pdf'));
+    expect(await readPdf(buffer)).toBeDefined();
+    expect(buffer.equals(large)).toBe(true);
+
+    const from = writeExport(join(repo.root, 'export'), smallExport(), { ...smallPdfs(), 'pdfs/alexander-webber-cv.pdf': large });
+    expect((await importCv({ from, rulesChecked: '2026-12-01', root: repo.root })).ok).toBe(true);
+    expect(readFileSync(join(repo.root, PLAIN)).equals(large)).toBe(true);
+    expect(await validateCvPdfs(repo.root)).toEqual([]);
+  });
 });
