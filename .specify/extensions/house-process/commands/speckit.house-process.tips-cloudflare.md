@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, least-privilege CI deploy tokens, and D1 batches in place of transactions. Read before DNS, Workers, R2 or Cloudflare token work."
+description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, least-privilege CI deploy tokens, D1 batches in place of transactions, D1 guard rows, remote D1 under wrangler dev, native Temporal, a Worker's frozen clock, wrangler login from an agent, and preview deployments' sign-in and AI key. Read before DNS, Workers, R2 or Cloudflare token work."
 ---
 
 # Agent tips: Cloudflare
@@ -41,3 +41,35 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **D1 rejects transaction statements.** Interactive `BEGIN`/`COMMIT` is refused; a `batch()` of
   prepared statements runs as one SQLite transaction, and none of it takes effect if one fails.
   Write each multi-step change as one batch (D1 Worker API docs, read 2026-12-05).
+- **A guard row makes a D1 batch refuse a change made from out-of-date data.** A table
+  `write_guards (expected, actual, CHECK (expected IS actual))`: the batch first inserts the
+  version the change was made from beside a subquery reading the current one, then makes its
+  changes, then deletes the guard row. A moved version, or a missing row (`actual` is `NULL`),
+  fails the `CHECK` and rolls back the whole batch, including statements before the guard. The
+  Worker sees a plain `Error` with no code property (`D1_ERROR: CHECK constraint failed:
+  expected IS actual: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)`), so match the
+  constraint text as well as `SQLITE_CONSTRAINT_CHECK`, and pin the message with a test on
+  local D1. `BEFORE UPDATE`/`BEFORE DELETE` triggers with `RAISE(ABORT, ...)` keep a table
+  append-only the same way. (Proved locally and on an EU-jurisdiction database, wrangler
+  4.171.0, 2026-12-06.)
+- **Prove remote D1 without deploying:** `"remote": true` on the D1 binding makes `wrangler dev`
+  send every query to the real database while the Worker runs locally. Keep that config in a
+  gitignored file, since it carries the database id (`wrangler d1 migrations apply` prints the
+  id too, so don't keep its raw output).
+- **`Temporal` is native in Workers from compatibility date 2026-12-01** (the `temporal` flag;
+  `no_temporal` turns it off). With an earlier date `globalThis.Temporal` is `undefined`. Ship no
+  polyfill (19.4 kB gzipped saved), but Node 24 has none, so tests still load `temporal-polyfill`
+  as a dev dependency. (Proved 2026-12-06, wrangler 4.171.0.)
+- **A Worker can't time its own CPU work.** Its clock stands still while code runs, so a
+  benchmark inside a Worker reads near 0 ms deployed. Measure CPU cost in Node instead.
+- **`wrangler login` from a coding agent: use the device flow with narrow scopes.** The default
+  browser flow's localhost callback timed out before the owner reached the browser, and an
+  approval after that lands on a dead `localhost:8976` page. It also asks for about 30 scopes,
+  billing and email sending among them. What worked: `wrangler login --device --scopes
+  account:read user:read workers:write workers_scripts:write d1:write` (add others as needed;
+  `--scopes` rejects `offline_access`): a code to type in, five minutes, no redirect. (2026-12-06,
+  wrangler 4.171.0.)
+- **Preview deployments get real sign-in and their own AI key.** A fake sign-in on any
+  deployed address is a way in for anyone who finds it, so previews use the real sign-in
+  provider. A preview calling the AI model on the production key escapes the production spend
+  meter, so it uses a separate key (or workspace) with its own hard monthly limit.

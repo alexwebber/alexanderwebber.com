@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-secrets
-description: 'Agent tips for handling secrets: never printing a secrets file''s lines, taking secrets from a file, no PowerShell pipes into gh secret set, and keeping throwaway probes to what they may print. Read before reading, checking or setting any token, key or credential.'
+description: 'Agent tips for handling secrets: never printing a secrets file''s lines, taking secrets from a file, no PowerShell pipes into gh secret set, keeping throwaway probes to what they may print, wrangler secret bulk, and wrangler dev printing --env-file values. Read before reading, checking or setting any token, key or credential.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-secrets.md
-  version: 0.19.0
+  version: 0.20.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -30,3 +30,9 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **"Print only X" throwaway scripts drift.** A keys-only probe of a live API also printed value
   types and a status code. No value leaked, but write the print statement to exactly what the
   rule allows.
+- **Set several Worker secrets from a file with `wrangler secret bulk <file.json>`,** the file
+  gitignored and written by a script that never prints it. One command and nothing echoed;
+  deleting the Worker deletes its secrets. (2026-12-06, wrangler 4.171.0.)
+- **`wrangler dev --env-file <file>` prints the values in its bindings table.** A raw log of a
+  run held them. Filter the output, never keep a raw `wrangler dev` log, and check the table of
+  any other way of passing secrets before relying on it. (2026-12-06, wrangler 4.171.0.)

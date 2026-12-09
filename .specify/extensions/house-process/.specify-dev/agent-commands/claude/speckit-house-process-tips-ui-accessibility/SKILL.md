@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-ui-accessibility
-description: 'Agent tips for UI and accessibility: short labels that mustn''t wrap, keyboard-path tests, visually-hidden inputs, round chart dots on a stretched SVG, 320 px overflow from nowrap and hidden labels, stretched grid items, focus in sideways lists, target size under a summary, time ranges, target labels, what only screenshots catch, and nowrap axis labels in a chart''s minimum width. Read before changing page layout, CSS toggles, charts, or keyboard and screen-reader behaviour.'
+description: 'Agent tips for UI and accessibility: short labels that mustn''t wrap, keyboard-path tests, visually-hidden inputs, round chart dots on a stretched SVG, 320 px overflow from nowrap and hidden labels, stretched grid items, focus in sideways lists, target size under a summary, time ranges, target labels, what only screenshots catch, nowrap axis labels in a chart''s minimum width, and notification opt-ins when the browser shows no prompt. Read before changing page layout, CSS toggles, charts, or keyboard and screen-reader behaviour.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-ui-accessibility.md
-  version: 0.19.0
+  version: 0.20.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -52,3 +52,9 @@ candidates* in the moment, and the lesson harvest adds it here.
   widen a page: a weekly data change altered which dates showed and widened a page by half a pixel
   at 320 px under Linux's font. `contain: inline-size` on the label cells keeps them out of the
   minimum width. Data-driven text needs the same care as fixed text (alexanderwebber.com).
+- **A notification opt-in must handle a browser that says nothing.** In a normal Chrome tab on
+  Android, `Notification.requestPermission()` resolved `"default"` with no prompt at all
+  (Chrome's quiet permission UI, 2026-12-08). Show the current permission state, and on
+  `"default"` or `"denied"` explain how to allow notifications from the address bar's site
+  controls (the tune icon, then Permissions, then Notifications). Cover it with an end-to-end
+  test that stubs `requestPermission` to return `"default"`.

@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.graduation-review.md
-  version: 0.19.0
+  version: 0.20.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -31,14 +31,16 @@ them first.
 
 - The constitution's *Graduation bar* and *Review at graduation*, and its principles.
 - The plan's graduation table (unit → the bar delivered with it), its performance budget and its
-  constitution check.
+  constitution check. The plan template makes no such table: if the plan lacks one, build it
+  from the constitution's units (areas, shared core, adapters) and the tasks that deliver each,
+  and add it to the plan in this PR.
 - The spec's functional requirements and success criteria: the hardest ones are the review's
   targets.
 - The slice's tasks, the quickstart, and the decisions-log entries for the feature.
 
 ## Steps
 
-1. **List the units graduating** (from the plan's graduation table) and, for each, check the bar
+1. **List the units graduating** (from the graduation table) and, for each, check the bar
    item by item, with evidence, not recollection:
    - **Design note**: short, in the place the project keeps them (a section's README beats a
      separate document). It says what the unit reads and shows; how it behaves when its data is
@@ -51,6 +53,10 @@ them first.
      the likely cause and the action, logs are structured and scrubbed, and an unattended job's
      failure alerts rather than going silent.
 2. **Measure the quality bars** and keep the figures for the PR:
+   - **Behind sign-in, measure on preview.** Lighthouse can't reach production's signed-in
+     pages. Run it against the preview deployment, signed in as a made-up test user through the
+     real sign-in (a saved session), and say so beside the figures. Never add a sign-in bypass
+     to a deployed build to make it measurable.
    - **Performance** on the deploy build, mobile, with the plan's budget: score, LCP, page weight,
      script files, third-party requests. Add each new page type to the budget script, skipped
      until the page exists, so the scheduled run checks the real page from launch. Pages that
@@ -63,8 +69,10 @@ them first.
    - **Accessibility**: zero axe violations in every preview state, light and dark; usable in
      forced colours; no sideways scroll at the narrowest width (320 px); the keyboard reaches every
      control; all content without JavaScript.
-   - **SEO and sharing**: every page has a unique title, description, canonical URL and share
-     image.
+   - **SEO and sharing**, for public pages only: every page has a unique title, description,
+     canonical URL and share image. A private app behind sign-in checks the opposite instead:
+     its pages carry `noindex` (or the sign-in wall answers first) and share no content in
+     previews; a unique title per page still helps screen readers and tabs.
    - **Boundaries**: shared code is untouched unless the plan says otherwise, and the project's
      boundary check passes. If a finding's right fix is in shared code, make it there, rerun the
      boundary check, and give it its own checkbox (step 4). Don't bend the fix to leave shared
@@ -145,7 +153,8 @@ them first.
 
 - [ ] Every graduating unit has its design note, contract tests, eval suite if needed, and error
       handling and logging, each with evidence.
-- [ ] Performance, accessibility, SEO and boundaries are measured, with figures in the PR.
+- [ ] Performance, accessibility, SEO (or, for a private app, no indexing) and boundaries are
+      measured, with figures in the PR.
 - [ ] The attack questions were written first, each answered with a test, drill or output, and
       they appear in the PR in the order written.
 - [ ] Medium-or-worse findings are fixed with a failing-first test; the rest are left with reasons

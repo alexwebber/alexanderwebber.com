@@ -3254,3 +3254,13 @@ end. Add each new decision as a dated entry at the end, as it's made.
   PDF.js a copy and reuses one document proxy for the text and the metadata), and a PDF that fails to open no
   longer stays in memory (the unreadable-file case). Adopted now rather than after the CV's slice 7, so that slice
   builds on the current version. `tests/unit/cv-pdf.test.ts` passes (10 tests), `npm audit --omit=dev` 0.
+- **2026-12-09** — **#185 live** (merged 10:16 UTC): `/after-merge 185`: 11 checks, `main`'s Gate and deploy green,
+  `/` and `/running/` 200. unpdf 3.0.0 is in production; the CV PDF reads as before (`dist/` was identical).
+- **2026-12-09** — **Spec Kit 1.4.8 → 1.4.9** (8 Dec) with `upgrade-speckit.ps1` under PowerShell 7.7.0, in a worktree.
+  Its script changes match the notes: `markdown_sections.py` finds headings and front matter after a UTF-8 BOM
+  (github/spec-kit#5693), and the git extension 1.0.11 drops trailing YAML comments from `git-config.yml` values
+  (github/spec-kit#5733). The site's `git-config.yml` has no trailing comments, so its auto-commit settings read
+  the same. The same run brings house-process from 0.19.0 to 0.20.0 (software-factory's spike lessons): revised
+  `implement-brief` and `graduation-review`, new tips (Cloudflare, GitHub Actions, shell, SvelteKit, secrets and
+  others), and `stop-dev-server.ps1`, which stops a `wrangler dev` or Vite server by its port. The rest is version
+  stamps.

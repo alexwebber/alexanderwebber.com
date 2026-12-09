@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-shell
-description: 'Agent tips for shell commands and processes: stopping servers safely, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1''s trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, and lists passed through pwsh -File. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh.'
+description: 'Agent tips for shell commands and processes: stopping servers safely (stop-dev-server.ps1 for wrangler, vite and astro), workspace members'' bins, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1''s trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, and lists passed through pwsh -File. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-shell.md
-  version: 0.19.0
+  version: 0.20.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -27,6 +27,17 @@ candidates* in the moment, and the lesson harvest adds it here.
   failures were read as passes.
 - **One preview or dev server at a time.** Stop your own before running end-to-end tests, or
   Playwright's `webServer` can fail to start.
+- **Stop a dev server with `stop-dev-server.ps1 -Port <port>`** (`pwsh
+  .specify/extensions/house-process/scripts/powershell/stop-dev-server.ps1`). `wrangler dev` is
+  two `node` processes over two `workerd` processes and an `esbuild` service; stopping only the
+  one holding the port leaves the rest running or restarting it. The script finds the
+  listener, checks it is a dev server, and stops it with its `node` parents and everything
+  under them, never a shell or its own ancestors, and it refuses a port something else holds.
+  Done by hand five times in one project before it existed.
+- **An npm workspace member's bins can stay in its own folder.** A member's own dev
+  dependencies `vite` and `svelte-kit` landed in its `node_modules/.bin`, not the root's
+  (npm 11.12.1). Run them from the member (`npm run -w <member> <script>`, or `node` on the
+  member's bin path).
 - **Check the branch before committing** (`git rev-parse --abbrev-ref HEAD`), especially after a
   session handoff: another session may have switched the shared checkout.
 - **Send a descriptive User-Agent from scripts and ingest clients.** Cloudflare-fronted APIs
