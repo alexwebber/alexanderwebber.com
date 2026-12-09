@@ -1,5 +1,5 @@
 ---
-description: "Write the brief for a Spec Kit subagent (implement, or specify, plan, tasks): the slice's tasks, the skills it must load, the owner's answers word for word, privacy limits, what it may push, and what it reports back (token cost, skill gaps). Use before dispatching any /speckit-* command to a subagent."
+description: "Write the brief for a Spec Kit subagent (implement, or specify, clarify, plan, tasks, analyze, constitution): the slice's tasks, the skills it must load, the owner's answers word for word, privacy limits, what it may push, and what it reports back (token cost, skill gaps). Use before dispatching any /speckit-* command to a subagent."
 ---
 
 # Brief a Spec Kit subagent
@@ -78,6 +78,30 @@ answer. A subagent can't ask, so the brief says how each one runs without the ow
   that's checked out. Name the branch in the brief and have the subagent check it before
   committing.
 - **Commits:** by hand with `speckit-house-process-commit-step`, naming the step's own paths.
+
+## Tasks, analyze, constitution and implement in a subagent
+
+The other steps also have places where they expect someone to answer. Say in the brief how each
+is settled:
+
+- **Any "ask the user" step:** decide by the rule the skill or the constitution gives, and list
+  the decision in the report with a recommended answer, for the PR's boxes.
+- **`/speckit-tasks` then `/speckit-analyze`:** one subagent for both. Pass in the merged PRs'
+  ticked boxes and the decisions log, or analyze can't see where the spec lags them. Analyze's
+  findings come back in the report; the main conversation sorts out the owner's decisions and
+  resumes the same subagent to apply the rest, spec and plan edits included. When the owner
+  reverses an earlier pick, the brief says to sweep the removed feature out of spec, plan,
+  contracts and tasks, and to add it to `BACKLOG.md`.
+- **Its own worktree** (`git worktree add`, then copy `.specify/feature.json` in) whenever
+  another session may use the main checkout: one session switched the branch under a running
+  subagent, which would have read old files and committed onto the wrong branch.
+- **`/speckit-constitution`:** amend the file in place (an amendment isn't rebuilt from the
+  template), settle the version by the Governance section's semver rule rather than asking, and
+  put the Sync Impact Report and the reasoning for the bump in the report (they go in the PR
+  body). Make "applied in X.Y.Z" edits in feature docs that quote the version or link the
+  proposed wording.
+- **Hooks:** say which mandatory hooks run and which are replaced (e.g. `speckit.git.commit` by
+  `speckit-house-process-commit-step`).
 
 ## When it returns
 

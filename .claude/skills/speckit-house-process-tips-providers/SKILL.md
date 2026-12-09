@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-providers
-description: 'Agent tips for external providers and file formats: intervals.icu FIT endpoints, garmin-fit-sdk, proving a response with a live call, urllib redirects and headers, credential shape checks, Decimal precision and strict Python regexes, sign-up screens that differ from the help pages, DNS checks red from a cached answer, an AI provider''s processing region, and email-link sign-in''s own email provider. Read before writing or changing a provider adapter or parser, or guiding the owner through a provider''s sign-up.'
+description: 'Agent tips for external providers and file formats: intervals.icu FIT endpoints, garmin-fit-sdk, proving a response with a live call, urllib redirects and headers, credential shape checks, Decimal precision and strict Python regexes, sign-up screens that differ from the help pages, DNS checks red from a cached answer, an AI provider''s processing region, email-link sign-in''s own email provider, and Web Push''s dead-subscription answers. Read before writing or changing a provider adapter or parser, or guiding the owner through a provider''s sign-up.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-providers.md
-  version: 0.19.0
+  version: 0.20.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -51,3 +51,10 @@ candidates* in the moment, and the lesson harvest adds it here.
   providers compared, except Clerk, sent email links only through an email service you supply,
   which shaped one project's pick (Google sign-in and passkeys first, email links later). Check
   each provider's current docs before planning email links.
+- **Web Push: a dead subscription answers differently per push service.** Sent to made-up
+  subscriptions with real client keys (2026-12-06, `@block65/webcrypto-web-push` 2.0.0): Google
+  410, Mozilla 404, Apple 400 `{"reason":"BadWebPushToken"}`. Apple reads a made-up token as
+  malformed, so a fake address can't prove its answer for a real unsubscribed one: that needs a
+  real iPhone. Delete the subscription on 404, 410 or Apple's `BadWebPushToken`, with no retry,
+  and log other 4xx answers by status only. Use a library on the `aes128gcm` scheme (1.x of that
+  library used `aesgcm`, which Apple doesn't accept).

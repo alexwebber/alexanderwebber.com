@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, and fit to the core interaction before reuse. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
+description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, fit to the core interaction before reuse, and recurring options' monthly cost. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
 ---
 
 # Agent tips: Research
@@ -69,3 +69,9 @@ candidates* in the moment, and the lesson harvest adds it here.
   interactive screen fitted another framework better, and the owner picked it. Compare on how
   well each option serves the main thing people do, then give reuse as days saved, not as a
   reason.
+- **Show each recurring option's monthly cost before the owner picks.** An owner approved an
+  automated three-model eval matrix and shadow sampling, then reversed both one round later once
+  shown their cost ($20–40 a month while building, for a product that might only ever serve one
+  family). At that scale an experiment can't pay for itself. Put the monthly figure beside every
+  observability, eval or experiment option, and default to running it by hand with a hard
+  spending cap until usage grows.
