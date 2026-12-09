@@ -1,0 +1,16 @@
+# Written by scripts/import-cv.ts from the career record's export. Don't edit it by hand: an edit
+# breaks the item's approval, and the build refuses it (specs/004-interactive-cv).
+name: Alexander Webber
+headline: Engineering leader · platform engineering · agentic software delivery
+location: West Sussex, UK
+title: "CV: Alexander Webber, engineering leader"
+description: "19 years from start-up to listed platform: the changes I led in platform, data, people, delivery and agentic AI, and where I’m heading next."
+email_user: alex
+email_domain: alexanderwebber.com
+as_of: 2026-11
+listed: false
+sharing_rules_confirmed: 2026-12-08
+approved:
+  date: 2026-12-03
+  source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+  sha256: 7a369682d22f78243a56434f77104d6f49261d283eb86de2f80011f81398b54c

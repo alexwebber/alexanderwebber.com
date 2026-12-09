@@ -28,8 +28,9 @@ agents doing the work under a written constitution (see [How it was built](#how-
 | [Races](https://alexanderwebber.com/running/races/) | Personal bests (races and any run), race history, and race pages with a route map and photos (the first race is Brighton) |
 | [Health](https://alexanderwebber.com/running/health/) | Weight, body fat, VO2 max, race predictions, training status, fitness, fatigue and form, resting heart rate and HRV |
 | [Fundraising](https://alexanderwebber.com/running/fundraising/) | The total raised for Martlets against the target, the supporters, the total by day and a link to donate on JustGiving, refreshed every two hours |
+| [CV](https://alexanderwebber.com/cv/) | Unlisted (no link to it, not indexed): Alex's career as a timeline of changes in five themes, with his roles above them and where he's heading next; each change, role and thread opens a short card; on a phone, themes drill down to a change's card. A short pitch, value stories, skills and education, contact by email (LinkedIn joins once his profile is ready), and the CV on paper as a PDF |
 
-**Next** (see [BACKLOG.md](BACKLOG.md)): the CV & Blog section.
+**Next** (see [BACKLOG.md](BACKLOG.md)): the Writing section (the blog).
 
 ## Architecture
 

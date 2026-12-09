@@ -1,0 +1,73 @@
+# Written by scripts/import-cv.ts from the career record's export. Don't edit it by hand: an edit
+# breaks the item's approval, and the build refuses it (specs/004-interactive-cv).
+blocks:
+  - id: pitch
+    kind: pitch
+    heading: In short
+    paragraphs:
+      - "For 19 years I was the lead technologist at every stage of a martech start-up’s growth into a listed customer-data platform serving three regions, and the architect of the core services it still runs on. I believe a software company’s key assets are becoming its data and its software factory: the agentic process that builds what it needs, quickly and cheaply. I’ve built both: the data foundations its product stands on, and the first working slice of its software factory."
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 7195fae1c0ce77833442fbd12111fc0945ec5f0bae52d9a31c5fb247e4b44808
+  - id: future
+    kind: future
+    heading: How I see the future
+    paragraphs:
+      - As agents take over writing code, engineers move to building and steering the processes that write it. That calls for a principal engineer’s skills (systems thinking, context, judgement and review) much earlier in a career. Many fear that senior engineers with AI leave no way in for new ones; I think the way in is still there, for engineers who use AI to build those skills faster.
+    approved:
+      date: 2026-11-24
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 1f55eea247eee8492b84d7c48eea3330abfd1f44ff7a79146d8a17ea1a283824
+  - id: value
+    kind: value
+    heading: Where I’ve added value
+    paragraphs:
+      - "Four places I’ve changed what the business could do: the problem, what I did, and what it changed."
+    stories:
+      - id: data
+        title: Data as an asset
+        text: "On SQL Server every new kind of query needed its own index, slowing writes, and one customer’s load could slow another’s. I led the move of customers’ data to BigQuery, so segmentation and machine learning could ask any question, at a known cost, with customers isolated from each other. Then I set the move to events, decoupling ingestion from processing: the Data Engineering team I pushed for went on to build data products without feature teams’ help."
+      - id: software-factory
+        title: A software factory
+        text: "Engineers were each using AI their own way: real individual wins, but the process around them was still built for people, so delivery as a whole didn’t speed up. I designed and built an agentic process on GitHub Spec Kit: six agents from product idea to reviewed pull request, each stage handed over only once it had earned trust. A sceptical pilot team ended up improving the process themselves, and cheaper delivery let Product test more ideas."
+      - id: peak
+        title: A platform that holds at peak
+        text: Black Friday is the year’s biggest test for retail customers, and reporting delays cost their trust. Send-pipeline resilience and a delivery overhaul gave the first Black Friday without reporting delays (2022), then a glitch-free one (2023).
+      - id: platform-owned
+        title: A platform someone owns
+        text: Feature teams worked for PMs and shipped features; no one owned how the platform evolved, was built and released, performed, or carried debt. I got a Platform Team created whose customers were the other engineering teams, grew it to two teams, and created the Principal Engineer role to carry that thinking across engineering.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: babd8fe3cf96a596027c10e9fe95721af8a1a24e09bfc9b7a2479cf95af60afc
+  - id: skills
+    kind: skills
+    heading: Skills
+    paragraphs:
+      - "Leadership: building teams and roles, hiring, technical strategy, executive decision briefs, incident command, teaching."
+      - "Agentic AI: spec-driven development (GitHub Spec Kit), multi-agent orchestration, agent-ready codebases (AGENTS.md), cross-vendor AI code review, GitHub Agentic Workflows."
+      - "Platform and data: C# and .NET, SQL Server, Google BigQuery, Azure (Service Bus, Event Hubs), event-driven architecture, CI/CD, observability (OpenTelemetry, Grafana)."
+    approved:
+      date: 2026-11-19
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 8a583628749f6d262a60702ce418133197626326a1bf56ffe9d41193b132885f
+  - id: public
+    kind: public
+    heading: In public
+    paragraphs:
+      - "alexanderwebber.com: my site, built spec-first with coding agents, its data refreshed automatically."
+      - "Running: training for the Brighton Marathon 2027 for Martlets hospice, every run, goal and pound raised live at alexanderwebber.com/running."
+    approved:
+      date: 2026-11-19
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 741dee8c8199c87e080407d45f9d5325554a092237cfdd92492156c8a6de730a
+  - id: education
+    kind: education
+    heading: Education
+    paragraphs:
+      - BEng Software Engineering, First Class, University of Greenwich, 2007
+    approved:
+      date: 2026-11-19
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 09505750340f8a61e8d0293a0143ede937a70cbf227c69879ca1839c691d5922

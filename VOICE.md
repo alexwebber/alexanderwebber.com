@@ -11,6 +11,9 @@ private facts, no quotes from drafts, no names.
   "not medical advice" note and the page's wording.
 - **The Martlets fundraising story** (spec 002, approved 10 Nov 2026): the "Why I'm running for
   Martlets" text on the fundraising page and JustGiving, written with the family it remembers.
+- **The CV** (spec 004, approved in the private career record between 19 Nov and 9 Dec 2026): the
+  pitch, the future, four value stories, skills, and a card for every change, role, thread and next item
+  on the timeline, with the paper CV beside them.
 
 ## Writing about someone else's story
 
@@ -65,3 +68,23 @@ private facts, no quotes from drafts, no names.
 
 - **Plain beats clever.** For titles, descriptions, share text and link labels he chose the option that
   says what the page is first, then the arc in his own words, over a quote or a tease.
+
+## Writing a CV
+
+- **Every claim carries its why.** His first review of a CV draft found claims without reasons. Each
+  change is written as the problem, what he did, and what it changed for the business, in that order.
+- **The verb says exactly what he did.** Built (his own hands), led (he decided and directed), championed
+  (he argued for it, others led), reviewed. Where others did the work, the card says so.
+- **A responsibility is dated from when it began, not from a job title.** Laid out by title, the story
+  read as if he had started leading people years later than he had.
+- **What sets him apart comes first**, not what is now the norm in the trade.
+- **Say what changed, not what it ran on.** Version numbers and dated tool names came out: they date the
+  work, and the point is what it made possible. A span of years is described by its result, never so it
+  reads as slow.
+- **One point of view, said once.** A block that restated the pitch was rewritten to say what he actually
+  thinks. Each block adds something the others don't.
+- **First person.** The site's cards say "I", as the paper CV does, not a third-person summary of him.
+- **A past employer is written in the past tense.** What he did there and what came of it, never claims
+  about how things are there now. The lasting legacy of his own work (code that still runs) may stay.
+- **Counts back up a claim; they aren't the claim.** On paper, counts of activity were left out as
+  activity rather than value. On a card, a count can show the size of a change.
