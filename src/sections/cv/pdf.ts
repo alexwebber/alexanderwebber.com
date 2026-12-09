@@ -24,8 +24,10 @@ export interface PdfText {
 
 /** The PDF's text and metadata, or undefined when PDF.js can't open it. Never throws. */
 export async function readPdf(bytes: Uint8Array): Promise<PdfText | undefined> {
-  // PDF.js takes the buffer over, so it gets a copy and the caller's bytes stay usable.
-  const pdf = await getDocumentProxy(bytes.slice(), { verbosity: ERRORS_ONLY }).catch(() => undefined);
+  // PDF.js takes the buffer over, so it gets a copy and the caller's bytes stay usable. Not
+  // bytes.slice(): on a Node Buffer (what readFileSync returns) that is a view of the same memory,
+  // and PDF.js emptied the import's buffer before it was written (an empty PDF, 9 Dec).
+  const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: ERRORS_ONLY }).catch(() => undefined);
   if (!pdf) return undefined;
   try {
     const { text } = await extractText(pdf, { mergePages: false });
