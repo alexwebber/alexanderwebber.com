@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.harvest-lessons.md
-  version: 0.19.0
+  version: 0.20.0
 user-invocable: true
 disable-model-invocation: false
 ---

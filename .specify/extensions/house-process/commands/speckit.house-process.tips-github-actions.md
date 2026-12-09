@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch. Read before writing or changing a workflow, a composite action, or CI checks."
+description: "Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets, a gate without branch protection, path filters on required checks, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch. Read before writing or changing a workflow, a composite action, or CI checks."
 ---
 
 # Agent tips: GitHub Actions
@@ -30,6 +30,13 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **Private repos on GitHub Free have no rulesets.** The rulesets endpoints answer 403 "Upgrade
   to GitHub Pro". Read `branches/<name>`'s `protected` flag instead, and treat the 403 as "none
   apply".
+- **Without branch protection, a required gate blocks deploys but not merges.** On a private
+  repo on GitHub Free, make the deploy job `needs:` the gate job in the same workflow, say in
+  the PR that a red gate doesn't stop the merge, and check `main`'s run after each merge
+  (`tips-git`).
+- **Never path-filter a workflow whose check is required.** A workflow skipped by `paths:` leaves
+  its check pending, and GitHub's docs say a PR that needs it stays blocked. Run the job on every
+  PR and skip steps inside it instead.
 - **`setup-node` with a major-only version uses the runner's cached release**, which can be
   below a framework's new minimum. Set `check-latest: true`.
 - **Skip Playwright's `--with-deps` on GitHub's Ubuntu runners.** Its apt install hung in font
