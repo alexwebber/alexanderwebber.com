@@ -12,24 +12,19 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
   page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
-- **Spec 004, the interactive CV (2026-12-03):** slices 1 to 6 are merged (#163, #164, #165, #168, #171,
-  #172; every box kept as recommended, `DECISIONS.md`), so the feature has graduated on made-up text in
-  `/cv-preview/<state>/` (from `tests/fixtures/cv-export/<state>/`); `/cv/` doesn't exist yet. **Next:
-  Phase 8, the content PR (slice 7, T107–T117)**, a session with the owner opened from HQ's *career*
-  stream, once the private career record's side is ready (the threads, the cards and its export script).
-  - **The gate (FR-023):** nothing real enters this repository until **T107**, the owner re-confirms his
-    sharing rules in the private career record, and **T108**, he approves the whole set there (blocks,
-    themes, threads, roles, changes, next items, one card each within the budgets, and both PDFs without
-    a phone number). **Sharing rules re-confirmed on:** not yet (T107 writes the date here; T110 passes
-    it as `--rules-checked`).
-  - **The export's location:** the career record's own script writes the export and its PDFs to
-    `C:\temp\cv-export\`, outside every repository (contracts/content-files.md *The career record's
-    export*). Only the files `import-cv` writes to `data/cv/` enter this repo; the export never does.
-  - **Then, in order:** T109 the sharing check item by item, outside the repo; T110 `import-cv` (dry run
-    first; a refusal goes back to the owner, never forced); T111 `compare-cv`, expecting `no
-    differences`; T112 `VOICE.md` from his edits; T113 the full gate and suites on the real files; T114
-    the privacy pass; T115 the PR, described by shape only; T116 the live checks after the merge; T117 a
-    guided review at the next session's start. The page stays unlisted until he says otherwise (T118).
+- **Spec 004, the interactive CV (2026-12-09):** slices 1 to 6 are merged (#163, #164, #165, #168, #171,
+  #172; every box kept as recommended, `DECISIONS.md`). **Slice 7, the content PR (branch
+  `004-cv-content`), is raised**, stacked on #186 (the PDF import fix), which merges first. T107 to T114
+  are done: the real CV is in `data/cv/`, imported from the career record's export.
+  - **Sharing rules re-confirmed on:** 2026-12-08 (T107; passed to `import-cv` as `--rules-checked`).
+    The whole set was approved in the career record (T108); the sharing check (T109) sent two cards back
+    for a fresh approval, given on 9 Dec, before the import.
+  - **The export's location:** `C:\temp\cv-export\`, outside every repository, written by the career
+    record's own script. Only the files `import-cv` writes to `data/cv/` enter this repo.
+  - **Next:** the owner reviews and merges the content PR, ticking its box that the text may go public.
+    Then T116, the live checks (`/after-merge`), and T117, a guided review of the live page on a phone
+    and a desktop at the next session's start. The page stays unlisted until he says otherwise (T118).
+    Each newly approved PDF or text change comes the same way (T119).
   - Use counts (US6) are built outside this repo. The CV's paper forms are done in the private career
     repo; nothing comes here before the owner approves that exact text.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated

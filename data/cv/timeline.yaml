@@ -1,0 +1,741 @@
+# Written by scripts/import-cv.ts from the career record's export. Don't edit it by hand: an edit
+# breaks the item's approval, and the build refuses it (specs/004-interactive-cv).
+themes:
+  - id: platform
+    name: Platform and architecture
+    line: The core services I architected and wrote, and how they grew to scale, resilience and the cloud.
+    colour: lane-1
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 21ca843f30b1569b18f836172b1e8e3aa1d868488cb13d56b6310d571affcb79
+  - id: data
+    name: Data
+    line: Where customer data lives and how it’s asked questions, from SQL Server to BigQuery and events.
+    colour: lane-2
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 8e5e07f12a025bf86287516fff59a79f55a51c5b5ef77989275c2b4cb945550e
+  - id: people
+    name: People and organisation
+    line: The teams, roles and habits I built so engineers could grow and own the platform.
+    colour: lane-3
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 401b2a24f1f6dd47a8ac70b9511f3e23583d7f2dbede741bb2b37c6114590e51
+  - id: delivery
+    name: Delivery and engineering practice
+    line: How code gets from an engineer to production, safely, and how we see what it does there.
+    colour: lane-4
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: f42a8f7b9018dd506384cd885c9d4a7c459c885e40e7f5ee630c532658d89b00
+  - id: agentic
+    name: Agentic
+    line: Redesigning how software is delivered around AI agents, from evangelism to a working process.
+    colour: lane-5
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 694f0591b55b80a691a152473a5dabe25f893ba124e909507cecf4938a81f688
+threads:
+  - id: core
+    name: Keeping the core current
+    line: The core services reshaped as the platform grew, so they still run it.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 790f52cde691bea0918b868fcd9103148434892a13e996e9acf869994f394c52
+  - id: scale
+    name: Scale and resilience
+    line: From one web server to peak days without a glitch.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 668ebd6dc7296652b140ffb5be43b01cdea5387651067ff12419764cd370f010
+  - id: regions
+    name: Regions
+    line: From one region to three.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 20389b506dc18bb36757835a2a180f74d2b55bd27328262b728ea387bc0daf1f
+  - id: bigquery
+    name: BigQuery
+    line: Customer data moved to BigQuery, then made cheaper and faster to query.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 00b0a42e312d8d1cde3027b235e58a74e2fc2419f30489edb1d648e3bcf6ea78
+  - id: data-access
+    name: Data access
+    line: How the code reads and writes its databases, from Dapper to linq2db.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: c33d83727b74b32dd0544957766a4b1003353a0c530aa3bfad67c0bbdc470c49
+  - id: events
+    name: Events and the data team
+    line: The platform-wide move to events, and the data team it made possible.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: a7f4f2ede8a0b961fa61971bf034b97c8fe30dd6fad716159013595da5a5509c
+  - id: platform-org
+    name: The platform organisation
+    line: A team to own the platform, then principal engineers and a second team.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: a40a7a7645dcd1de41545643a3bc72df58f0cbf53f3bc8fa32dcd111e7b1a332
+  - id: teaching
+    name: Teaching and sharing
+    line: Keeping every engineer learning, from lunch-and-learns to a talk on agentic delivery.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: d39d7b7e819bb92c391608289b556a74db4f0f50d5e7cef6e8a5189790bcc640
+  - id: source-control
+    name: Source control
+    line: From SourceSafe to TFS, then pull requests, then GitHub.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: bc9c999cfe118271f4f819e6f3f2fd90cf2822893f1b626e777ebcce568cac70
+  - id: build-release
+    name: Build and release
+    line: From releases copied by hand to automated builds and zero-downtime deployments.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: dd612f3d1302b81af8502d2265214bf7cb987d3ee13358eba97635f91522dca1
+  - id: code-quality
+    name: Code quality
+    line: Tests from the start, clean design, then automated journeys and load tests.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 1799129d6ed737931b78348078cc15ae68e83c683a82d355fc6e595928f4ff12
+  - id: observability
+    name: Observability
+    line: From log files to hosted error monitoring, APM and OpenTelemetry.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: e7e7269ace5894d339d163883901d78eb69d521cd0f0117a547171e80564e387
+  - id: factory
+    name: The agentic delivery process
+    line: An agentic delivery process, designed, built and proved on a real service.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: b75fa44b1af7c9006ca575c8a18dd0ec2a3398e54685374d9af2db498d89cc38
+roles:
+  - id: learning
+    label: Engineer, learning the trade
+    when: 2007–2009
+    card: I joined a small web consultancy in 2007 as its email product took off, and learned the trade building the foundations of what became its core platform.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 642f6365b530b043c5633cae0eb65a8a0ab82f9566d195e96e3b43b5288d3c46
+  - id: architect
+    label: Software architect and principal engineer
+    when: 2009–2026 Nov
+    card: Throughout, I was the architect of the core platform, the engineer brought in early on anything complex to guide it, and a reviewer of others’ migrations across the platform.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 3f9c1159ddcaa1be8099560d9b335ee99deb42cb782b8316e56b3f9321d53861
+  - id: dba
+    label: Accidental DBA
+    when: 2009–2023
+    card: Data was piling up across SQL Server instances, and nobody owned access patterns, performance, or backup and recovery. With no specialist role, I took it on, as what the SQL Server community calls an accidental DBA.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 62603ef2473df353a4ca1a0d1ca60b3152cce151f67ed382e7582dc038c7a6ba
+  - id: build
+    label: Lead build engineer
+    when: 2010–2016
+    card: I owned how code got built and released, from copies made by hand to CruiseControl.NET, TeamCity and fully automated releases, then onto Git pull requests.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: bc7212298cb17f9a7be10e342155c3aba5a2ff50c5008262c9a948f64141642f
+  - id: qa
+    label: Lead QA engineer
+    when: 2012–2013
+    card: For two years I led quality, with Selenium tests for the critical customer journeys, JMeter load tests, and generators for load and test data that others reused.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 0042edd93ac8462e6456cf91b2dffc4210b99515c2458fb910ce332a383da6ce
+  - id: people
+    label: People leader
+    when: 2012–2026 Nov
+    card: I led people from about 2012, as line manager of a team of three to five until the Platform Team grew, then of team leads and principal engineers. I hired end to end, and helped new and quieter engineers find their feet.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 1a2548a5fa9e761e632141705cb9a04ffd2481cdf94fc7ea9b7e1d242f53f5d8
+  - id: incidents
+    label: Incident commander
+    when: 2015–2026 Nov
+    card: I commanded production incidents, and resolved several complex, high-impact ones that were very hard to troubleshoot.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: a2916137cb95fce08bf109d34ff4140983540b753ab4a4b81fe68241fa218227
+  - id: evangelist
+    label: Agentic AI evangelist
+    when: 2025–2026 Nov
+    card: From early 2025 I championed agentic AI across the company, a hat that grew as the agentic delivery work took more of my time.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 214bbe675acefc9bbbb877382805136324d83564281c39524f06e0bf87d2442c
+changes:
+  - id: core-services
+    label: "Built the core services: importing, sending, segmentation, billing"
+    when: 2007–2012
+    theme: platform
+    thread: core
+    card: When I joined, the email product was taking off on very basic foundations. I architected and wrote its core services, from contact importing with a watchdog against bad lists to the send pipeline, segmentation and billing. Most still run as I built them.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: cc159ef89786a7cd412253926bf70aa3e9d6cd64a67382c8f6784d96565e7ce7
+  - id: web-farm
+    label: "Web farm: one server to many"
+    when: "2009"
+    theme: platform
+    thread: scale
+    card: The web tier ran on a single server, so every customer shared its limits. I made the application run across a web farm, so the tier could scale out by adding servers.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 1836f7a4b3e99620649f1ad62948f6ba87428fe7ff6c60be219f322636263775
+  - id: domain-model
+    label: Reshaped the core domain model
+    when: "2010"
+    theme: platform
+    thread: core
+    card: The core domain had grown without a clear shape, which slowed every change. I reshaped it around an entity domain model and refactored contacts to pay down debt, two of the largest changes in the code’s history. The core still has that shape.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 6e7228607cc83134c476e94f8c8a75e9e5c4eb1aaed94a2578dac2ad444dcb26
+  - id: send-orchestrator
+    label: Rewrote the send orchestrator
+    when: "2012"
+    theme: platform
+    thread: core
+    card: As volumes grew, every send had to be coordinated across many sending workers. I rewrote the orchestrator that does it, and the bulk refresh of address books, so large sends ran reliably.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 8609f6ef82fb07b496099d3c70beba3adccb634f149f95d9c544d282f61d209a
+  - id: shared-suppressions
+    label: Shared suppressions across accounts
+    when: 2013–2016
+    theme: platform
+    card: Suppressions, the addresses that must not be mailed, were held one account at a time. I built suppressions shared across accounts, a capability that works across the whole platform.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 5190b9b7e9c2cfd0e02fc7abb7cd2b6c456d88a04369534d3bd6f9d0f645b05c
+  - id: azure
+    label: Led the software side of the move to Azure
+    when: 2016–2020
+    theme: platform
+    card: We needed lower costs, scaling on demand, room to grow abroad and resilience. I led the software side of moving a large platform out of our data centres into Azure, every change the sites and services needed, such as moving queues to Azure Service Bus.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 37be217260f1eb12a034ebb6936abaabb636a267698b52b8d77f57e749f500cb
+  - id: contact-store
+    label: Re-architected the contact store
+    when: 2018–2019
+    theme: platform
+    thread: core
+    card: The contact store is the heart of the platform. I re-architected it in about 29 pull requests, with a new writer and importer, a compact binary format, and a verifier to prove the new store matched the old.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: a261287735284cfc8b76139dc9afcf26559d0db8f405c521cf89ef6cd650eba5
+  - id: active-active
+    label: Active/active background processing
+    when: 2020–2021
+    theme: platform
+    thread: scale
+    card: Background processing and scheduled tasks ran in one place, a single point of failure. I made them run active/active, in about 31 pull requests, so losing one instance no longer stopped the work.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 98ed81281711848fa74778bf9e64b21d659fa70bc8d35a552ceb8263974ff285
+  - id: system-web
+    label: Freed the core from System.Web for modern .NET
+    when: "2021"
+    theme: platform
+    thread: core
+    card: The core library depended on System.Web, which held the platform on the old .NET Framework. I decoupled it in about 31 pull requests, clearing the way for .NET 5, then 8, on Linux, with better performance at lower cost.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 1b7d1a95f7f6d5b97e119bf39d92b8014a2d15414284444c1d856c979920b3cd
+  - id: black-friday
+    label: Black Friday without reporting delays, then glitch-free
+    when: "2022"
+    theme: platform
+    thread: scale
+    value: peak
+    card: Black Friday is the biggest day of the year for retail customers, and reporting delays cost their trust. Send-pipeline resilience and a delivery overhaul gave the first Black Friday without reporting delays in 2022, then a glitch-free one in 2023.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: ad9545783c855c3a84e41a834056ede1574f1e7a423282b02d327e492074e974
+  - id: slos
+    label: Performance SLOs, tracked monthly
+    when: 2025–2026 Mar
+    theme: platform
+    thread: scale
+    card: As the platform grew internationally, its performance had to be measured, not assumed. I set performance SLOs tracked monthly, alongside moving data closer to customers and cutting costly transactions.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: f4b268876879f9fe524e1503f51c73ecdf9b611eb1c3bd595ea704469f28c309
+  - id: cdp-lead
+    label: Lead role on a large customer-data-platform project
+    when: 2026 Jan–Mar
+    theme: platform
+    card: I took a lead role on a large customer-data-platform project, shaping its technical and functional direction and asking why of every requirement, so a big, daunting project found ways to move faster.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 5fb3b4fa54b5cca7ba375be573871fa7f57eb766e495db978183eec695c01f35
+  - id: contacts-migration
+    label: Contacts migration with minimal blocking
+    when: "2011"
+    theme: data
+    card: Changing the shape of the largest tables blocked the platform while it ran. I built in-place migrations and bulk merges that kept blocking to a minimum, so the contacts database could change safely while customers used it.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: d78e4b83314546c05ede7742dd768fb41d0a22c562a9ae9cef83f34c239a1044
+  - id: dapper
+    label: Led the move to Dapper
+    when: "2014"
+    theme: data
+    thread: data-access
+    card: I led the choice of Dapper, a lightweight data mapper, for how the platform’s code reads and writes SQL Server; others made the first changes. It began a line of data-access choices that ran to linq2db in 2023.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 02ede385f0d79d68245f68b70fe08d1a6ce418f43111b97f8fa703529a4e03d7
+  - id: regional-databases
+    label: Regional databases
+    when: 2015–2016
+    theme: data
+    thread: regions
+    card: Every account’s data sat in one global database, which limited scale and where data could live. I split each account’s data out into regional databases, the foundation for scaling and for serving customers from their own region.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: ec8be43737ca375a9548e713bf44f5fb78073a66aeb3c5c8bf5b491fb49a717a
+  - id: three-regions
+    label: Three regions, from EMEA alone
+    when: "2016"
+    theme: data
+    thread: regions
+    card: The platform began by serving EMEA alone. With the regional databases in place, it expanded to the Americas and APAC, three regions in all.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: b5312d2f5233138beaa7f49b5e8f5e6cd7dfa966b0fd9790904e594d1e091811
+  - id: bigquery-move
+    label: Led customer data’s move to BigQuery
+    when: "2018"
+    theme: data
+    thread: bigquery
+    card: On SQL Server, each new kind of query needed its own index, and every index slowed writes. I led the move of customers’ custom data to Google BigQuery, a fully automated migration in about 70 pull requests.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 86ceb36cf497ba05a42c2d67b9f02b12fee0e90c19a7d64f9646065c6277d0fc
+  - id: bigquery-value
+    label: Any question of customer data, at a known cost
+    when: "2018"
+    theme: data
+    thread: bigquery
+    value: data
+    card: With customer data in BigQuery, segmentation and machine learning could ask any question of it at a known cost, and one customer’s heavy load no longer slowed another’s.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 16d41e8023cf2a20f21ab5f2f56ebf21ed67e2f9a1ac799e072c6078960a64d6
+  - id: events
+    label: Set the move to events, live in every region
+    when: 2020–2025
+    theme: data
+    thread: events
+    card: Data was landed and processed in one step, so every new use needed software teams’ time. I set the platform-wide strategy for events, engaged Confluent and Microsoft, and chose Azure Event Hubs with cost in mind. Teams built it and took it live in every region.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: e57fde7751cebb6b863e2413bd1dbab3aa52d5bfe2a91094993877b200d53022
+  - id: bigquery-cost
+    label: Cut BigQuery’s cost and query times
+    when: "2023"
+    theme: data
+    thread: bigquery
+    card: As BigQuery’s use grew, so did its bill and its query times. I cut both, by changing how the data was stored and queried.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 840a4ffd856fa10f1bd4c19e0c03f81436a8a931296dd72ecb0049ad20dbd0ac
+  - id: linq2db
+    label: Led the move to linq2db
+    when: "2023"
+    theme: data
+    thread: data-access
+    card: LINQ to SQL had no future on modern .NET. I led the move to linq2db and fixed its rollout issues myself, after bringing in safe, opt-in SQL retries, and set multi-subnet failover on every SQL connection.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: d29a9e3d50baa52317c9f7f4aa322607a02222097bf98546fe146aebaec7f056
+  - id: data-team
+    label: Pushed for a Data Engineering team
+    when: ~2024
+    theme: data
+    thread: events
+    card: Data products depended on feature teams finding time for them. I pushed for a Data Engineering team and helped set it up; it went on to build a new data platform fed by the platform’s events.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 117f76b76ea3badf4d6d249cd7e226a5a2f8ce74ba8aae4941e277969bd4f88f
+  - id: data-products
+    label: Data products without feature teams’ help
+    when: "2025"
+    theme: data
+    thread: events
+    value: data
+    card: With events live in every region from early 2025, the data team could build data products without software teams doing work each time, and the first customer-data-platform-style feature shipped on them.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: d7ebf5167e635c94df5a61bd5ea0705b8fc507b0572715a69f2702bf76ce7576
+  - id: events-optimisation
+    label: Guided the teams through optimising the events platform
+    when: 2026 Jan–Mar
+    theme: data
+    thread: events
+    card: Once events carried the platform’s data, their cost and speed mattered. I guided the teams through optimising the event-driven architecture, then key projects on the events pipeline.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: fb878cac0602b54653a9a2478d4439c404fb3a78979f2253fd99bedb52694ce4
+  - id: bigquery-tuning
+    label: "Cut BigQuery’s cost again: clustering, partition pruning"
+    when: 2026 Jan–Mar
+    theme: data
+    thread: bigquery
+    card: I cut BigQuery’s cost again by clustering tables and making queries prune partitions, so each query reads only the data it needs.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 7e484328f928efed1669d12ddb2cd0d1ddd28f6f1de1e167d82f851fc6972231
+  - id: lunch-and-learns
+    label: Championed lunch-and-learns for all engineers
+    when: 2010–2018
+    theme: people
+    thread: teaching
+    card: To keep every engineer, not only my product’s, up to date with where the industry was heading, I organised company-wide lunch-and-learns, and brought experienced engineers up to speed with Kent Beck’s, Martin Fowler’s and Robert C. Martin’s thinking.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: f87728363ad9d3d77464a68b2e3065728ed6dea9964467c43af0cdd528166284
+  - id: code-golf
+    label: Championed code golf
+    when: 2010–2018
+    theme: people
+    thread: teaching
+    card: I championed code golf, solving a puzzle in as few characters as possible, as a light, regular way for engineers to learn from each other’s code.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: bf80d80df44be68a17bb6bd454cd09577a395d29b54cbcf5554606b47d4fb615
+  - id: line-manager
+    label: Line manager and hiring from here on
+    when: "2012"
+    theme: people
+    card: From the Dev Lead role on, I was my team’s line manager, with one-to-ones, appraisals, development and hiring. I hired my own teams end to end, interviewed for others, and shaped how engineers are hired.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 6ef465197b8f84a9aff9444389dc19dc94baf2a79de457953c5ba639c0ebda99
+  - id: hack-weeks
+    label: Championed the company’s annual hack weeks
+    when: 2013–2026 Nov
+    theme: people
+    thread: teaching
+    card: I championed the company’s annual hack weeks from 2013, a week each year for engineers to try ideas outside the roadmap. They still run.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 8beebd54a1c3ad51054a774f24ddd4d4cd6f47a6362e0b28324a9431164274b1
+  - id: platform-team
+    label: Got a Platform Team created
+    when: "2017"
+    theme: people
+    thread: platform-org
+    value: platform-owned
+    card: Feature teams shipped features for their product managers, and nobody owned the platform as a whole, how it evolved, was built and released, performed or carried debt. I got a Platform Team created, whose customers were the other engineering teams.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 2ac153b6f9ad36655542d2af25b8255f069fe1f11ed13dbeb66c7ba72f738104
+  - id: principal-role
+    label: Created the Principal Engineer role
+    when: "2023"
+    theme: people
+    thread: platform-org
+    card: Platform thinking needed to reach every engineering team, not just mine. I got the Principal Engineer role created and promoted an excellent engineer into it, and led the principals alongside the platform team leads.
+    approved:
+      date: 2026-12-09
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 77d485c5b7aa1981c5b6daa57c8068b817f252199509110662fe5a99d1e587eb
+  - id: two-teams
+    label: Grew to two platform teams
+    when: 2023–2025
+    theme: people
+    thread: platform-org
+    card: I grew the Platform Team in a considered way, hiring for its future needs, from two or three engineers to two teams of four, each with its own lead.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: eef5b7953a0594ca0a9cfa1883d37038cee036fc873d67d7fad6c362cece12a9
+  - id: second-principal
+    label: A second principal engineer
+    when: "2025"
+    theme: people
+    thread: platform-org
+    card: In 2025 I hired a second principal engineer, so two platform teams and two principals carried the platform’s thinking across engineering.
+    approved:
+      date: 2026-12-09
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 52959cde5d93acecf89292ee1e3a4ddd9624fd7e633a7768cacba23c7a804def
+  - id: talk
+    label: Talk on agentic delivery to ~50 people
+    when: 2026 Sep
+    theme: people
+    thread: teaching
+    card: I gave a 45-minute talk on agentic delivery to about 50 people in Product and Engineering. It drew many questions about where engineers fit, and the discussion centred on using a principal engineer’s skills much earlier in a career.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 7dcaaca8cd4a68c09e64b32f643ca60b05ffdc5f21f6295237098d67366587d0
+  - id: tdd
+    label: Test-driven development from the start
+    when: "2008"
+    theme: delivery
+    thread: code-quality
+    card: I wrote tests first from the start, with the first test project, the first mocking frameworks and the first smoke tests all in 2008. Testing became part of how the platform was built, not something added later.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 0c807e6af7c62ee571e30c2dfc7d05fd45fead336f0aa23d771fb2342f7645ae
+  - id: tfs
+    label: Led the move from SourceSafe to TFS
+    when: "2008"
+    theme: delivery
+    thread: source-control
+    card: Visual SourceSafe was built for single developers, and merging was a constant battle. I led the move to Team Foundation Server, so a growing team could work on the same code safely.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 089f04091d97a937ebfeeb1c4a8291860a952a3ee8a2376769607a7ad1b62a05
+  - id: ioc
+    label: IoC, AOP and SOLID through the codebase
+    when: 2010–2011
+    theme: delivery
+    thread: code-quality
+    card: To make the code easier to test and change, I brought in inversion of control, aspect-oriented programming and SOLID design, rolled through the codebase in 2011. The approach lasted about 15 years.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 59488fe7dd632e7262bf436e2c84a44e4b203190b9a2c9b0f700bdb2502acf33
+  - id: builds
+    label: "Led automated builds and releases: CruiseControl.NET, then TeamCity"
+    when: 2010–2012
+    theme: delivery
+    thread: build-release
+    card: There was no build server, so code was combined locally and copied to production by hand. I led the move to CruiseControl.NET, then TeamCity, choosing the tools and setting up the servers myself. Fully automated builds and releases changed everything.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: f987ef155380d5de772b4c3e25d4ab1e3d46d4de57bc0a1d87d12e4160936057
+  - id: selenium
+    label: Selenium for critical journeys; JMeter load tests
+    when: 2012–2013
+    theme: delivery
+    thread: code-quality
+    card: As lead QA engineer, I built Selenium tests for the critical customer journeys and JMeter load tests, with load and test-data generators that others reused.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 39f6b1b47397ba75f0b0be70d154d29c5218d26b476ff06dc37de9f06f625b97
+  - id: logging
+    label: Logging overhaul; first hosted error monitoring
+    when: "2013"
+    theme: delivery
+    thread: observability
+    card: Errors were hard to see and harder to trace. I overhauled logging and brought in Raygun, the platform’s first hosted error monitoring, so the team saw errors as they happened.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: f5962fa2770b7b3c98d423e07c1df09cdb0e26c4b25a2a8a322016f8a3100d5b
+  - id: pull-requests
+    label: Git pull requests and code review
+    when: "2016"
+    theme: delivery
+    thread: source-control
+    card: From 2016 every change went through a Git pull request and a code review, which I set up as lead build engineer. Reviewing became a large part of my work, with over 2,000 reviews across 58 engineers.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 39fc923813061dcb5bbc2df8b4b3cb3c8bd9bd216616298d837286f5c55b2a58
+  - id: zero-downtime
+    label: Zero-downtime deployments
+    when: "2021"
+    theme: delivery
+    thread: build-release
+    card: Releases meant downtime for customers. My team delivered zero-downtime deployments, one of several projects that year that brought the stack into the modern era.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 4fc913b8309c2b05b0f0a4650f27ec9171bd6ec15e6b9471dc49c4826e7a7dc2
+  - id: apm
+    label: Championed Elastic APM, then OpenTelemetry
+    when: 2022–2024
+    theme: delivery
+    thread: observability
+    card: I championed seeing the platform end to end, with the Elastic stack and its APM in 2022, then OpenTelemetry in 2024, Prometheus and Grafana, where agents came to create the dashboards. Others led each adoption.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 00cadd8ffba9df71748667dbdf46ba5140b0be786ae4eaaa0af85ce22aa69109
+  - id: github
+    label: Advocated the move to GitHub
+    when: "2025"
+    theme: delivery
+    thread: source-control
+    card: I advocated moving the code to GitHub in late 2025, because it opened the door to agentic tools. It made the agentic delivery work possible.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: e4baa8f4a7ed9b8d61475246038bc4996002245b3e91e4b1eb23ca43984e05d6
+  - id: evangelising
+    label: Evangelising agentic AI across the company
+    when: 2025–2026 Nov
+    theme: agentic
+    card: From early 2025 I evangelised agentic AI across the company, showing what agents can do and backing whatever opened the door to them. It’s why I got the chance to build an agentic delivery process.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: c7c74d553c447b41dd84a73893e300e7ba58cdc195d1f6b0fee13a6eb374a4f5
+  - id: decision-brief
+    label: Executive decision brief, researched with agents
+    when: 2026 Feb–May
+    theme: agentic
+    card: Faced with a major investment decision, I used agents and Spec Kit to research it, with code spikes against the real codebase, and wrote an evidence-based brief for the executives.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 8998a4487bdeb93f99b4dbd09661d977a4b677908724861766a5432ea3140529
+  - id: delivery-process
+    label: "Designed and built an agentic delivery process: six agents on Spec Kit"
+    when: 2026 Mar–Nov
+    theme: agentic
+    thread: factory
+    card: Engineers each used AI their own way, but the process around them was built for people, so delivery didn’t speed up. I designed and built an agentic process on GitHub Spec Kit, six agents from a product idea to a reviewed pull request.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 3be27f3a419e84e6dbeffc64dc47d7bea86f603695a72502fbf6f28130d81834
+  - id: rcs
+    label: Proved it on a new RCS messaging service
+    when: 2026 Jun–Nov
+    theme: agentic
+    thread: factory
+    card: The process was built alongside real work, a new RCS messaging service taken from spec to a working service, on a stack new to me. I enabled the team to deliver it agentically and reviewed its code.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 262aa7db9720a0e56f915e236c780f71229c86e77ee937be7f5708bbeb691689
+  - id: first-stage
+    label: First stage handed to agents
+    when: 2026 Sep
+    theme: agentic
+    thread: factory
+    card: Each stage moves to agents only once it has earned trust, on a four-level ladder. Board updates went first, by September, with the agent deriving every move from the repo; sprint reporting followed in October, with nobody in the chat.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 31d2dfe7431cb69db17dd0d5b3b247286fc2a946b49b5c341713ede4ca5eb85a
+  - id: review-loops
+    label: Review-loop experiment; cross-vendor AI review
+    when: 2026 Oct
+    theme: agentic
+    thread: factory
+    card: I designed and ran a pre-registered experiment on review loops, with one feature, six known hazards and the answer key fixed first. Self-checks found none; an independent review found about half. A reviewer from a different vendor went into the build agent.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 5cc4de0b02f9699598e07a73e57407c88cd99dc699418d76928536b603ce7f9e
+  - id: agent-ready
+    label: Agent-ready codebases (AGENTS.md)
+    when: 2026 Oct
+    theme: agentic
+    thread: factory
+    card: Agents guessed how things were done and rebuilt helpers that already existed. I made the codebases agent-ready with AGENTS.md and Copilot instructions, so conventions are written down as facts agents can follow.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: dac947bf4b68b652f9989d2eb4e870d33d3c844ea48b676a945a586ca71ed415
+  - id: pilot-team
+    label: A sceptical pilot team that ended up improving the process themselves
+    when: 2026 Nov
+    theme: agentic
+    thread: factory
+    value: software-factory
+    card: The pilot team started sceptical, and early code generation went badly. I fixed the process step by step and invited them to change it themselves. By the end they were improving it themselves, and saw how they add value as a different kind of engineer.
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: d5d724b9dbf4e5053ac7567332e7bc1002012508d13d91f511aa8e13d43e59c6
+next:
+  - id: data-for-everyone
+    title: Data for everyone, humans and agents
+    card: Every blocker removed, so a modern data engineering team can work independently and serve the data products people and agents need, as they need them.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 53f2bb8fa02533c506b8c132fe7a779eca3e2e9f52ec1bb07fd41160096e65b6
+  - id: software-factory
+    title: The software factory
+    card: Engineers building and steering the agentic process that delivers, runs and maintains the business’s software, with the principal engineer’s toolset that takes.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: da8801721d9f45498dfde359fd6ded44f148b4b90cd3053cbd524801b6c92d28
+  - id: growing-engineers
+    title: Growing engineers for the AI era
+    card: Helping engineers build a principal engineer’s skills, from systems thinking and context to judgement and review, much earlier in their careers, using AI to learn them faster.
+    approved:
+      date: 2026-12-03
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 471cbbfafeb6fa8b230c249e5f0cdb22af4451581ca9782f0a1e36725eff9188

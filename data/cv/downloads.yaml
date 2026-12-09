@@ -1,0 +1,10 @@
+# Written by scripts/import-cv.ts from the career record's export. Don't edit it by hand: an edit
+# breaks the item's approval, and the build refuses it (specs/004-interactive-cv).
+downloads:
+  - kind: plain
+    file: alexander-webber-cv.pdf
+    title: The CV on paper (two pages)
+    approved:
+      date: 2026-12-08
+      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      sha256: 416930c6b955e74c953c06ad9eb58a4bb75d3a55e8d61c3bd8cba808f2bae626
