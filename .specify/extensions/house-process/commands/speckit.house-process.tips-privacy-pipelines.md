@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for privacy and data pipelines: checks that report position and rule never the value, dry-running aggregate reports, versioned cache keys, shared fixtures across languages, running a new published field through the full gate, versioned raw bundles, approval hashes, scans over prose, first-match scanners, values leaking through error messages, and YAML aliases that throw. Read before writing an ingest stage, a scan or validator, or anything that prints data in CI."
+description: "Agent tips for privacy and data pipelines: checks that report position and rule never the value, dry-running aggregate reports, versioned cache keys, shared fixtures across languages, running a new published field through the full gate, versioned raw bundles, approval hashes, scans over prose, first-match scanners, values leaking through error messages, YAML aliases that throw, and keeping a private-terms list out of the repo. Read before writing an ingest stage, a scan or validator, or anything that prints data in CI."
 ---
 
 # Agent tips: Privacy and data pipelines
@@ -44,3 +44,7 @@ candidates* in the moment, and the lesson harvest adds it here.
   message quotes the name. In prose, Markdown emphasis at the start of a value (`*word*`) is such
   an alias, so a stack trace carried a word of private text. Walk the document with `visit()`
   before `toJS()`, and report each unresolved alias by line.
+- **A private-terms list is itself private.** The names and places a scan must keep out of the
+  repo can't be committed as its list. Keep the list in a CI secret and in a gitignored local
+  file the owner fills in, have the scan fail if neither is present, and report each hit by
+  file, line and rule, never by the term.
