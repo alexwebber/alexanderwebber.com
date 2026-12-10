@@ -93,3 +93,22 @@ the decisions log in `DECISIONS.md` and remove it from here.
   Playwright spec for the page instead of all of them. Weigh it against what the full run has
   caught (Linux-font layout breaks from content, #135/#137) before cutting anything. Deferred: the
   owner wanted the story shipped in its own session.
+- **Make the Playwright suite faster, and keep it from growing without limit** (owner, 2026-12-10).
+  Every PR waits on it, and its time keeps climbing. The PR's `playwright` check took 4.3 min on
+  #150 (19 Nov), 6.7 on #165 (29 Nov), 10.0 on #168 (1 Dec), 9.1 on #187 and 11.0 on #189 (10 Dec).
+  Locally, the CV's specs alone took about 7 min on 10 Dec. There are 33 spec files in two projects
+  (`mobile-360` and `desktop`), about 1,300 tests on 9 Dec. Many are skipped in one project (263 of
+  892 in a CV and accessibility run). Things to look at:
+  - **Tests not worth their time:** the same check repeated at every width and state (the CV's
+    landscape tests run at 1024, 1440 and 1920 px for two previews), accessibility sweeps repeated
+    in both colour schemes, and tests that unit tests already cover.
+  - **Parallelism:** `playwright.config.ts` sets no `workers`, `fullyParallel` or sharding, so it runs
+    on Playwright's defaults. Try `fullyParallel`, more workers, and shards across CI jobs.
+  - **Running less per PR:** scope the specs a PR runs to the sections it changes, with the full run
+    nightly or on `main`. This overlaps *Lighter checks for text-only changes* and *Check layouts
+    against real data nightly* above, so weigh them together.
+  - **Setup cost:** a build per run, a `goto` per test, waits.
+
+  Measure before cutting: per-spec times from a run's report, and what each slow spec has caught,
+  for example the Linux-font layout breaks from content (#135, #137). Set a time budget for the
+  check. Deferred: raised during the CV's review session, and it's the maintenance stream's work.
