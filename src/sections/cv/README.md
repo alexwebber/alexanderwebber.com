@@ -75,8 +75,9 @@ PDF swapped under the same name needs a fresh approval. The store recomputes eve
   downloads. The email is in words with its parts in `data-user` and `data-domain`; the script makes it
   a link, and the joined address is never in the HTML. No phone number, ever.
 - **Two forms, one HTML.** From 1024 px the landscape swimlanes (`Swimlanes.astro`, labels placed at
-  build from the fonts' widths, a layer per role's zoom built in advance), with the lists and cards
-  beneath. Below 1024 px the phone drill: themes with a strip each, then a theme's changes, then one
+  build from the fonts' widths, every mark named on the whole career, a layer per role's zoom built in
+  advance); with scripts a card opens in a dialog over it, without them the lists and cards follow it
+  (owner, 9 Dec 2026, T117). Below 1024 px the phone drill: themes with a strip each, then a theme's changes, then one
   card, with a trail, the back button and Escape. Without scripts both read in order as linked sections.
 - **Anchors** are built from item ids only (`components/words.ts`): `#cv`, `#theme-<id>`, `#roles`,
   `#threads`, `#thread-<id>`, `#next`, `#change-<id>`, `#role-<id>`, `#next-<id>`, `#value-<id>`. A

@@ -735,6 +735,81 @@
   }
 }
 
+/* Landscape: a card (or a list) opens in a dialog over the picture, the page left where it was (owner,
+   9 Dec 2026, T117). The trail and close button stay at its top; the level scrolls under them. Only the
+   landscape form opens it (timeline.client.ts), so it needs no media query; closed, it isn't shown. */
+.theme-cv .cv-card-dialog[open] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  width: min(46rem, calc(100vw - 4rem));
+  max-height: calc(100dvh - 4rem);
+  padding: var(--space-3) var(--space-5) 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-page);
+  color: var(--color-text);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.3);
+}
+
+.theme-cv .cv-card-dialog::backdrop {
+  background: rgb(10 12 16 / 0.55);
+}
+
+/* No page scroll behind it. */
+:root:has(.cv-card-dialog[open]) {
+  overflow: hidden;
+}
+
+.theme-cv .cv-card-dialog .cv-crumbs {
+  position: static;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  border-bottom: 0;
+}
+
+/* The close button stands for the back control here. */
+.theme-cv .cv-card-dialog .cv-back {
+  display: none;
+}
+
+.theme-cv .cv-dialog-close {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  place-items: center;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.theme-cv .cv-dialog-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.theme-cv .cv-card-dialog .cv-levels {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
 /* The bar for a followed thread and a zoom: beside the timeline's heading, so showing it moves nothing. */
 .theme-cv .cv-land-bar {
   position: absolute;

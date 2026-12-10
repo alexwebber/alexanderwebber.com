@@ -3270,3 +3270,29 @@ end. Add each new decision as a dated entry at the end, as it's made.
   hash taken from the emptied buffer, and `validate-data` then refused it as unreadable. A file under 4 KB
   shares Node's pool, which PDF.js can't take over, so the 1.5 KB fixtures never showed it; the new test uses a
   PDF over 8 KB and fails without the fix. unpdf 3.0 (#185, merged first) assumed the same copy; the tests pass on 3.0.
+- **2026-12-09** — **#187 live, the CV's real text** (merged 10:43 UTC, after #186): `/after-merge 187`: 11 checks,
+  `main`'s Gate and deploy green, `/cv/` 200 with its text. Its two boxes were unticked at the merge; the owner
+  answered both on 10 Dec: the text may go public (it stays in git history), and career #18 went in as a merge
+  commit, so the approvals' source commit (`88d58f2`, all 89 items) is on the career record's `main`. T116's live
+  checks all passed: every block and all 81 timeline items on the page; `noindex` on the page, `X-Robots-Tag:
+  noindex` on the PDF and the share image; `/cv/` in no sitemap and linked from none of the 236 pages; no request
+  to another host; the email never joined in the HTML; no sideways scroll at 320 px, light and dark.
+- **2026-12-10** — **T117, the live review on a phone and a desktop** (owner, in a question round): the phone
+  drill reads well, no changes; SC-007 passes (a change's why in two taps or fewer on both forms). The desktop
+  had two faults, fixed in the next PR:
+  - **Every bar is named** (owner's pick of three, recommended). "Labels where they fit" (his slice-3 Q3, judged
+    on made-up text) named only 12 of the real CV's 60 marks; the rest showed on hover, which read as
+    inconsistent. A fallback placing the name before the bar reached 17 of 60. Now each mark is packed with its
+    label (`packNamed`): after it, before it when it runs to the axis's end, under it when neither side fits (two
+    marks), so lanes grow rows and the picture goes from about 836 to 1,276 SVG units tall. A role's zoom keeps
+    those rows and places labels where they fit, with tooltips for the rest. Rejected: names on hover only (one
+    rule, but nothing readable without hovering); the fallback alone (still mixed).
+  - **A card opens in a dialog over the picture** (owner's pick of three, recommended). Beneath the picture, a
+    click jumped the page about 620 px to the card, out of sight of the bar, and the card's "Zoom to these
+    years" and "Follow this thread" then changed a picture that was off-screen. Now a modal `<dialog>` holds the
+    trail and the levels while a card is open on the landscape form; the page doesn't scroll; previous and next
+    swap the card in place; close, Escape, the trail and the back button close it with focus on the mark; Zoom
+    and Follow close it first, so the change happens in view; a value story's link closes it before the jump; it
+    closes for printing, so every level still prints in order. A thread's own address still opens the card
+    inside the thread. Rejected: a panel from the right (it covers the recent years, where Agentic sits);
+    scrolling smoothly to the card beneath (the picture still out of view while reading).

@@ -1,13 +1,17 @@
 // The CV's landscape form (spec 004 T078; US2, FR-011 to FR-013, SC-003; quickstart.md §4;
 // contracts/timeline-ui.md *The landscape form*), over the made-up previews typical and stress in the
 // desktop project at 1024, 1440 and 1920 px:
-// - every change, role and next item is in the picture;
-// - a label without room appears on hover and on focus;
+// - every change, role and next item is in the picture, and on the whole career every one is named;
+// - in a zoom, a label without room appears on hover and on focus;
 // - the keyboard path: Tab enters at the first item, left and right move in time, up and down between
-//   lanes, Enter opens the card beneath with focus on its heading, Escape closes it with focus back on
-//   the mark, and the next Tab leaves the picture;
-// - a thread lights its marks, dims the rest and steps through them; "Done" ends it;
-// - a role zooms to its years (its mark spans the axis) and "Whole career" and Escape zoom out;
+//   lanes, Enter opens the card in a dialog over the picture with focus on its heading and the page
+//   where it was, Escape closes it with focus back on the mark, and the next Tab leaves the picture;
+// - the dialog's close button and the browser's back button close it too; previous and next swap the
+//   card in place (owner, 9 Dec 2026, T117);
+// - "Follow this thread" closes the card and lights the thread's marks, dimming the rest; "Done" ends
+//   it; a thread's address opens the card inside it, stepping through the thread;
+// - a role zooms to its years (its mark spans the axis), closing its card, and "Whole career" and
+//   Escape zoom out;
 // - Escape steps out one thing at a time: the card, then the thread, then the zoom;
 // - at 1023 px the phone form shows and the picture is hidden.
 // Expectations come from the preview's data (loadCv). Marks are clicked and hovered on their row's
@@ -35,6 +39,7 @@ const picture = (page: Page) => page.locator('#cv [data-swimlanes]');
 const mark = (page: Page, href: string) => picture(page).locator(`.cv-sw-layer.is-shown a[href="${href}"], .cv-sw-next a[href="${href}"]`);
 const hit = (page: Page, href: string) => mark(page, href).locator('.cv-sw-hit, path.cv-sw-arrow').first();
 const level = (page: Page) => page.locator('#cv .cv-level.is-current');
+const dialog = (page: Page) => page.locator('#cv [data-card-dialog]');
 const focusedHref = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute('href') ?? document.activeElement?.id ?? null);
 
 /** A role, and a change in a thread inside the role's years. */
@@ -66,10 +71,19 @@ for (const state of STATES) {
         expect((await shown.evaluateAll((els) => els.map((a) => a.getAttribute('href')))).sort()).toEqual([...t.changes.map((c) => `#change-${c.id}`), ...t.roles.map((r) => `#role-${r.id}`)].sort());
         for (const n of t.next) await expect(mark(page, `#next-${n.id}`)).toBeVisible();
         for (const a of await shown.all()) await expect(a).toBeVisible();
+        // Every mark is named beside it or under it (owner, 9 Dec 2026, T117).
+        await expect(picture(page).locator('.cv-sw-layer.is-shown a[data-label-room="false"]')).toHaveCount(0);
+        await expect(picture(page).locator('.cv-sw-layer.is-shown .cv-sw-label')).toHaveCount(t.changes.length + t.roles.length);
       });
 
-      test('a label without room shows on hover and on focus, and not otherwise', async ({ page }) => {
+      test('in a zoom, a label without room shows on hover and on focus, and not otherwise', async ({ page }) => {
         await open(page, state);
+        // The first role whose zoom has a mark without room for its label.
+        const zoomTo = await picture(page).evaluate((svg) => svg.querySelector('.cv-sw-layer:not([data-zoom=""]) a[data-label-room="false"]')?.closest('.cv-sw-layer')?.getAttribute('data-zoom'));
+        expect(zoomTo, 'a zoom with a label without room').toBeTruthy();
+        await open(page, state, `#role-${zoomTo}`);
+        await level(page).getByRole('button', { name: 'Zoom to these years', exact: true }).click();
+        await expect(dialog(page)).not.toHaveAttribute('open');
         const target = picture(page).locator('.cv-sw-layer.is-shown a[data-label-room="false"]').first();
         const href = (await target.getAttribute('href'))!;
         const item = [...t.changes, ...t.roles].find((i) => `#${i.kind}-${i.id}` === href)!;
@@ -111,12 +125,15 @@ for (const state of STATES) {
         await page.keyboard.press('ArrowDown');
         const href = (await focusedHref(page))!;
 
-        // Enter opens the card beneath the picture, focus on its heading.
+        // Enter opens the card in a dialog over the picture, focus on its heading, the page where it was.
+        const scrolled = await page.evaluate(() => scrollY);
         await page.keyboard.press('Enter');
         await expect(page).toHaveURL(new RegExp(`${href}$`));
-        await expect(page.locator(href)).toBeFocused();
+        await expect(dialog(page)).toHaveAttribute('open');
+        await expect(dialog(page).locator(href)).toBeFocused();
         await expect(page.locator(href)).toBeInViewport();
-        expect((await level(page).boundingBox())!.y).toBeGreaterThan((await picture(page).boundingBox())!.y + (await picture(page).boundingBox())!.height - 1);
+        expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+        await expect(dialog(page)).toHaveAttribute('aria-labelledby', href.slice(1));
         await expect(mark(page, href)).toHaveClass(/is-current/);
         await expect(page.getByRole('navigation', { name: 'Where you are in the timeline', exact: true }).locator('li')).toHaveText(['Themes', (await page.locator(href).textContent())!.trim()]);
 
@@ -127,9 +144,11 @@ for (const state of STATES) {
         // the timer is the next test's).
         await page.keyboard.press('Escape');
         await expect(level(page)).toHaveClass(/cv-overview/);
+        await expect(dialog(page)).not.toHaveAttribute('open');
         await expect.poll(() => focusedHref(page)).toBe(href);
         await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
         expect(await focusedHref(page)).toBe(href);
+        expect(await page.evaluate(() => scrollY)).toBe(scrolled);
         await expect(mark(page, href)).not.toHaveClass(/is-current/);
         // The picture is one Tab stop: the next Tab leaves it.
         await page.keyboard.press('Tab');
@@ -158,14 +177,38 @@ for (const state of STATES) {
         expect(await inPicture()).toBe(false);
       });
 
-      test('a thread lights its marks, dims the rest, steps through them, and "Done" ends it', async ({ page }) => {
+      test("the dialog's close button and the back button close it; previous and next swap the card in place", async ({ page }) => {
+        const [first, second] = t.themes[0]!.changes;
+        await open(page, state);
+        await hit(page, `#change-${first!.id}`).click();
+        await expect(dialog(page)).toHaveAttribute('open');
+        await dialog(page).locator('.cv-level.is-current .cv-steps:visible').getByRole('link', { name: `Next: ${second!.item.label}`, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`#change-${second!.id}$`));
+        await expect(dialog(page)).toHaveAttribute('open');
+        await expect(dialog(page).locator(`#change-${second!.id}`)).toBeFocused();
+        await dialog(page).getByRole('button', { name: 'Close, back to the timeline', exact: true }).click();
+        await expect(dialog(page)).not.toHaveAttribute('open');
+        await expect(level(page)).toHaveClass(/cv-overview/);
+        await expect.poll(() => focusedHref(page)).toBe(`#change-${second!.id}`);
+        await hit(page, `#change-${first!.id}`).click();
+        await expect(dialog(page)).toHaveAttribute('open');
+        await page.goBack();
+        await expect(dialog(page)).not.toHaveAttribute('open');
+        await expect(level(page)).toHaveClass(/cv-overview/);
+        // Closed, the trail and the levels are back in the page.
+        await expect(page.locator('#cv > .cv-levels')).toHaveCount(1);
+      });
+
+      test('"Follow this thread" closes the card and lights the thread\'s marks, dimming the rest; "Done" ends it', async ({ page }) => {
         const thread = t.threads.find((th) => th.changes.length >= 3) ?? t.threads[0]!;
         const [first, second] = thread.changes;
         await open(page, state);
         await hit(page, `#change-${first!.id}`).click();
         await expect(page.locator(`#change-${first!.id}`)).toBeFocused();
         await level(page).getByRole('link', { name: 'Follow this thread', exact: true }).click();
-        await expect(page).toHaveURL(new RegExp(`#change-${first!.id}-in-${thread.thread.id}$`));
+        await expect(dialog(page)).not.toHaveAttribute('open');
+        await expect(level(page)).toHaveClass(/cv-overview/);
+        await expect.poll(() => focusedHref(page)).toBe(`#change-${first!.id}`);
         await expect(picture(page)).toHaveClass(/is-following/);
         const lit = picture(page).locator('.cv-sw-layer.is-shown a.is-lit');
         expect((await lit.evaluateAll((els) => els.map((a) => a.getAttribute('href')))).sort()).toEqual(thread.changes.map((c) => `#change-${c.id}`).sort());
@@ -173,17 +216,30 @@ for (const state of STATES) {
         await expect(mark(page, `#change-${other.id}`)).toHaveCSS('opacity', '0.2');
         await expect(mark(page, `#change-${first!.id}`)).toHaveCSS('opacity', '1');
         await expect(page.locator('#cv [data-thread-name]')).toHaveText(`Thread: ${thread.thread.name}`);
-        // Steps through the thread.
-        await level(page).locator('.cv-steps:visible').getByRole('link', { name: `Next: ${second!.item.label}`, exact: true }).click();
-        await expect(page).toHaveURL(new RegExp(`#change-${second!.id}-in-${thread.thread.id}$`));
-        await expect(level(page).locator('.cv-thread-place')).toHaveText(`Thread · 2 of ${thread.changes.length}: ${thread.thread.name}`);
-        await expect(mark(page, `#change-${second!.id}`)).toHaveClass(/is-current/);
-        // "Done" ends it; the card stays.
+        // Another lit mark's card opens over the lit picture; closing it keeps the thread.
+        await hit(page, `#change-${second!.id}`).click();
+        await expect(dialog(page)).toHaveAttribute('open');
+        await page.keyboard.press('Escape');
+        await expect(dialog(page)).not.toHaveAttribute('open');
+        await expect(picture(page)).toHaveClass(/is-following/);
+        // "Done" ends it.
         await page.locator('#cv [data-thread-done]').click();
         await expect(picture(page)).not.toHaveClass(/is-following/);
         await expect(page.locator('#cv [data-thread-bar]')).toBeHidden();
         await expect(mark(page, `#change-${other.id}`)).toHaveCSS('opacity', '1');
-        await expect(page.locator(`#change-${second!.id}`)).toBeFocused();
+      });
+
+      test("a thread's address opens the card inside the thread, stepping through it", async ({ page }) => {
+        const thread = t.threads.find((th) => th.changes.length >= 3) ?? t.threads[0]!;
+        const [first, second] = thread.changes;
+        await open(page, state, `#change-${first!.id}-in-${thread.thread.id}`);
+        await expect(dialog(page)).toHaveAttribute('open');
+        await expect(picture(page)).toHaveClass(/is-following/);
+        await expect(level(page).locator('.cv-thread-place')).toHaveText(`Thread · 1 of ${thread.changes.length}: ${thread.thread.name}`);
+        await level(page).locator('.cv-steps:visible').getByRole('link', { name: `Next: ${second!.item.label}`, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`#change-${second!.id}-in-${thread.thread.id}$`));
+        await expect(level(page).locator('.cv-thread-place')).toHaveText(`Thread · 2 of ${thread.changes.length}: ${thread.thread.name}`);
+        await expect(mark(page, `#change-${second!.id}`)).toHaveClass(/is-current/);
       });
 
       test('a role zooms to its years; "Whole career" and Escape zoom out', async ({ page }) => {
@@ -193,6 +249,9 @@ for (const state of STATES) {
         await expect(page.locator(`#role-${role.id}`)).toBeFocused();
         await level(page).getByRole('button', { name: 'Zoom to these years', exact: true }).click();
         await expect(picture(page).locator('.cv-sw-layer.is-shown')).toHaveAttribute('data-zoom', role.id);
+        // The card closes, so the zoom happens in view; focus on the role's mark.
+        await expect(dialog(page)).not.toHaveAttribute('open');
+        await expect.poll(() => focusedHref(page)).toBe(`#role-${role.id}`);
         // The role's mark spans the axis: from its start (8 of 1000) to its end (850 of 1000).
         const box = (await picture(page).boundingBox())!;
         const bar = (await mark(page, `#role-${role.id}`).locator('.cv-sw-bar, .cv-sw-ring').first().boundingBox())!;
@@ -208,11 +267,11 @@ for (const state of STATES) {
         await page.locator('#cv [data-zoom-out]').click();
         await expect(picture(page).locator('.cv-sw-layer.is-shown')).toHaveAttribute('data-zoom', '');
         await expect(page.locator('#cv [data-zoom-bar]')).toBeHidden();
-        // Again, then Escape twice: the card closes (focus on the role's mark, still zoomed), then the zoom.
+        // Again from the card, then Escape: the zoom ends, focus still on the role's mark.
+        await hit(page, `#role-${role.id}`).click();
         await level(page).getByRole('button', { name: 'Zoom to these years', exact: true }).click();
-        await page.keyboard.press('Escape');
         await expect(level(page)).toHaveClass(/cv-overview/);
-        expect(await focusedHref(page)).toBe(`#role-${role.id}`);
+        await expect.poll(() => focusedHref(page)).toBe(`#role-${role.id}`);
         await expect(picture(page).locator('.cv-sw-layer.is-shown')).toHaveAttribute('data-zoom', role.id);
         await page.keyboard.press('Escape');
         await expect(picture(page).locator('.cv-sw-layer.is-shown')).toHaveAttribute('data-zoom', '');
@@ -226,6 +285,10 @@ for (const state of STATES) {
         await hit(page, `#change-${change.id}`).click();
         await level(page).getByRole('link', { name: 'Follow this thread', exact: true }).click();
         await expect(picture(page)).toHaveClass(/is-following/);
+        // Following closed the card: open it again, so there's a card, a thread and a zoom to step out of.
+        await expect(dialog(page)).not.toHaveAttribute('open');
+        await hit(page, `#change-${change.id}`).click();
+        await expect(dialog(page)).toHaveAttribute('open');
         await page.keyboard.press('Escape');
         await expect(level(page)).toHaveClass(/cv-overview/);
         expect(await focusedHref(page)).toBe(`#change-${change.id}`);

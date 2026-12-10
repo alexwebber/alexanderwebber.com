@@ -125,6 +125,12 @@ generates from the font files once per font update; a label with no room is left
 on hover and focus (and is always on its card and in the lists). The Playwright overlap test is the
 guarantee; the build-time estimate is deliberately wide.
 
+**Amended after the live review (owner, 9 Dec 2026, T117):** on the real CV that left 48 of the 60 marks
+named only on hover, which read as inconsistent. The whole career now packs each mark together with its
+label (after it; before it when it runs to the axis's end; under it when it fits neither side), so every
+mark is named and lanes grow rows: the picture went from about 836 to 1,276 SVG units tall. A role's zoom
+keeps those rows and places labels where they fit, with tooltips for the rest.
+
 The SVG is in the HTML once, inside a container hidden below 1024 px; the phone form is hidden from
 1024 px. So each width gets one form, both work without scripts, and no layout is measured in the browser.
 

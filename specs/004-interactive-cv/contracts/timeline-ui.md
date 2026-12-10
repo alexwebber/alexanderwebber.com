@@ -8,7 +8,7 @@ Both forms are in the built HTML. CSS shows one per width; the script enhances w
 |---|---|
 | < 768 px | Phone drill, tiles in one column |
 | 768 to 1023 px | Phone drill, tiles in two columns |
-| >= 1024 px | Landscape swimlanes, with the drill's lists and cards beneath |
+| >= 1024 px | Landscape swimlanes; with scripts, a card opens in a dialog over them (without scripts, the lists and cards beneath) |
 
 The form follows the width available, not the device (a phone held sideways at 915 px gets the drill).
 
@@ -50,15 +50,21 @@ level is shown.
   their labels, a lane per theme with its name, changes as bars or dots in packed rows, "next" at the right.
 - Value changes carry a star shape and "(adds value)" in their accessible name; rough dates a dashed edge;
   ongoing bars an arrow.
-- Labels where they fit (build-time placement); others in a tooltip on hover and focus.
+- On the whole career every item is named beside its mark (after it, or before it near the axis's end) or, for a
+  long one, under it: each mark is packed together with its label, so lanes grow rows (owner, 9 Dec 2026, T117:
+  "where they fit" named 12 of 60 on the real CV). In a role's zoom, labels go where they fit in those rows;
+  others in a tooltip on hover and focus.
 - Each change, role and next item is an `<a href="#change-<id>">` (and so on) with an accessible name of
-  label, dates and theme; activating it shows its card beneath the picture, in the same card component as the
-  drill, with the same breadcrumb.
+  label, dates and theme; activating it opens its card in a modal dialog over the picture, in the same card component as the
+  drill, with the same breadcrumb, the page left where it was (owner, 9 Dec 2026, T117: beneath the picture,
+  the card opened out of sight). Previous and next swap the card in place; the dialog's close button, the
+  trail, Escape and the browser's back button close it, focus back on the mark.
 - Tab enters the picture at its first item; arrow keys move in time order (left/right) and between lanes
   (up/down); Enter opens the card.
-- **Threads**: "Follow this thread" on a card lights the thread's items, dims the rest to 20%, and shows
-  previous and next; Escape or "Done" ends it.
-- **Zoom**: activating a role offers "Zoom to these years"; the x-axis then spans the role; "Whole career"
+- **Threads**: "Follow this thread" on a card closes the card and lights the thread's items, dimming the rest
+  to 20%; Escape or "Done" ends it. A thread's own address (`#change-<id>-in-<thread>`) opens the card inside
+  the thread, with its previous and next.
+- **Zoom**: activating a role offers "Zoom to these years", which closes the card; the x-axis then spans the role; "Whole career"
   and Escape zoom out. Labels are re-placed for the zoomed scale from data computed at build per role.
 - **Escape** steps out one thing at a time on the landscape form: an open card closes first (focus back on
   its mark), then a followed thread ends, then a zoom resets. On the drill, Escape goes up one level.

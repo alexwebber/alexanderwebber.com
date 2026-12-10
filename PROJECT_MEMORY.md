@@ -12,19 +12,20 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
   page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
-- **Spec 004, the interactive CV (2026-12-09):** slices 1 to 6 are merged (#163, #164, #165, #168, #171,
-  #172; every box kept as recommended, `DECISIONS.md`). **Slice 7, the content PR (branch
-  `004-cv-content`), is raised**, stacked on #186 (the PDF import fix), which merges first. T107 to T114
-  are done: the real CV is in `data/cv/`, imported from the career record's export.
+- **Spec 004, the interactive CV (2026-12-10):** all seven slices are merged and the real CV is live at
+  `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
+  phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
+  sight beneath the picture) are fixed in the PR on branch `004-cv-left-labels` (every bar named; the
+  card in a dialog over the picture). After it merges: `/after-merge` with `--live=/cv/`, then show him
+  the desktop once more. Still open: T118 (going fully public, when he says) and T119 (each newly
+  approved PDF or text change).
   - **Sharing rules re-confirmed on:** 2026-12-08 (T107; passed to `import-cv` as `--rules-checked`).
     The whole set was approved in the career record (T108); the sharing check (T109) sent two cards back
     for a fresh approval, given on 9 Dec, before the import.
   - **The export's location:** `C:\temp\cv-export\`, outside every repository, written by the career
     record's own script. Only the files `import-cv` writes to `data/cv/` enter this repo.
-  - **Next:** the owner reviews and merges the content PR, ticking its box that the text may go public.
-    Then T116, the live checks (`/after-merge`), and T117, a guided review of the live page on a phone
-    and a desktop at the next session's start. The page stays unlisted until he says otherwise (T118).
-    Each newly approved PDF or text change comes the same way (T119).
+  - **Each newly approved PDF or text change** comes the same way as slice 7 (T119). The page stays
+    unlisted until he says otherwise (T118).
   - Use counts (US6) are built outside this repo. The CV's paper forms are done in the private career
     repo; nothing comes here before the owner approves that exact text.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
@@ -336,6 +337,15 @@ which took every entry up to then:
   letter in the working directory (`c:\Projects\...`, which Git Bash's `cd /c/...` gives): run from
   `C:\Projects\...` (`cd C:/Projects/...` in Git Bash, or PowerShell) and the suites run (spec 004
   slice 7, 2026-12-09).
+- A layout choice the owner makes on made-up previews can fail on the real content's density: "labels where
+  they fit" looked fine on the previews and named 12 of the real CV's 60 bars. When a choice depends on how
+  dense the content is, show it on the real data (or a preview at the real density) before it's settled, and
+  count the outcome (named / on hover) rather than eyeballing one screenshot (spec 004 T117, 2026-12-10).
+- An e2e check that the opened thing is "in the viewport" passed while the reader lost their place: the page
+  jumped 620 px to a card beneath the picture. For a detail opened from a picture, also assert the page
+  doesn't scroll and that what the detail's buttons change stays in view (spec 004 T117, 2026-12-10).
+- Playwright's `webServer` failed to start while an agent's own `astro preview` was still running on another
+  port: stop any preview server first (spec 004 T117, 2026-12-10).
 
 ## Open questions
 

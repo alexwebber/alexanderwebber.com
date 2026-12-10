@@ -5,18 +5,19 @@
 // - the time axis from PLOT_X0 to PLOT_X1 on the career scale (domain/scale.ts: the years, then the
 //   latest year month by month over the last fifth), with tick labels that fit (labels.ts fitTicks);
 //   "next" in a column of its own to the right of it;
-// - a lane for the roles, then one per theme, each with its name on a line of its own, its marks in
-//   domain/pack.ts's rows (with a minimum mark width for this picture) and one spare row at the
-//   bottom for labels;
-// - each mark's label where it fits (labels.ts placeLabels), otherwise a tooltip's place;
+// - a lane for the roles, then one per theme, each with its name on a line of its own, its marks
+//   packed in rows together with their names (labels.ts packNamed, a minimum mark width for this
+//   picture), so on the whole career every mark is named beside it or, for a long one, under it
+//   (owner, 9 Dec 2026, T117);
+// - in a role's zoom, each label where it fits in those rows (labels.ts placeLabels), otherwise a
+//   tooltip's place;
 // - all of it once for the whole career and once per role's zoom (the role's years filling the
 //   axis), as layers: a zoom swaps which layer shows, so the browser never places anything. A zoom
 //   keeps the whole career's rows (they stay clear of each other, since zooming only widens the gaps
 //   between marks) and so the picture's height; marks outside the role's years are left out, and a
 //   mark running past either end is cut there.
 import { MONTHS, shortMonthText, type YearMonth } from './dates.ts';
-import { fitTicks, PAD, placeLabels, textWidth, wrap, type Placement } from './labels.ts';
-import { pack } from './pack.ts';
+import { fitTicks, packNamed, PAD, placeLabels, textWidth, wrap, type Placement } from './labels.ts';
 import type { CareerScale } from './scale.ts';
 
 export const WIDTH = 1000;
@@ -169,20 +170,43 @@ export const baseline = (centre: number, size = LABEL_SIZE): number => Math.roun
 const u = (x: number) => PLOT_X0 + x * PLOT_W;
 
 export function layout({ lanes, next, scale, zooms }: { lanes: LaneIn[]; next: NextIn[]; scale: CareerScale; zooms: ZoomIn[] }): Layout {
-  // Rows from the whole career's packing, kept by every zoom.
-  const packed = lanes.map((lane) =>
-    pack(
-      lane.items.map((item) => {
-        const [x0, x1] = scale.span(item);
-        return { id: item.id, x0, x1, point: item.point };
+  // The span drawn on a scale: a point centred on its middle (left out when the middle is outside the
+  // axis), a period from its start (cut at the axis's ends), at least MIN_MARK wide; and its label's
+  // estimated width and, for an ongoing bar, where a label after it starts (past the arrow).
+  type Drawn = { item: ItemIn; from: number; to: number; cutStart: boolean; cutEnd: boolean; width: number; after?: number };
+  const drawn = (sc: CareerScale, item: ItemIn): Drawn | undefined => {
+    const [x0, x1] = sc.span(item);
+    let from: number;
+    let to: number;
+    let cutStart = false;
+    let cutEnd = false;
+    if (item.point) {
+      const mid = (x0 + x1) / 2;
+      if (mid < 0 || mid > 1) return undefined;
+      from = u(mid) - MIN_MARK / 2;
+      to = u(mid) + MIN_MARK / 2;
+    } else {
+      if (x1 <= 0 || x0 >= 1) return undefined;
+      cutStart = x0 < 0;
+      cutEnd = x1 > 1;
+      from = u(Math.max(x0, 0));
+      to = Math.max(u(Math.min(x1, 1)), from + MIN_MARK);
+    }
+    return { item, from: r1(from), to: r1(to), cutStart, cutEnd, width: textWidth(item.label, LABEL_SIZE), after: item.ongoing ? to + ARROW + PAD : undefined };
+  };
+  // Rows from the whole career, each mark packed with its name (labels.ts packNamed), kept by every zoom.
+  const named = lanes.map((lane) =>
+    packNamed(
+      lane.items.flatMap((item) => {
+        const d = drawn(scale, item);
+        return d ? [{ id: item.id, from: d.from, to: d.to, after: d.after, width: d.width }] : [];
       }),
-      MIN_MARK / PLOT_W,
-      MARK_GAP / PLOT_W,
+      { right: PLOT_X1, left: PLOT_X0, gap: MARK_GAP },
     ),
   );
   let top = AXIS_H;
   const placed: Lane[] = lanes.map((lane, i) => {
-    const rows = packed[i]!.rows + 1;
+    const rows = Math.max(named[i]!.rows, 1);
     const out: Lane = { id: lane.id, kind: lane.kind, name: lane.name, colour: lane.colour, top, rows, nameY: baseline(top + NAME_H / 2 + 1), bottom: top + NAME_H + rows * ROW_H };
     top = out.bottom + LANE_GAP;
     return out;
@@ -195,40 +219,21 @@ export function layout({ lanes, next, scale, zooms }: { lanes: LaneIn[]; next: N
     const marks: Mark[] = [];
     lanes.forEach((laneIn, li) => {
       const lane = placed[li]!;
-      const rows = new Map(packed[li]!.marks.map((m) => [m.id, m.row]));
+      const whole = named[li]!.places;
       const inLane: { mark: Omit<Mark, 'label'>; width: number; after?: number }[] = [];
       for (const item of laneIn.items) {
-        const [x0, x1] = sc.span(item);
-        // The span drawn: a point centred on its middle (left out when the middle is outside the
-        // axis), a period from its start (cut at the axis's ends), at least MIN_MARK wide, as packed.
-        let from: number;
-        let to: number;
-        let cutStart = false;
-        let cutEnd = false;
-        if (item.point) {
-          const mid = (x0 + x1) / 2;
-          if (mid < 0 || mid > 1) continue;
-          from = u(mid) - MIN_MARK / 2;
-          to = u(mid) + MIN_MARK / 2;
-        } else {
-          if (x1 <= 0 || x0 >= 1) continue;
-          cutStart = x0 < 0;
-          cutEnd = x1 > 1;
-          from = u(Math.max(x0, 0));
-          to = Math.max(u(Math.min(x1, 1)), from + MIN_MARK);
-        }
-        const row = rows.get(item.id)!;
-        const arrow = item.ongoing;
-        inLane.push({
-          mark: { item, lane: laneIn.id, row, y: rowY(lane, row), from: r1(from), to: r1(to), cutStart, cutEnd },
-          width: textWidth(item.label, LABEL_SIZE),
-          after: arrow ? to + ARROW + PAD : undefined,
-        });
+        const d = drawn(sc, item);
+        if (!d) continue;
+        const row = whole.get(item.id)!.row;
+        inLane.push({ mark: { item, lane: laneIn.id, row, y: rowY(lane, row), from: d.from, to: d.to, cutStart: d.cutStart, cutEnd: d.cutEnd }, width: d.width, after: d.after });
       }
-      const places = placeLabels(
-        inLane.map(({ mark, width, after }) => ({ id: mark.item.id, row: mark.row, from: mark.from, to: mark.to, after, width })),
-        { rows: lane.rows, right: PLOT_X1 },
-      );
+      // The whole career keeps the packing's names; a zoom re-places them for its scale in the same rows.
+      const places: Map<string, Placement> = zoom
+        ? placeLabels(
+            inLane.map(({ mark, width, after }) => ({ id: mark.item.id, row: mark.row, from: mark.from, to: mark.to, after, width })),
+            { rows: lane.rows, right: PLOT_X1, left: PLOT_X0 },
+          )
+        : new Map(inLane.map(({ mark }) => [mark.item.id, whole.get(mark.item.id)!.label]));
       for (const { mark, width } of inLane) {
         const label = places.get(mark.item.id)!;
         if (label.room) {
