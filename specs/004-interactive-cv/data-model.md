@@ -122,8 +122,10 @@ one change is no thread", spec edge case).
   year month by month over the last fifth, joined without a gap for bars that cross.
 - **Packing**: changes into the fewest rows without overlap (greedy by start), per theme; used by the phone
   strips, the swimlanes and the share image.
-- **Label placement** (landscape): for each change, the first row in its lane where the label's estimated
-  width fits before the next occupied span; otherwise "no room" (hover, focus and card only).
+- **Label placement** (landscape): on the whole career, each mark is packed into the first row of its lane
+  where it and its label both fit: the label after the mark, else before it, else under it in the next row
+  (owner, 9 Dec 2026, T117). In a role's zoom, in those rows, the first place where the label's estimated
+  width fits; otherwise "no room" (hover, focus and card only).
 - **Dates in words**: as the table in *Common fields*.
 - **Lists for the drill**: per theme (by start, then end), roles, each thread, next; previous and next are
   within the list the reader came from.

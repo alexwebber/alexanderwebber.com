@@ -179,9 +179,13 @@ for (const state of STATES) {
       for (const shape of await picture.locator('.cv-sw-layer.is-shown a:not(.is-current) :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-star)').all()) await expect(shape).toHaveCSS('fill', text);
       // Value by the star's shape, wherever the layer shown has a value change (a zoom may have none).
       for (const value of await picture.locator('.cv-sw-layer.is-shown a.is-value').all()) await expect(value.locator('.cv-sw-star')).toBeVisible();
-      if (scene !== 'thread followed') {
+      if (scene === 'card open') {
         const current = picture.locator('.cv-sw-layer.is-shown a.is-current :is(.cv-sw-bar, .cv-sw-dot)').first();
         await expect(current).toHaveCSS('fill', await systemColour(page, 'Highlight'));
+      } else if (scene === 'role zoomed') {
+        // Zooming closed the card (owner, 9 Dec 2026, T117): the zoom is told by its bar's words.
+        await expect(page.locator('#cv [data-zoom-bar]')).toBeVisible();
+        await expect(page.locator('#cv [data-zoom-out]')).toHaveText('Whole career');
       } else {
         // The thread by the bar's words, not by colour.
         const thread = cv.timeline.threads[0]!;

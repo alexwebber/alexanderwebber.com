@@ -4,9 +4,9 @@
 // cards beneath them, the phone overview hidden; below 1024 px the phone drill, the swimlanes hidden.
 // The drill's levels come in reading order, which is the whole timeline without scripts (the
 // overview, then each list, then each card; *Without scripts*). The script turns the levels into the
-// drill, routed on the hash, and on the landscape form opens a mark's card beneath the picture,
-// follows threads and zooms by role. Cards come grouped by theme in the themes' order, oldest first,
-// then the roles, then where next.
+// drill, routed on the hash, and on the landscape form opens a mark's card in a dialog over the
+// picture (the dialog below; owner, 9 Dec 2026, T117), follows threads and zooms by role. Cards come
+// grouped by theme in the themes' order, oldest first, then the roles, then where next.
 //
 // The landscape bar holds what a followed thread or a zoom needs while no card is open ("Done",
 // "Whole career"); it sits beside the heading, so showing it moves nothing. The trail comes after the
@@ -94,6 +94,11 @@ const cardThread = (threadId?: string) => {
     {roles.map((r) => <ItemCard item={r} list={roles} scale={scale} />)}
     {next.map((n) => <ItemCard item={n} list={next} scale={scale} />)}
   </div>
+  <dialog class="cv-card-dialog" data-card-dialog>
+    <button type="button" class="cv-dialog-close" data-dialog-close aria-label="Close, back to the timeline">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </dialog>
 </section>
 
 <script>

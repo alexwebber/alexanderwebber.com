@@ -18,10 +18,15 @@
 // with an unknown id shows the overview.
 //
 // The landscape form (from 1024 px; FR-011 to FR-013): a mark is a link to its card's address, so
-// activating it opens the card beneath the picture, focus on the card's heading. The trail, the back
-// control and Escape close a card back to the picture, focus on the card's mark. "Follow this thread"
-// lights the thread's marks and dims the rest until "Done" or Escape; a role's card zooms the picture
-// to the role's years ("Zoom to these years") until "Whole career" or Escape. Escape steps out one
+// activating it opens the card in a modal dialog over the picture, focus on the card's heading, the
+// page left where it was (owner, 9 Dec 2026, T117: beneath the picture, it opened out of sight). The
+// trail and the levels move into the dialog while it's open and back after. Its close button, the
+// trail, Escape and the browser's back button close it back to the picture, focus on the card's mark;
+// previous and next swap the card in place. "Follow this thread" closes the card and lights the
+// thread's marks, dimming the rest, until "Done" or Escape; "Zoom to these years" on a role's card
+// closes it and zooms the picture to the role's years until "Whole career" or Escape: each changes
+// the picture with the picture in view. A link out of the timeline (a value story) closes it first.
+// Escape steps out one
 // thing at a time: an open card, then a followed thread, then a zoom. The picture is one stop for
 // Tab: it enters at the first item; left and right move in time along a lane, up and down between
 // lanes, Home and End to a lane's ends, Enter opens. The thread and the zoom are kept in memory only.
@@ -80,9 +85,17 @@ function start(root: HTMLElement): void {
   const trail = crumbs.querySelector<HTMLElement>('[data-trail]')!;
   const back = crumbs.querySelector<HTMLButtonElement>('[data-back]')!;
   const wide = matchMedia('(min-width: 64rem)');
+  /** Printing: every level prints in order in the page, so the dialog closes while it lasts. */
+  const printing = matchMedia('print');
   const picture = root.querySelector<SVGSVGElement>('[data-swimlanes]');
   /** The landscape form is showing. */
-  const landscape = () => wide.matches && picture !== null;
+  let printNow = false;
+  const landscape = () => wide.matches && !printing.matches && !printNow && picture !== null;
+  const dialog = root.querySelector<HTMLDialogElement>('[data-card-dialog]');
+  const levels = root.querySelector<HTMLElement>('.cv-levels')!;
+  /** Where the trail and the levels go back to when the dialog closes. */
+  const home = document.createComment('cv-levels');
+  crumbs.before(home);
 
   // Links that read differently once the script runs: a change in a thread opens inside it.
   for (const link of root.querySelectorAll<HTMLAnchorElement>('a[data-to]')) link.setAttribute('href', link.dataset.to!);
@@ -221,6 +234,22 @@ function start(root: HTMLElement): void {
   let current: Route | undefined;
   let slid: ReturnType<typeof setTimeout> | undefined;
 
+  /** On the landscape form, any level but the picture shows in the dialog; otherwise in the page. */
+  function place(r: Route): void {
+    if (!dialog) return;
+    if (landscape() && r.hash !== OVERVIEW) {
+      if (!dialog.open) {
+        dialog.append(crumbs, levels);
+        dialog.showModal();
+      }
+      dialog.setAttribute('aria-labelledby', r.heading.id);
+      levels.scrollTop = 0;
+      return;
+    }
+    if (dialog.open) dialog.close();
+    if (levels.parentElement === dialog) home.after(crumbs, levels);
+  }
+
   /** Shows a level; returns where focus went, if it moved. `dir` says which way it slides in (by default
    *  out when going up to the level's parent, else in). */
   function show(r: Route, from: Route | undefined, dir?: 'in' | 'out'): HTMLElement | SVGAElement | undefined {
@@ -244,6 +273,7 @@ function start(root: HTMLElement): void {
     }
     fillCrumbs(r);
     current = r;
+    place(r);
     if (!from || from.hash === r.hash) return undefined;
     // Coming back out: focus the tile or row that leads to where we were, or on the landscape form
     // the mark of the card that closed.
@@ -264,12 +294,10 @@ function start(root: HTMLElement): void {
     return r.heading;
   }
 
-  /** Scrolls a level into view: the section's top on the drill, the card beneath the picture on the landscape form. */
+  /** Scrolls a level into view on the drill: the section's top. On the landscape form a level shows in
+   *  the dialog, and the page stays where it was. */
   function reveal(r: Route): void {
-    if (landscape() && r.hash !== OVERVIEW) {
-      r.level.scrollIntoView({ block: 'nearest' });
-      return;
-    }
+    if (landscape() && r.hash !== OVERVIEW) return;
     const top = root.getBoundingClientRect().top;
     if (top < 0) root.scrollIntoView({ block: 'start' });
     else if (r.heading.getBoundingClientRect().bottom > window.innerHeight) r.heading.scrollIntoView({ block: 'nearest' });
@@ -302,7 +330,11 @@ function start(root: HTMLElement): void {
     const target = event.target as Element;
     const control = target.closest?.('button');
     if (control && root.contains(control)) {
-      if (control.matches('[data-zoom-to]')) zoom(control.getAttribute('data-zoom-to')!);
+      if (control.matches('[data-zoom-to]')) {
+        // Closes the card first, so the zoom happens in view.
+        if (dialog?.open) up();
+        zoom(control.getAttribute('data-zoom-to')!);
+      } else if (control.matches('[data-dialog-close]')) up();
       else if (control.matches('[data-zoom-out]')) {
         zoom('');
         refocus();
@@ -315,14 +347,52 @@ function start(root: HTMLElement): void {
     const link = target.closest?.('a[href^="#"]');
     if (!link || !root.contains(link)) return;
     const hash = link.getAttribute('href')!;
-    if (!route(hash)) return;
+    if (dialog?.open && link.closest('.cv-follow')) {
+      // Landscape: the thread lights up in the picture, with the card closed.
+      event.preventDefault();
+      const lit = current?.level.dataset.thread;
+      up();
+      follow(lit);
+      return;
+    }
+    if (!route(hash)) {
+      // A link out of the timeline (a value story): close the dialog, then let the browser follow it.
+      if (dialog?.open) {
+        const from = current;
+        history.replaceState({ cvFrom: null }, '', OVERVIEW);
+        show(route(OVERVIEW)!, from);
+      }
+      return;
+    }
     event.preventDefault();
     const step = link.hasAttribute('data-step');
     go(hash, step, step && !link.classList.contains('cv-step-next') ? 'out' : undefined);
   });
   back.addEventListener('click', up);
+  // Escape in the dialog is its cancel: one step up, as on the page. A close this script didn't make
+  // (the browser closing it without a cancel) still steps up, so the address and the dialog agree.
+  dialog?.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    up();
+  });
+  // (The close event comes a task later, so it reads the state, not a flag: after place() closed it,
+  // the current level is the picture, or the form isn't the landscape one any more.)
+  dialog?.addEventListener('close', () => {
+    if (dialog.open) return;
+    if (levels.parentElement === dialog) home.after(crumbs, levels);
+    if (current && current.hash !== OVERVIEW && landscape()) up();
+  });
+  for (const query of [wide, printing]) query.addEventListener('change', () => current && place(current));
+  // A real print sends these around it, perhaps before the print query matches: the dialog closes
+  // first and reopens after.
+  for (const [type, now] of [['beforeprint', true], ['afterprint', false]] as const) {
+    addEventListener(type, () => {
+      printNow = now;
+      if (current) place(current);
+    });
+  }
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !current) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || !current || dialog?.open) return;
     const active = document.activeElement;
     if (active && active !== document.body && !root.contains(active)) return;
     if (current.hash !== OVERVIEW) {
