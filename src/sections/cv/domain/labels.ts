@@ -13,7 +13,10 @@
 //   2. the row below (the lane has one spare row at its bottom for this), starting under the mark's
 //      start, with nothing in that row from LEAD before it to AFTER after it, so it reads as a
 //      caption of the mark above and not as the label of a mark in its own row;
-// and never past `right`, the end of the time axis. Otherwise it has "no room": the label shows on
+//   3. its own row, just before the mark (ending PAD before its start), with AFTER clear before the
+//      label, so it doesn't read as the previous mark's: for marks that run to the axis's end, such
+//      as roles held to the data date and the latest years' changes (owner, 9 Dec 2026, T117);
+// and never past `right`, the end of the time axis, nor before `left`, its start. Otherwise it has "no room": the label shows on
 // hover and focus (a tooltip) and always on the item's card and in the lists. Labels are placed in
 // time order, so an earlier mark's label takes the room first.
 //
@@ -65,6 +68,8 @@ export interface LaneOptions {
   rows: number;
   /** The end of the time axis: no label runs past it. */
   right: number;
+  /** The start of the time axis: no label starts before it. */
+  left?: number;
 }
 
 interface Span {
@@ -76,7 +81,7 @@ interface Span {
 const clear = (spans: Span[], from: number, to: number, except?: string) => spans.every((s) => s.id === except || s.to <= from || s.from >= to);
 
 /** Each mark's label placement in one lane, by id. */
-export function placeLabels(marks: readonly LabelMark[], { rows, right }: LaneOptions): Map<string, Placement> {
+export function placeLabels(marks: readonly LabelMark[], { rows, right, left = 0 }: LaneOptions): Map<string, Placement> {
   const occupied: Span[][] = Array.from({ length: rows }, () => []);
   for (const m of marks) occupied[m.row]?.push({ from: m.from, to: m.to, id: m.id });
   const order = [...marks].sort((a, b) => a.from - b.from || a.to - b.to);
@@ -95,9 +100,65 @@ export function placeLabels(marks: readonly LabelMark[], { rows, right }: LaneOp
       out.set(m.id, { room: true, row: m.row + 1, x, width: m.width, below: true });
       continue;
     }
+    const before = m.from - PAD - m.width;
+    if (before >= left && clear(occupied[m.row] ?? [], before - AFTER, m.from - PAD, m.id)) {
+      occupied[m.row]!.push({ from: before, to: m.from - PAD, id: `${m.id}:label` });
+      out.set(m.id, { room: true, row: m.row, x: before, width: m.width, below: false });
+      continue;
+    }
     out.set(m.id, { room: false });
   }
   return out;
+}
+
+/**
+ * Rows for one lane of the whole career with every mark named (owner, 9 Dec 2026, T117: on the real CV
+ * "where it fits" left 48 of 60 marks named only on hover). Each mark is packed together with its
+ * label, greedily by start, into the first row where both are clear:
+ *   - the label after the mark, as placeLabels' step 1, when it ends by `right`;
+ *   - else before the mark, as its step 3, when it starts at `left` or later;
+ *   - else (a long mark from early on to the axis's end) a caption in the row below, as its step 2.
+ * Marks keep MARK_GAP between them, a label AFTER clear after it, a caption LEAD clear before it. The
+ * lane grows as many rows as that takes; no row is kept spare.
+ */
+export function packNamed(marks: readonly Omit<LabelMark, 'row'>[], { right, left = 0, gap }: { right: number; left?: number; gap: number }): { rows: number; places: Map<string, { row: number; label: Placement }> } {
+  const occupied: Span[][] = [];
+  const row = (r: number) => (occupied[r] ??= []);
+  const order = marks.map((m, index) => ({ m, index })).sort((a, b) => a.m.from - b.m.from || a.m.to - b.m.to || a.index - b.index);
+  const places = new Map<string, { row: number; label: Placement }>();
+  for (const { m } of order) {
+    const own = m.after ?? m.to + PAD;
+    const before = m.from - PAD - m.width;
+    // A caption starts under the mark, or ends at the axis's end if it would run past it.
+    const under = Math.min(m.from, right - m.width);
+    const side = own + m.width <= right ? 'after' : before >= left ? 'before' : under >= left ? 'below' : 'none';
+    for (let r = 0; ; r++) {
+      const here = row(r);
+      if (side === 'after' && clear(here, m.from - gap, own + m.width + AFTER)) {
+        here.push({ from: m.from, to: m.to, id: m.id }, { from: own, to: own + m.width, id: `${m.id}:label` });
+        places.set(m.id, { row: r, label: { room: true, row: r, x: own, width: m.width, below: false } });
+        break;
+      }
+      if (side === 'before' && clear(here, before - AFTER, Math.max(m.to, own - PAD) + gap)) {
+        here.push({ from: before, to: m.from - PAD, id: `${m.id}:label` }, { from: m.from, to: m.to, id: m.id });
+        places.set(m.id, { row: r, label: { room: true, row: r, x: before, width: m.width, below: false } });
+        break;
+      }
+      if (side === 'below' && clear(here, m.from - gap, m.to + gap) && clear(row(r + 1), under - LEAD, under + m.width + AFTER)) {
+        here.push({ from: m.from, to: m.to, id: m.id });
+        row(r + 1).push({ from: under, to: under + m.width, id: `${m.id}:label` });
+        places.set(m.id, { row: r, label: { room: true, row: r + 1, x: under, width: m.width, below: true } });
+        break;
+      }
+      // A name wider than the whole axis: the mark alone, its name on hover and focus as before.
+      if (side === 'none' && clear(here, m.from - gap, m.to + gap)) {
+        here.push({ from: m.from, to: m.to, id: m.id });
+        places.set(m.id, { row: r, label: { room: false } });
+        break;
+      }
+    }
+  }
+  return { rows: occupied.findLastIndex((spans) => spans.length > 0) + 1, places };
 }
 
 /** A tick label on the axis: where it's anchored, and which way its text runs from there. */
