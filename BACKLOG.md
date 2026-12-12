@@ -112,3 +112,8 @@ the decisions log in `DECISIONS.md` and remove it from here.
   Measure before cutting: per-spec times from a run's report, and what each slow spec has caught,
   for example the Linux-font layout breaks from content (#135, #137). Set a time budget for the
   check. Deferred: raised during the CV's review session, and it's the maintenance stream's work.
+- **`lighthouse-budget.mjs` should say why `astro preview` didn't start** (the harvest, 2026-12-12).
+  With a preview already running on another port, it failed with "astro preview did not start on
+  :4322" and swallowed the real message ("Another astro preview server is already running"), since
+  it starts the child with `stdio: 'ignore'`. Print the child's output when it doesn't start, or pass
+  `--force`. Deferred: `astro preview stop` works around it, and it's the maintenance stream's work.
