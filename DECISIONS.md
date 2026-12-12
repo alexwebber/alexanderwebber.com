@@ -3296,3 +3296,7 @@ end. Add each new decision as a dated entry at the end, as it's made.
     closes for printing, so every level still prints in order. A thread's own address still opens the card
     inside the thread. Rejected: a panel from the right (it covers the recent years, where Agentic sits);
     scrolling smoothly to the card beneath (the picture still out of view while reading).
+- **2026-12-10** — **#189 live** (the desktop CV's T117 fixes): `/after-merge 189`: no boxes, 11 checks, `main`'s Gate
+  and deploy green, `/cv/` 200 with its text. On the live page every one of the 60 bars is named (none
+  only on hover). The dialog walk passed: open, next, Escape, close, back, zoom, follow and the value story's
+  link, with the page never scrolling and no console errors.

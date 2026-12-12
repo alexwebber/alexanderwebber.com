@@ -15,9 +15,8 @@ read on demand (search it for the topic at hand); this file keeps what's next an
 - **Spec 004, the interactive CV (2026-12-10):** all seven slices are merged and the real CV is live at
   `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
-  sight beneath the picture) are fixed in the PR on branch `004-cv-left-labels` (every bar named; the
-  card in a dialog over the picture). After it merges: `/after-merge` with `--live=/cv/`, then show him
-  the desktop once more. Still open: T118 (going fully public, when he says) and T119 (each newly
+  sight beneath the picture) are fixed and live (#189, 10 Dec: every bar named; the card in a dialog
+  over the picture). Next: show him the live desktop once more. Still open: T118 (going fully public, when he says) and T119 (each newly
   approved PDF or text change).
   - **Sharing rules re-confirmed on:** 2026-12-08 (T107; passed to `import-cv` as `--rules-checked`).
     The whole set was approved in the career record (T108); the sharing check (T109) sent two cards back
