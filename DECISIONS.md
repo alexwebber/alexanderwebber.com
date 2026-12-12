@@ -3300,3 +3300,15 @@ end. Add each new decision as a dated entry at the end, as it's made.
   and deploy green, `/cv/` 200 with its text. On the live page every one of the 60 bars is named (none
   only on hover). The dialog walk passed: open, next, Escape, close, back, zoom, follow and the value story's
   link, with the page never scrolling and no console errors.
+- **2026-12-12** — **The desktop CV passes** (owner, in the career session's review of the live page): "Yes, as
+  well" as the phone, so T117 is closed with nothing left for the desktop. Its next look is the visual CV's polish.
+- **2026-12-12** — **The lesson harvest** (`/speckit-house-process-harvest-lessons`, owner's picks in two question
+  rounds): 38 *Upstream candidates* since 25 Nov. All 35 proposed went to
+  [software-factory#31](https://github.com/alexwebber/software-factory/pull/31) (house-process 0.23.0): testing,
+  UI and privacy tips, subagent briefs, question rounds, shell/Windows/git, Astro/satori/Cloudflare, background
+  agents and research, and a new `tips-json-schema` topic. Three needed nothing upstream: the `webServer` and
+  stray `astro preview` lessons were already there, and the missing update-agent-context script belonged to an
+  older Spec Kit. The project half of the `astro preview` lesson (`lighthouse-budget.mjs` hiding the real error)
+  went to `BACKLOG.md`. No briefs, so no records; one canary, so no pattern; the auto-loaded files were 39.6 KB
+  and lose about 11 KB of candidates here. The skill candidate *Owner document drafted from a private SSOT*
+  lost its `next`: the LinkedIn profile turned out to be text to paste, not a document.
