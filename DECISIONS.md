@@ -3339,3 +3339,9 @@ end. Add each new decision as a dated entry at the end, as it's made.
   Donate shows only while the campaign is open, as on Running; the panel has one "Last updated" line (the
   runs' refresh), with the stale notice if either source is stale; SC-007 follows FR-023 (no script beyond
   the shared layout's). The spec is amended to match in the plan's PR.
+- **2026-12-09** — **#188 live** (Spec Kit 1.4.9 and house-process 0.20.0; merged 9 Dec, 10:38 UTC, recorded with
+  the 13 Dec goals PR): `/after-merge 188`: 10 checks, `main`'s Gate and deploy green, `/` and `/running/` 200.
+- **2026-12-13** — **Half marathon goal moved to sub-1:30** (`data/half-sub-1-30` PR; owner's pick of 9 Dec):
+  `half-sub-1-35` (achieved with 1:33:19 on 29 Nov 2026) left its 14-day "New" window on 13 Dec, so it is
+  unfeatured (stays on the Goals page) and `half-sub-1-30` ("Half marathon under 1:30") takes its featured
+  slot at priority 2 (Garmin predicts 1:28:01 as of 7 Dec).
