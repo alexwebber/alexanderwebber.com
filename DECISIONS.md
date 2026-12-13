@@ -3324,3 +3324,9 @@ end. Add each new decision as a dated entry at the end, as it's made.
   items re-approved on 13 Dec, so he can check them live before going public. Go-live day (T118) is then only
   the LinkedIn address in both PDFs' headers and `listed: true`, through one more export. Rejected: holding all
   of it for go-live day, which would have made that day the visual download's first import.
+- **2026-12-13** — **Spec 006's six assumptions confirmed** (owner, #192 merged with every box ticked as
+  recommended): the CV's `listed` setting is the one go-live switch (until then deploys keep the stub at `/` and
+  the new page shows only in a test preview); the CV, Running and Writing navigation is on the home page only;
+  Writing's door stays hidden until Writing has a published brief; at 320 px the header's "CV" item meets "one
+  tap from the first screen" (the plan's mock-ups check whether **Read my CV** fits too); the countdown is
+  counted at build time with no script; the photo comes in its own approved change, with no placeholder.
