@@ -37,7 +37,7 @@ before writing another.
   `<desc>`) on a picture, `aria-hidden="true"` on a mark whose meaning is in words beside it. On a
   link inside an SVG (`<a href>`), the name carries the label, the dates and the group, and the
   test is `toHaveAccessibleName`.
-- **Meaning never by colour or shape alone.** A value mark has its star and the words "(adds value)".
+- **Meaning never by colour or shape alone.** A value mark has its star and words in its accessible name ("(the story is below)" on the CV).
   A rough date has a dashed edge and "About" in words. A lane has its name shown. Ongoing work has an
   arrow and "now" in words.
 

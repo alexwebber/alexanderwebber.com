@@ -200,7 +200,7 @@ for (const state of STATES) {
     const t = cv.timeline;
     const picture = page.locator('#cv [data-swimlanes]');
     await expect(picture).toHaveAccessibleName(/^Timeline (from \d{4}|up) to /);
-    for (const c of t.changes) await expect(picture.locator(`.is-shown a[href="#change-${c.id}"]`)).toHaveAccessibleName(`${c.item.label}, ${c.when.text}, ${c.theme.name}${c.story ? ' (adds value)' : ''}`);
+    for (const c of t.changes) await expect(picture.locator(`.is-shown a[href="#change-${c.id}"]`)).toHaveAccessibleName(`${c.item.label}, ${c.when.text}, ${c.theme.name}${c.story ? ' (the story is below)' : ''}`);
     for (const r of t.roles) await expect(picture.locator(`.is-shown a[href="#role-${r.id}"]`)).toHaveAccessibleName(`${r.item.label}, ${r.when.text}, Role`);
     for (const n of t.next) await expect(picture.locator(`.cv-sw-next a[href="#next-${n.id}"]`)).toHaveAccessibleName(`${n.item.title}, Where next`);
   });

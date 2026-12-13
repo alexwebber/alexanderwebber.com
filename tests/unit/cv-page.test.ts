@@ -189,7 +189,7 @@ describe.each(PREVIEW_STATES)('the %s preview', (state) => {
       for (const m of whole) expect(all.has(m.href), m.href).toBe(true);
       for (const c of timeline.changes) {
         const m = whole.find((w) => w.href === `change-${c.id}`)!;
-        expect(m.label).toBe(`${c.item.label}, ${c.when.text}, ${c.theme.name}${c.story ? ' (adds value)' : ''}`);
+        expect(m.label).toBe(`${c.item.label}, ${c.when.text}, ${c.theme.name}${c.story ? ' (the story is below)' : ''}`);
         expect(m.classes.includes('is-value'), c.id).toBe(Boolean(c.story));
         expect(m.inner.includes('class="cv-sw-star"'), c.id).toBe(Boolean(c.story));
         expect(m.inner.includes('class="cv-sw-ring"'), `${c.id}: a rough date's dashed edge`).toBe(c.when.parsed.rough);

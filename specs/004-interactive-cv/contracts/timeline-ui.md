@@ -48,7 +48,7 @@ level is shown.
 
 - One SVG: the axis (years, the latest year month by month, joined), roles across the top as bars with
   their labels, a lane per theme with its name, changes as bars or dots in packed rows, "next" at the right.
-- Value changes carry a star shape and "(adds value)" in their accessible name; rough dates a dashed edge;
+- Value changes carry a star shape and "(the story is below)" in their accessible name (owner, 12 Dec 2026: "adds value" on five of 52 changes read as if the rest added little); rough dates a dashed edge;
   ongoing bars an arrow.
 - On the whole career every item is named beside its mark (after it, or before it near the axis's end) or, for a
   long one, under it: each mark is packed together with its label, so lanes grow rows (owner, 9 Dec 2026, T117:
