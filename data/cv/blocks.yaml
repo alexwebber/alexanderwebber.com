@@ -8,7 +8,7 @@ blocks:
       - "For 19 years I was the lead technologist at every stage of a martech start-up’s growth into a listed customer-data platform serving three regions, and the architect of the core services it still runs on. I believe a software company’s key assets are becoming its data and its software factory: the agentic process that builds what it needs, quickly and cheaply. I’ve built both: the data foundations its product stands on, and the first working slice of its software factory."
     approved:
       date: 2026-12-03
-      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      source: 9aa4a6c49156d31b1e28e54eed13e008de049f6f
       sha256: 7195fae1c0ce77833442fbd12111fc0945ec5f0bae52d9a31c5fb247e4b44808
   - id: future
     kind: future
@@ -17,7 +17,7 @@ blocks:
       - As agents take over writing code, engineers move to building and steering the processes that write it. That calls for a principal engineer’s skills (systems thinking, context, judgement and review) much earlier in a career. Many fear that senior engineers with AI leave no way in for new ones; I think the way in is still there, for engineers who use AI to build those skills faster.
     approved:
       date: 2026-11-24
-      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      source: 9aa4a6c49156d31b1e28e54eed13e008de049f6f
       sha256: 1f55eea247eee8492b84d7c48eea3330abfd1f44ff7a79146d8a17ea1a283824
   - id: value
     kind: value
@@ -39,7 +39,7 @@ blocks:
         text: Feature teams worked for PMs and shipped features; no one owned how the platform evolved, was built and released, performed, or carried debt. I got a Platform Team created whose customers were the other engineering teams, grew it to two teams, and created the Principal Engineer role to carry that thinking across engineering.
     approved:
       date: 2026-12-03
-      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      source: 9aa4a6c49156d31b1e28e54eed13e008de049f6f
       sha256: babd8fe3cf96a596027c10e9fe95721af8a1a24e09bfc9b7a2479cf95af60afc
   - id: skills
     kind: skills
@@ -50,7 +50,7 @@ blocks:
       - "Platform and data: C# and .NET, SQL Server, Google BigQuery, Azure (Service Bus, Event Hubs), event-driven architecture, CI/CD, observability (OpenTelemetry, Grafana)."
     approved:
       date: 2026-11-19
-      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      source: 9aa4a6c49156d31b1e28e54eed13e008de049f6f
       sha256: 8a583628749f6d262a60702ce418133197626326a1bf56ffe9d41193b132885f
   - id: public
     kind: public
@@ -60,7 +60,7 @@ blocks:
       - "Running: training for the Brighton Marathon 2027 for Martlets hospice, every run, goal and pound raised live at alexanderwebber.com/running."
     approved:
       date: 2026-11-19
-      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      source: 9aa4a6c49156d31b1e28e54eed13e008de049f6f
       sha256: 741dee8c8199c87e080407d45f9d5325554a092237cfdd92492156c8a6de730a
   - id: education
     kind: education
@@ -69,5 +69,5 @@ blocks:
       - BEng Software Engineering, First Class, University of Greenwich, 2007
     approved:
       date: 2026-11-19
-      source: 88d58f26dac6aeb5e278c602574b9cb1bbac1557
+      source: 9aa4a6c49156d31b1e28e54eed13e008de049f6f
       sha256: 09505750340f8a61e8d0293a0143ede937a70cbf227c69879ca1839c691d5922

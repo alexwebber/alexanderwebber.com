@@ -88,3 +88,5 @@ private facts, no quotes from drafts, no names.
   about how things are there now. The lasting legacy of his own work (code that still runs) may stay.
 - **Counts back up a claim; they aren't the claim.** On paper, counts of activity were left out as
   activity rather than value. On a card, a count can show the size of a change.
+- **A talk is named by who it was for, not by how many came.** A headcount read as boasting and hid
+  that it was one of many such sessions; the audience says why it mattered.

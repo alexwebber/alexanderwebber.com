@@ -16,8 +16,10 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
   sight beneath the picture) are fixed and live (#189, 10 Dec: every bar named; the card in a dialog
-  over the picture). Next: show him the live desktop once more. Still open: T118 (going fully public, when he says) and T119 (each newly
-  approved PDF or text change).
+  over the picture). He passed the live desktop on 12 Dec. T119 ran on 13 Dec: the visual PDF (the second
+  download) and two re-approved items went to the still unlisted page. Still open: T118 (going fully public),
+  on one day with spec 006's home page and his LinkedIn profile (owner, 12 Dec), with one more export carrying
+  the LinkedIn address; and T119 for each later approved change.
   - **Sharing rules re-confirmed on:** 2026-12-08 (T107; passed to `import-cv` as `--rules-checked`).
     The whole set was approved in the career record (T108); the sharing check (T109) sent two cards back
     for a fresh approval, given on 9 Dec, before the import.
