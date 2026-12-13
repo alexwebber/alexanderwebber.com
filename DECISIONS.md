@@ -3317,3 +3317,10 @@ end. Add each new decision as a dated entry at the end, as it's made.
   Brighton, money raised, the latest run). The CV's headline and approved pitch are reused unchanged, in the
   CV's look; the photo comes once he approves it. It goes live with `/cv` public (T118) and takes in T118's
   home-page link and top-level "CV" item.
+- **2026-12-13** — **#193 live** (a value star's hidden name says "(the story is below)", not "(adds value)"):
+  `main`'s Gate and deploy green; on the live `/cv/` the five stars' names read the new words. No boxes.
+- **2026-12-13** — **The visual CV and the 13 Dec text go to the unlisted page now** (T119, owner's pick in the
+  career session): the one-page timeline joins the downloads as "The CV as a timeline (one page)", with the two
+  items re-approved on 13 Dec, so he can check them live before going public. Go-live day (T118) is then only
+  the LinkedIn address in both PDFs' headers and `listed: true`, through one more export. Rejected: holding all
+  of it for go-live day, which would have made that day the visual download's first import.
