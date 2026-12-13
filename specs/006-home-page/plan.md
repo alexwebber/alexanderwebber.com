@@ -5,9 +5,11 @@
 **Input**: Feature specification from `specs/006-home-page/spec.md` (merged as #192, its six assumptions
 confirmed by the owner: DECISIONS.md, 2026-12-13)
 
-**Status: part one (phase 0).** This file holds the technical context and the constitution check;
-[research.md](research.md) holds the comparisons for each choice. The design (data model, contracts,
-quickstart, project structure) follows in part two, from the owner's picks in question rounds.
+**Status: complete (phases 0 and 1).** Part one (13 Dec) wrote the technical context, the constitution check
+and [research.md](research.md)'s comparisons. The owner picked the recommended option on every question in two
+in-chat rounds the same day (DECISIONS.md; research.md marks each **Picked**), and `spec.md` is amended to
+match. Part two wrote the design: [data-model.md](data-model.md), [contracts/](contracts/README.md),
+[quickstart.md](quickstart.md) and the project structure below.
 
 ## Summary
 
@@ -25,6 +27,12 @@ its figures equal Running's by construction; the CV's palette moves into a share
 backlog's trigger, the third professional page); the page's own words live in an approved owner data file
 that the build refuses unless its hash matches; build checks refuse job-seeking phrases and, from a CI
 secret, the owner's private terms. No new dependency; no recurring cost.
+
+**The owner's picks (13 Dec):** **Read my CV** and LinkedIn straight under the headline, before the pitch
+(R11); the same header on every page (R12); the private terms in CI as the `PRIVATE_TERMS` secret (R8); his
+pre-launch review from PR screenshots and a local preview on his phone (R2); the Writing door in Writing's own
+approved words (R5); Donate only while the campaign is open, one "Last updated" line, and SC-007 following
+FR-023 (spec amendments).
 
 ## Technical Context
 
@@ -66,12 +74,11 @@ colours. 320 px with no sideways scroll. Every figure computed for the build day
 **Scale/Scope**: one page, one share image, about a dozen preview states; three small published entries
 (CV, Running, Writing); one new owner data file.
 
-**Recurring costs**: **$0** (static files on the existing hosting; one more GitHub Actions secret if R8's
-option 1 is picked).
+**Recurring costs**: **$0** (static files on the existing hosting; one more GitHub Actions secret,
+`PRIVATE_TERMS`, which costs nothing).
 
-**Unknowns**: none marked NEEDS CLARIFICATION. Five choices wait on the owner (research.md: R2's phone
-review, R5's Writing words, R8's private terms in CI, R11's first screen, R12's header); the rest are the
-agent's, recorded with their reasons in research.md.
+**Unknowns**: none. The five owner choices are settled (above); the rest are the agent's, recorded with their
+reasons in research.md.
 
 ## Constitution Check
 
@@ -98,7 +105,27 @@ agent's, recorded with their reasons in research.md.
 | Build gate from day one | PASS | The text file's schema and approval in `validate-data` and the build's first hook; the guards in the build and `scan-privacy` |
 | Broader CI deferred | PASS | The existing path-filtered `tests.yml`, its filters gaining `src/home/`, `data/home/` and `schemas/home/` |
 
-**Gate result: PASS, no violations.** Nothing needs Complexity Tracking. Part two re-checks the design.
+**Gate result: PASS, no violations.** Nothing needs Complexity Tracking.
+
+### Re-check after the design (part two)
+
+Still **PASS, no violations**. What the design added, against the principles it touches:
+
+- **VII (modular sections):** the design keeps each section's identity in its section. Running's door is
+  Running's own component (`theme-running` on its root, so the warm tokens stop at its edge); the CV and Writing
+  publish plain values. `check-boundaries` gains the `home` area, so the composition root can reach only
+  `src/sections/<x>/home/**`, and nothing may import `src/home/` (contracts/section-entries.md). Two pieces move
+  to `src/shared/` because the home page may not reach into the CV: `canonicalJson` (the approval hash) and the
+  professional theme. Both are now site-wide plumbing with their own tests, which Principle VII names as shared.
+- **VI (privacy):** the private-terms list reaches CI only as a masked secret, is read by one shared reader,
+  and is never printed; a deploy build without it fails (contracts/guards.md). The photo stays out until
+  approved, stripped of metadata, its bytes in the approval hash.
+- **VIII (voice):** one approval over every word of `data/home/page.yaml`, written by `approve-story --home`
+  only after his yes; Writing's line and the CV's headline and pitch are reused, not rewritten.
+- **V (graceful degradation):** every part of the door and the hero is optional, the previews prove each
+  absence (`no-*` states), and a missing `data/home/page.yaml` stops only a listed build, never today's.
+- **Spec 005 (FR-025):** whichever merges first, `WRITING_LINE` is the one copy of Writing's line, and the
+  door replaces the stub's line at go-live.
 
 ## Project Structure
 
@@ -106,16 +133,65 @@ agent's, recorded with their reasons in research.md.
 
 ```text
 specs/006-home-page/
-├── spec.md              # Merged as #192; amendments from the owner's picks follow in part two
-├── plan.md              # This file (part one: context and constitution check)
-├── research.md          # Phase 0: the choices, with options and recommendations
-├── data-model.md        # Phase 1 (part two)
-├── quickstart.md        # Phase 1 (part two)
-├── contracts/           # Phase 1 (part two)
+├── spec.md              # Merged as #192; amended here with the owner's 13 Dec picks
+├── plan.md              # This file
+├── research.md          # Phase 0: the choices, options, recommendations and the owner's picks
+├── data-model.md        # Phase 1: the home text, the photo and what's derived at build time
+├── quickstart.md        # Phase 1: how each part is proven, previews to go-live
+├── contracts/           # Phase 1: routes, the text file, the sections' entries, the guards
 └── tasks.md             # Phase 2 (/speckit-tasks), not created here
 ```
 
 ### Source Code
 
-Written in part two, from the owner's picks (research.md R1 recommends `src/home/` beside each section's
-`home/` entry).
+```text
+src/home/                          # the site's composition root (research.md R1)
+├── HomePage.astro                 # header, hero, doors, lists, footer (contracts/routes.md)
+├── Hero.astro, Lists.astro        # the hero (layout B) and the two lists
+├── integration.ts                 # astro:build:start: loads and checks the text, runs the guards
+├── text.ts                        # loadHomeText(): schema, approval hash, file checks
+├── lists.ts                       # until conditions for the build day (Europe/London)
+├── card.ts                        # the share image's card (the shared card, display font)
+└── guards/
+    ├── job-seeking.ts             # the committed phrase list (FR-018)
+    └── links.ts                   # no link to a page the build won't publish
+src/pages/index.astro              # branches on listed: the stub, or HomePage
+src/pages/og/site.png.ts           # branches on listed: the stub's card, or the new one
+src/sections/cv/home/hero.ts       # homeHero() (contracts/section-entries.md)
+src/sections/running/home/RunningDoor.astro
+src/sections/running/components/StaleNotice.astro   # extracted from LastUpdated.astro
+src/sections/writing/home/state.ts # writingHome(), WRITING_LINE
+src/shared/design/professional.css # .theme-professional, lifted from the CV (research.md R6)
+src/shared/format/canonical-json.ts# canonicalJson and sha256Hex, lifted from the CV's hashes.ts
+src/shared/privacy/private-terms.ts# one reader: PRIVATE_TERMS or the local file
+src/shared/og/render.ts            # gains font: 'display'
+data/home/page.yaml                # the approved words (contracts/home-text.md)
+schemas/home/page.schema.json      # and schemas/fixtures/home/page/{valid,invalid}/
+scripts/approve-story.ts           # gains --home
+scripts/add-home-photo.ts          # later, with the photo
+scripts/check-boundaries.ts        # gains the home area
+scripts/scan-privacy.ts            # home redaction, phrases and private terms over dist/index.html
+.github/actions/gate/action.yml    # gains the private-terms input; gate.yml and refresh.yml pass the secret
+tests/fixtures/home-preview/       # the preview states (contracts/routes.md)
+tests/unit/home/, tests/e2e/home.spec.ts, tests/a11y/home.spec.ts
+```
+
+Also touched, per the `owner-data-file` skill's new-area list: `scripts/gen-types.ts`, `scripts/validate-data.ts`,
+`tests/contract/schemas.test.ts`, `tests/helpers/scratch-site.ts`, `.github/workflows/tests.yml`'s filters,
+`.gitattributes`, `astro.config.mjs` (the home integration and the preview routes).
+
+**Structure Decision**: the existing single Astro project. The home page is a third area beside `src/shared/`
+and `src/sections/`, held by `check-boundaries`; each section publishes a `home/` folder and keeps everything else
+private.
+
+### Suggested slices (for /speckit-tasks)
+
+1. **Foundations**: the boundary area, `canonicalJson` and the professional theme lifted to `src/shared/` (with
+   the `dist/` comparison), `StaleNotice` extracted, the private-terms reader and the `PRIVATE_TERMS` secret.
+   Nothing visible changes.
+2. **The page in previews**: the sections' home entries, the text file, schema and approval, the page and its
+   card, the guards, the previews and their tests, over made-up words in the preview fixtures only (no
+   `data/home/` yet). Deploys still serve the stub.
+3. **The words**: drafted from `VOICE.md`, approved in question rounds, `approve-story --home`, the owner's
+   review on his phone. Still unlisted.
+4. **Go-live**: spec 004's T118 flips the switch; the photo follows when approved.

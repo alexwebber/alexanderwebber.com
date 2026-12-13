@@ -31,13 +31,15 @@ readers: they should see that something is happening and find their way in.
 panel"):
 
 1. **The site's header** with the top-level navigation: CV, Running, Writing.
-2. **The hero:** the owner's photo beside his name (the page's main heading), the CV's headline, the
-   CV's approved pitch, and two links: **Read my CV** (the primary one) and **LinkedIn**.
+2. **The hero:** the owner's photo beside his name (the page's main heading), the CV's headline, two
+   links straight under it, **Read my CV** (the primary one) and **LinkedIn**, then the CV's approved
+   pitch (owner, 13 Dec: the links before the pitch, so the button is on a phone's first screen).
 3. **Two doors:**
    - **Running, as a live panel:** days to Brighton Marathon (4 April 2027), money raised for Martlets
      against the target with the number of supporters, and the latest run's distance and pace, with
      the date the figures were updated. It links to Running and to the donation page.
-   - **Writing:** a weekly brief on agentic software delivery, with the owner's take.
+   - **Writing:** in Writing's own approved words, "Agentic Perspectives, a weekly brief on where
+     agentic software engineering is heading" (owner, 13 Dec).
 4. **Two lists side by side:** *What I'm building* (this site, built spec-first by AI agents he
    directs; his software factory, the agentic delivery process; a family-admin app built with it, in
    progress) and *What's coming* (Writing opening with the first weekly brief; Brighton Marathon, his
@@ -62,8 +64,8 @@ they are built once, here.
 ### User Story 1 - A recruiter reaches the CV (Priority: P1)
 
 A recruiter taps the owner's website link on LinkedIn, on a phone. The first screen shows his name,
-his photo and headline, and a way to the CV. They read the pitch, tap **Read my CV** and are on the
-CV. Or they tap **LinkedIn** to go back to his profile.
+his photo and headline, and **Read my CV** straight beneath. They tap it and are on the CV, or read
+the pitch below first. Or they tap **LinkedIn** to go back to his profile.
 
 **Why this priority**: This is the page's main job (owner, 12 Dec). On its own, the header and the
 hero already make a professional front door that serves the first audience.
@@ -75,10 +77,10 @@ the CV page's word for word; nothing scrolls sideways.
 **Acceptance Scenarios**:
 
 1. **Given** a phone held upright and the CV listed, **When** the page loads, **Then** the owner's
-   name, headline and a link to the CV (the header's "CV" item, and the hero's **Read my CV** where it
-   fits) are on the first screen.
+   name, headline, the header's "CV" item and the hero's **Read my CV** are on the first screen.
 2. **Given** the hero, **When** a reader reads it, **Then** it shows the name as the page's main
-   heading, the CV's headline and the CV's full approved pitch, both identical to the CV page's.
+   heading, the CV's headline, the two links, then the CV's full approved pitch, the headline and
+   pitch identical to the CV page's.
 3. **Given** the owner's LinkedIn address has been given, **When** the page loads, **Then** the hero
    links to it beside **Read my CV**, visibly the secondary link; **Given** it hasn't, **Then** only
    **Read my CV** shows.
@@ -114,20 +116,21 @@ left.
    words.
 3. **Given** published runs, **When** the page is built, **Then** the panel shows the latest run's
    date, distance and average pace, formatted as on the Running section.
-4. **Given** the panel, **When** a reader looks for its freshness, **Then** it shows the date its
-   figures were last updated.
-5. **Given** the last successful data refresh is older than the Running section's stale limit when
-   the page is built, **When** the page renders, **Then** the panel shows the site's stale-data
-   notice.
-6. **Given** the panel, **When** a reader wants to give, **Then** a Donate link takes them to the
-   fundraising page the Running section uses.
+4. **Given** the panel, **When** a reader looks for its freshness, **Then** it shows one "Last
+   updated" date: the runs' last successful refresh (owner, 13 Dec).
+5. **Given** the last successful refresh of the runs, or the fundraising figures' last read, is older
+   than the Running section's stale limit when the page is built, **When** the page renders, **Then**
+   the panel shows the site's stale-data notice.
+6. **Given** the campaign is open, **When** a reader wants to give, **Then** a Donate link takes them
+   to the fundraising page the Running section uses; **Given** the campaign is finished, **Then** the
+   panel has no Donate link and shows the final total, as the Running section does (owner, 13 Dec).
 
 ---
 
 ### User Story 3 - A reader finds Writing (Priority: P3)
 
 An engineering peer reads the hero and wants to know how the owner thinks. The Writing door says what
-Writing is (a weekly brief on agentic software delivery, with his take) and takes them to it.
+Writing is, in Writing's own approved words, and takes them to it.
 
 **Why this priority**: Writing is the owner's professional voice, but it isn't live yet; the door only
 works once spec 005's section is public.
@@ -199,7 +202,8 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
   section's own words, until the owner changes the focus race. A post-race redesign of the panel is a
   later change, not this spec's.
 - **The fundraising page is finished** (the campaign marked finished): the panel shows the final total
-  as the Running section does.
+  as the Running section does, without Donate, and the figures no longer count towards the stale
+  notice (their last read is final).
 - **The target is exceeded**: the figures show the real amount and target; the visual progress stops
   at full and never overflows.
 - **No published runs, or no fundraising data**: that figure is left out and the panel shows the
@@ -242,19 +246,21 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
 
 - **FR-004**: The site's header on the home page MUST carry the top-level navigation: "CV" (only
   while the CV is listed), "Running" and "Writing" (only once Writing has a published piece), each
-  linking to its section's front page, and fitting a 320 px screen without a second line or sideways
-  scroll.
+  linking to its section's front page, and fitting a 320 px screen with the menu on one line (it
+  doesn't wrap; on a phone the shared header puts the menu on its own line under the site name) and no
+  sideways scroll. The header is the one every page has, the site name included (owner, 13 Dec).
 - **FR-005**: Each section's own pages keep their own header navigation; the site name links home
   from every page, as today.
 
 **The hero**
 
 - **FR-006**: The hero MUST show the owner's name as the page's only main heading, the CV's approved
-  headline and the CV's full approved pitch, taken from the same approved data as the CV page and
-  identical to it word for word; the build MUST fail if either isn't approved.
-- **FR-007**: The hero MUST offer **Read my CV**, the visually primary link, to `/cv/`, shown only
-  while the CV is listed, and **LinkedIn**, the secondary link, to the address in the CV's approved
-  data, shown only once that address exists.
+  headline, the links of FR-007, then the CV's full approved pitch, the headline and pitch taken from
+  the same approved data as the CV page and identical to it word for word; the build MUST fail if
+  either isn't approved.
+- **FR-007**: Straight under the headline and before the pitch, the hero MUST offer **Read my CV**,
+  the visually primary link, to `/cv/`, shown only while the CV is listed, and **LinkedIn**, the
+  secondary link, to the address in the CV's approved data, shown only once that address exists.
 - **FR-008**: The hero MUST show the owner's photo beside his name only once the owner has approved
   that exact image, recorded with its approval; until then the hero lays out without it. The
   published image MUST carry no metadata beyond what it needs to display (no location, device or
@@ -267,17 +273,20 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
   shows: the days to the focus race (Brighton Marathon, 4 April 2027), counted for the build day in UK
   time in the Running section's countdown words; the amount raised for the charity against the target,
   with the number of supporters, shown visually and in words; the latest published run's date,
-  distance and average pace; and the date the figures were last updated.
+  distance and average pace; and one "Last updated" date, the runs' last successful refresh.
 - **FR-010**: The panel's figures MUST equal those the Running section shows from the same data on the
   same build, using the site's shared formatting (UK dates, km, minutes per km, pounds).
-- **FR-011**: The panel MUST show the site's stale-data notice when the last successful data refresh
-  known at build time is older than the Running section's stale limit, and MUST leave out any figure
-  whose data is missing (Principle V).
-- **FR-012**: The panel MUST link to `/running/` and to the fundraising page the Running section links
-  for donations, and MUST keep Running's warm colours in light and dark.
-- **FR-013**: The Writing door MUST say what Writing is (a weekly brief on agentic software delivery,
-  with the owner's take) and link to `/writing/`; it MUST be shown only once Writing has a published
-  piece, and the page MUST NOT link to `/writing/` before then.
+- **FR-011**: The panel MUST show the site's stale-data notice when, at build time, the runs' last
+  successful refresh or an open campaign's last read of its figures is older than the Running
+  section's stale limit, and MUST leave out any figure whose data is missing (Principle V).
+- **FR-012**: The panel MUST link to `/running/` and, while the campaign is open, to the fundraising
+  page the Running section links for donations (once it's finished, the final total shows in Donate's
+  place, as on Running), and MUST keep Running's warm colours in light and dark.
+- **FR-013**: The Writing door MUST say what Writing is in Writing's own approved words ("Agentic
+  Perspectives, a weekly brief on where agentic software engineering is heading", spec 005, approved
+  8 Dec), published by the Writing section so the site has one description of it, and link to
+  `/writing/`; it MUST be shown only once Writing has a published piece, and the page MUST NOT link to
+  `/writing/` before then.
 
 **The lists**
 
@@ -290,7 +299,7 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
   coming.
 - **FR-016**: The family-admin app MUST be named only as "a family-admin app": nothing about the
   owner's family appears on the site, and the build MUST refuse any of the owner's private terms on
-  the page.
+  the page, in CI as on the laptop (the list reaches CI as a secret, never committed; owner, 13 Dec).
 
 **Words**
 
@@ -340,19 +349,20 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
   longer shows) and, only when public, a link.
 - **Photo**: the owner's approved headshot, its text alternative and its approval record.
 - **Live panel figures**: derived at build time, never stored: days to the focus race, amount raised,
-  target, supporters, the latest run's date, distance and pace, the last-updated date and whether the
-  data is stale. Sources: the Running section's published fundraising figures, published runs, its
+  target, supporters, the latest run's date, distance and pace, the last-updated date (the runs'
+  refresh) and whether either source is stale. Sources: the Running section's published fundraising figures, published runs, its
   races and focus-race settings, and its freshness record.
 - **CV facts reused**: the headline, the pitch, the LinkedIn address and the listed setting, from the
   CV's approved data.
-- **Writing state**: whether Writing has a published piece.
+- **Writing state**: whether Writing has a published piece, and Writing's approved one-line
+  description.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: With the CV listed, a recruiter on a phone (320 px to 430 px wide) reaches the CV in one
-  tap from the first screen, without scrolling.
+  tap from the first screen, without scrolling: the hero's **Read my CV** as well as the header's "CV".
 - **SC-002**: On a mid-range phone, the page scores at least 90 for performance and 100 for
   accessibility in Lighthouse, and the first screen shows the name and headline within 2.5 seconds on
   a typical mobile connection.
@@ -363,13 +373,15 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
   fail the production build, with a message naming them.
 - **SC-006**: With the CV unlisted, the built site contains no link to `/cv/` and the stub is served at
   `/`; with it listed, the header and the hero both link to `/cv/` (checked by building each way).
-- **SC-007**: The page makes no third-party request, adds no client script, and nothing scrolls
-  sideways at any width from 320 px to 1920 px, in light and dark.
+- **SC-007**: The page makes no third-party request, adds no client script beyond the shared layout's
+  (FR-023; owner, 13 Dec), and nothing scrolls sideways at any width from 320 px to 1920 px, in light
+  and dark.
 - **SC-008**: With each data source removed in turn (fundraising, runs, freshness, photo, LinkedIn,
   Writing), the page still builds and shows no empty box or placeholder.
 - **SC-009**: In the owner's guided review on a phone and a desktop, he finds the CV, Running, Donate
   and (once live) Writing each in one tap from the page, and approves the page as "inviting, appealing
-  and professional" before go-live.
+  and professional" before go-live. Before go-live he reviews it from the PR's screenshots and a local
+  preview opened on his phone over his home Wi-Fi (owner, 13 Dec).
 
 ## Assumptions
 
@@ -384,16 +396,18 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
   navigation and the site name links home, as today. A site-wide navigation on every page is a later
   change, since a second header line on Running pushed Donate below a phone's first screen (owner,
   6 Nov).
-- **The first screen on a phone**: the full pitch can push **Read my CV** below the first screen at
-  320 px, so the header's "CV" item is what puts the CV one tap away there (SC-001). The plan's
-  mock-ups check whether the hero's button also fits at common phone heights.
+- **The first screen on a phone** (owner, 13 Dec, from the plan's mock-ups, research.md R11): **Read
+  my CV** and LinkedIn sit straight under the headline, before the pitch, which puts the hero's button
+  on the first screen at every size measured (320 x 568 to 390 x 844, with or without the photo, 230 px
+  or more to spare). With the pitch first it missed at 320 x 568.
 - **The race date** comes from the Running section's races and focus-race settings (the race named by
   `section.yaml`'s focus race, with its date in `upcoming-races.yaml`); the campaign (`campaigns.yaml`)
   links the fundraising to it. The panel follows the focus race, so it moves on when the owner sets a
   new one.
-- **The "updated" date** is the last successful data refresh known at build time (the Running
+- **The "updated" date** is the runs' last successful refresh known at build time (the Running
   section's "Last updated"), shown as a date; the deploy build already takes the later of the
-  committed and live values.
+  committed and live values. The fundraising figures have their own "updated" line on Running; the
+  panel shows only the runs' (owner, 13 Dec), and the stale notice covers both.
 - **The page is rebuilt with every data refresh and at least daily**, as the site is today, so the
   figures stay current without a script.
 - **The photo arrives by 20 Dec 2026** from the owner (his LinkedIn headshot); it is added in its own

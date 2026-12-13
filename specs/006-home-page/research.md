@@ -7,6 +7,11 @@ two writes the design from his picks. Versions were read from the npm registry o
 Each entry says whether it is an **owner decision** (what visitors see, what he must do, cost) or a
 **technical** one (the agent decides and says what it will do).
 
+**The owner's picks (13 Dec, two in-chat question rounds; DECISIONS.md):** every owner question was
+settled on its recommended option, each marked **Picked** below; the spec points at the end were
+settled the same way and are written into `spec.md`. The technical recommendations stand as the
+design of part two.
+
 ## R1. Where the home page's code lives, and its boundary (technical)
 
 Today `src/pages/index.astro` is a stub (`Base`, an `<h1>`, one line linking Running).
@@ -56,7 +61,7 @@ site before the switch.
 | 2. Screenshots only | Nothing | None, but SC-009's "on a phone" review becomes screenshots |
 | 3. A Cloudflare preview deployment of a build with the switch on | Opens a URL anywhere | A second deploy path to build and secure; Cloudflare's preview-URL facts **not checked today** |
 
-Recommended: **1**.
+Recommended: **1**. **Picked (owner, 13 Dec): 1**, screenshots and a local preview on his phone.
 
 ## R3. How the home page reads each section (technical)
 
@@ -123,7 +128,10 @@ engineering is heading".
 | **1. Reuse Writing's approved words** (published by `writingHome()` from Writing's own approved text), with only the door's link label new | One description of Writing across the site; nothing new to approve beyond the label |
 | 2. New door words in the home page's text, approved with the rest | Can say "with my take", but two different descriptions of Writing on the site |
 
-Recommended: **1**.
+Recommended: **1**. **Picked (owner, 13 Dec): 1.** The approved line lives today only in slice 1b's
+stub (`src/pages/index.astro` on `origin/005-writing-slice1b`), not in a Writing data file, so it moves
+into Writing's home entry as a constant beside `writingHome()`, with a comment naming its 8 Dec approval;
+the stub's line (if 005 adds it first) and the door both read it there, so the words have one source.
 
 ## R6. The professional look: the CV's palette and fonts (technical)
 
@@ -179,7 +187,7 @@ needs a fresh one), messages that never quote the text (a sentinel test, as the 
 | 2. Hashes of the terms committed, the page's words hashed and compared | Nothing | No secret, but a hashed name can be guessed from a list of names: a weak leak in a public repo |
 | 3. Keep the `pr-ready` diff check only, and amend FR-016 | Nothing | No new machinery; a PR raised from elsewhere (a cloud session) has no list |
 
-Recommended: **1**.
+Recommended: **1**. **Picked (owner, 13 Dec): 1**, the `PRIVATE_TERMS` secret.
 
 ## R9. The share image (technical)
 
@@ -254,7 +262,8 @@ room to spare.
 | A. The spec's order | Fits from 360 x 640 (51 px to spare with the photo, before the browser's bars), misses at 320 x 568 by 30–67 px, where the header's "CV" item is the one tap (as the spec already accepts) |
 | C. A tighter pitch | Still misses at 320 px, and the pitch is the CV page's, set at the site's reading line-height |
 
-Recommended: **B**. E (photo above the name) is ruled out: it misses at 360 x 640.
+Recommended: **B**. E (photo above the name) is ruled out: it misses at 360 x 640. **Picked (owner, 13
+Dec): B**, the links before the pitch.
 
 ## R12. The site name in the home page's header (owner decision)
 
@@ -268,7 +277,8 @@ is the same name just below it, so the name shows twice in the first screen (vis
 | 2. On the home page only, the header shows the menu alone; the hero's name is the heading | No repeat; 30 px more of the first screen; the one page whose header differs, and on it the site name would only have linked to itself |
 
 Recommended: **1**, because with layout B the room isn't needed and a header that looks the same on every
-page is what visitors learn. Choose 2 if the repeat reads badly in the review's screenshots.
+page is what visitors learn. Choose 2 if the repeat reads badly in the review's screenshots. **Picked
+(owner, 13 Dec): 1**, the same header everywhere.
 
 Note for the spec: FR-004 says the menu fits 320 px "without a second line". With the shared header the
 menu always sits on its own line under the site name on phones (that is the header's second line); the
@@ -295,6 +305,12 @@ Read from the npm registry on 2026-12-13, for the maintenance stream rather than
 (13 Dec; the site pins 1.64.1). None is needed by this feature.
 
 ## What the spec may need changing (for the owner and part two)
+
+All seven are now in `spec.md` as recommended (owner, 13 Dec): the hero's order (US1, FR-006, FR-007,
+the Overview and the first-screen assumption), FR-004's wording, SC-007 following FR-023, the Writing
+door's words (FR-013), the private terms in CI (FR-016), Donate only while the campaign is open (US2.6,
+FR-012, Edge Cases) and one "Last updated" line with the notice covering both sources (US2.4, US2.5,
+FR-009, FR-011).
 
 1. **The hero's order** (R11): if B is picked, US1 and the Overview put the two links before the pitch.
 2. **FR-004's "without a second line"** (R12): read as "the menu doesn't wrap"; worth rewording.

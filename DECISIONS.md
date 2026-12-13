@@ -3330,3 +3330,12 @@ end. Add each new decision as a dated entry at the end, as it's made.
   Writing's door stays hidden until Writing has a published brief; at 320 px the header's "CV" item meets "one
   tap from the first screen" (the plan's mock-ups check whether **Read my CV** fits too); the countdown is
   counted at build time with no script; the photo comes in its own approved change, with no placeholder.
+- **2026-12-13** — **Spec 006's plan, the owner's picks** (two in-chat question rounds on research.md, every
+  pick the recommended one): **Read my CV** and LinkedIn straight under the headline, the pitch after them
+  (R11: on every phone's first screen with 230 px or more to spare); the same header on every page, the name
+  shown twice on the home page (R12); the private terms reach CI as an Actions secret `PRIVATE_TERMS`, set by
+  the agent from the local file (R8); before go-live he reviews PR screenshots and a local preview server
+  opened on his phone over home Wi-Fi (R2); the Writing door reuses Writing's own approved description (R5);
+  Donate shows only while the campaign is open, as on Running; the panel has one "Last updated" line (the
+  runs' refresh), with the stale notice if either source is stale; SC-007 follows FR-023 (no script beyond
+  the shared layout's). The spec is amended to match in the plan's PR.
