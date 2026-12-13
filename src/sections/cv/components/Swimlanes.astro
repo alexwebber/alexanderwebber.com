@@ -6,7 +6,7 @@
 // domain/swimlanes.ts computes every position; this only draws them.
 //
 // Each change, role and next item is an <a href> to its card's anchor (the same addresses as the
-// drill), named by its label, dates and lane ("(adds value)" for a value change), so it works without
+// drill), named by its label, dates and lane ("(the story is below)" for a value change, its star pointing to a value story further down the page), so it works without
 // scripts. Value changes carry the star, rough dates a dashed edge, ongoing bars an arrow; the words
 // are in the names, the lists and the cards. Labels show where they fit (domain/labels.ts); a mark
 // whose label has no room carries data-label-room="false" and a tooltip shown on hover and focus,
@@ -63,7 +63,7 @@ const lanes = [
         id: c.id,
         href: `#${anchor.change(c.id)}`,
         label: c.item.label,
-        name: `${c.item.label}, ${c.when.text}, ${theme.name}${c.story ? ' (adds value)' : ''}`,
+        name: `${c.item.label}, ${c.when.text}, ${theme.name}${c.story ? ' (the story is below)' : ''}`,
         start: c.when.parsed.start,
         end: c.when.parsed.end,
         point: c.when.parsed.kind === 'point',
