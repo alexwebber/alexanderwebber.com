@@ -3312,3 +3312,8 @@ end. Add each new decision as a dated entry at the end, as it's made.
   went to `BACKLOG.md`. No briefs, so no records; one canary, so no pattern; the auto-loaded files were 39.6 KB
   and lose about 11 KB of candidates here. The skill candidate *Owner document drafted from a private SSOT*
   lost its `next`: the LinkedIn profile turned out to be text to paste, not a document.
+- **2026-12-13** — **Spec 006, the home page** (owner, question rounds on 12 Dec): professional first, the CV
+  the main link. Chosen from four private mock-ups: **A, a calling card, with D's live Running panel** (days to
+  Brighton, money raised, the latest run). The CV's headline and approved pitch are reused unchanged, in the
+  CV's look; the photo comes once he approves it. It goes live with `/cv` public (T118) and takes in T118's
+  home-page link and top-level "CV" item.
