@@ -11,7 +11,9 @@
 //
 // The instant is carried as epoch milliseconds, not an ISO datetime: run pages must not contain
 // ISO times of day (scripts/scan-privacy.ts), and this component sits on every Running page.
+// The notice's markup and words are StaleNotice's (spec 006 T009), shared with the home page's door.
 import { formatDateTime } from '../../../shared/format/dates.ts';
+import StaleNotice from './StaleNotice.astro';
 
 export interface Props {
   /** UTC timestamp of the last successful fetch known at build time; undefined before the first publish. */
@@ -32,13 +34,7 @@ const staleAtBuild = successMs !== undefined && now.getTime() - successMs > stal
   <p class="last-updated-text" data-last-updated-text>
     {successMs === undefined ? 'Not updated yet' : `Last updated ${formatDateTime(new Date(successMs))}`}
   </p>
-  <p class="stale-notice" data-stale-notice hidden={!staleAtBuild}>
-    <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
-      <path d="M8 4v5M8 11v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-    </svg>
-    <span>These figures may be out of date: the last successful update was more than {staleAfterHours} hours ago.</span>
-  </p>
+  <StaleNotice staleAfterHours={staleAfterHours} data-stale-notice="" hidden={!staleAtBuild} />
 </div>
 
 <script>

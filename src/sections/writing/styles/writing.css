@@ -3,56 +3,22 @@
  * stylesheet, every rule under .theme-writing with a .writing- prefix: a brief repeats its markup for
  * every item and source, and a scoped <style> would add Astro's attribute to each element (astro tips).
  *
- * Colours: the CV's base tokens (page, surface, text, borders, accent, focus), light and dark, copied
- * from src/sections/cv/styles/cv.css rather than imported (Principle VII: no section imports another),
- * and kept in step by tests/unit/writing/tokens.test.ts. No lane colours. Lifting them into
- * src/shared/design/ is a backlog item once a third professional page wants them.
- *
- * Fonts: the CV's, through the Fonts API entries in astro.config.mjs: Space Grotesk 700 for headings,
- * Inter Tight 400 and 600 for text. The <Font /> elements in WritingHead.astro define the variables
- * (Space Grotesk preloaded), on Writing's pages only.
+ * Colours and fonts: the professional theme's (src/shared/design/professional.css, shared with the CV
+ * and the home page since spec 006 T006): the pages carry both classes. No lane colours. The fonts come
+ * through the Fonts API entries in astro.config.mjs: Space Grotesk 700 for headings, Inter Tight 400
+ * and 600 for text. The <Font /> elements in WritingHead.astro define the variables (Space Grotesk
+ * preloaded), on Writing's pages only.
  *
  * Layout: one text column at 66ch; titles, source lines and quotes wrap anywhere, so a long title or an
  * unbroken address never scrolls a 320 px screen sideways; sources stack one per line; boxes drawn by a
  * background also have a border, so forced colours keep them; links in lists and the brief's navigation
  * are at least 24 px tall (WCAG 2.2 target size).
  */
-.theme-writing {
-  --color-page: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-text: #171b22;
-  --color-text-secondary: #5b6370;
-  --color-text-muted: #5b6370;
-  --color-border: #cfd5dd;
-  --color-border-strong: #858b95;
-  --color-accent: #0f6b6b;
-  --color-accent-strong: #0a4d4d;
-  --color-focus: #0f6b6b;
-  --font-sans: var(--font-cv-text, system-ui, sans-serif);
-  --weight-bold: 600;
-
-  --writing-display: var(--font-cv-display, var(--font-sans));
-}
-
-@media (prefers-color-scheme: dark) {
-  .theme-writing {
-    --color-page: #15181e;
-    --color-surface: #1e232b;
-    --color-text: #e7eaf0;
-    --color-text-secondary: #c2c9d4;
-    --color-text-muted: #9ba4b5;
-    --color-border: #2e3540;
-    --color-border-strong: #6f7785;
-    --color-accent: #7cc7c0;
-    --color-accent-strong: #a6dbd6;
-    --color-focus: #7cc7c0;
-  }
-}
 
 /* --- Type and the column ---------------------------------------------------------------------- */
 
 .theme-writing :is(h1, h2, h3) {
-  font-family: var(--writing-display);
+  font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.01em;
 }

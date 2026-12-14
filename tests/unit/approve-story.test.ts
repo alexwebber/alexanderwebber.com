@@ -2,11 +2,14 @@
 // and comments survive, a new approval moves the hash, the reminder prints, and the text never
 // appears in anything the script prints. All text here is made up.
 import { createHash } from 'node:crypto';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
-import { approveJourney, approveStory, JUSTGIVING_REMINDER, main, StoryError } from '../../scripts/approve-story.ts';
+import { approveHome, approveJourney, approveStory, JUSTGIVING_REMINDER, main, StoryError } from '../../scripts/approve-story.ts';
+import { homeSha256, PAGE_FILE as HOME_FILE, readHomeText } from '../../src/home/text.ts';
+import { MADE_UP_PHOTO, madeUpHomeText } from '../helpers/home.ts';
+import { stringify as toYaml } from 'yaml';
 import { journeySha256 } from '../../src/sections/running/data/store/files.ts';
 import { chapter, chapterFile, CLOSING, closing, NOTE, note, PAGE, page, writePhoto, yaml as journeyYaml } from '../helpers/journey.ts';
 import { validateData } from '../../scripts/validate-data.ts';
@@ -278,5 +281,74 @@ describe('approve-story --journey', () => {
     expect(code).toBe(0);
     expect(output).toBe(`approve-story: recorded the owner's approval in ${FILE}, dated 2026-10-30\n${JUSTGIVING_REMINDER}`);
     expect(written().approved).toEqual({ date: '2026-10-30', text_sha256: sha256(TEXT) });
+  });
+});
+
+// Home mode (spec 006, T016; contracts/home-text.md *Approving*): the date and hash only, comments kept.
+describe('approve-story --home', () => {
+  const HOME_SECRET = 'Zyntharo';
+  const HOME_TEXT = madeUpHomeText(HOME_SECRET);
+  const readHome = () => parse(readFileSync(join(repo.root, HOME_FILE), 'utf8'), { version: '1.2', schema: 'core' }) as typeof HOME_TEXT & { approved: { date: string; sha256: string } };
+  const setUpHome = (body = `# A made-up comment that stays.\n${toYaml(HOME_TEXT, { lineWidth: 0 })}`) => {
+    repo = tempRepo();
+    repo.write(HOME_FILE, body);
+  };
+
+  it('writes the date and the hash of every other field, which then loads; comments stay', () => {
+    setUpHome();
+    const { code, output } = run(['--home', '--date=2026-11-01']);
+    expect(code).toBe(0);
+    const sha = homeSha256(HOME_TEXT);
+    expect(output).toBe(`approve-story: recorded the owner's approval in ${HOME_FILE}, dated 2026-11-01, sha256 ${sha}`);
+    expect(output).not.toContain(HOME_SECRET);
+    expect(readHome().approved).toEqual({ date: '2026-11-01', sha256: sha });
+    expect(readFileSync(join(repo.root, HOME_FILE), 'utf8')).toContain('# A made-up comment that stays.');
+    expect(readHomeText(repo.root).issues).toEqual([]);
+  });
+
+  it('moves the hash on re-approval after an edit, and covers the photo bytes', () => {
+    setUpHome();
+    approveHome({ root: repo.root, date: '2026-11-01' });
+    const first = readHome().approved.sha256;
+    const edited = readFileSync(join(repo.root, HOME_FILE), 'utf8').replace('Lorem ipsum dolor sit amet', 'Lorem ipsum dolor sit amen');
+    repo.write(HOME_FILE, edited);
+    expect(readHomeText(repo.root).issues.map(formatIssue)).toEqual([expect.stringContaining('the owner must approve it again')]);
+    approveHome({ root: repo.root, date: '2026-11-02' });
+    expect(readHome().approved.sha256).not.toBe(first);
+    expect(readHomeText(repo.root).issues).toEqual([]);
+
+    setUpHome(toYaml({ ...HOME_TEXT, photo: { file: 'headshot.jpg', alt: 'Lorem ipsum.' } }, { lineWidth: 0 }));
+    writeFileSync(join(repo.root, 'data/home/headshot.jpg'), MADE_UP_PHOTO);
+    expect(approveHome({ root: repo.root, date: '2026-11-01' }).sha256).toBe(homeSha256({ ...HOME_TEXT, photo: { file: 'headshot.jpg', alt: 'Lorem ipsum.' } }, MADE_UP_PHOTO));
+    expect(readHomeText(repo.root).issues).toEqual([]);
+  });
+
+  it('refuses a missing file, a missing photo, a future or malformed date, touching nothing, and never quotes the text', () => {
+    repo = tempRepo();
+    expect(() => approveHome({ root: repo.root, date: '2026-11-01' })).toThrow(StoryError);
+    setUpHome(toYaml({ ...HOME_TEXT, photo: { file: 'headshot.jpg', alt: HOME_SECRET } }, { lineWidth: 0 }));
+    const before = readFileSync(join(repo.root, HOME_FILE), 'utf8');
+    for (const args of [['--home', '--date=2026-11-01'], ['--home', '--date=2999-01-01'], ['--home', '--date=soon']]) {
+      const { code, output } = run(args);
+      expect(code).toBe(1);
+      expect(output).not.toContain(HOME_SECRET);
+    }
+    expect(readFileSync(join(repo.root, HOME_FILE), 'utf8')).toBe(before);
+  });
+
+  it('never quotes a file it cannot parse, nor an alias naming no anchor', () => {
+    for (const body of [`title: [${HOME_SECRET}\n`, `title: *${HOME_SECRET}\n`]) {
+      setUpHome(body);
+      const { code, output } = run(['--home', '--date=2026-11-01']);
+      expect(code).toBe(1);
+      expect(output).not.toContain(HOME_SECRET);
+      expect(readFileSync(join(repo.root, HOME_FILE), 'utf8')).toBe(body);
+    }
+  });
+
+  it('takes one mode at a time', () => {
+    setUpHome();
+    expect(run(['--home', ID]).code).toBe(2);
+    expect(run(['--home', '--journey=page']).code).toBe(2);
   });
 });

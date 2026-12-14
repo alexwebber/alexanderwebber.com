@@ -1,0 +1,63 @@
+// The home page's Astro integration (specs/006-home-page/contracts/guards.md, routes.md). Slice 1:
+// the build's refusals. Slice 2 (T028) adds the switch that injects `/` and `/og/site.png` from the
+// stub's files while the CV is unlisted and the new page's when it's listed.
+//
+// The build's first hook, when the CV is listed, loads data/home/page.yaml (none: the build stops, as
+// the new page can't render without its words), then refuses: job-seeking phrases (FR-018) and private
+// terms (FR-016) in any field, a list item's link to a page this build won't publish (FR-013, FR-014),
+// and a private term or job-seeking phrase in the share image's words (the CV's name and headline). A
+// refusal stops the build before Astro empties dist/, so the last good build stays (the astro tips).
+// With no private-terms list, a build that will be deployed (PRIVATE_TERMS_REQUIRED, set by the gate
+// action) fails and any other warns. While the CV is unlisted it does nothing: the stub is served, and
+// validate-data checks the file on every PR.
+//
+// Messages name the file, list, item and field, never the text or the term.
+import type { AstroIntegration } from 'astro';
+import { findPrivateTerms, NO_LIST, NO_LIST_WARNING, privateTermsRequired, readPrivateTerms } from '../shared/privacy/private-terms.ts';
+import { DataValidationError, type DataIssue } from '../shared/storage/index.ts';
+import { cvHomeSettings } from '../sections/cv/home/settings.ts';
+import { checkHomeText, HOLDS_PRIVATE_TERM, LOOKING_FOR_WORK, saysLookingForWork } from './guards/job-seeking.ts';
+import { checkLinks, publishedPaths } from './guards/links.ts';
+import { loadHomeText, PAGE_FILE } from './text.ts';
+
+export const NO_TEXT = "is missing: the CV is listed, and the new home page can't render without its words";
+
+/** The private terms, or undefined (warned) when there's no list and this build won't be deployed. Throws when one is required. */
+export function privateTermsForBuild(env: Readonly<Record<string, string | undefined>>, warn: (message: string) => void): readonly string[] | undefined {
+  const list = readPrivateTerms(env);
+  if (list) return list.terms;
+  if (privateTermsRequired(env)) throw new Error(NO_LIST);
+  warn(NO_LIST_WARNING);
+  return undefined;
+}
+
+/**
+ * The build's first check over `root`. Does nothing while the CV is unlisted; when listed, throws a
+ * DataValidationError naming every refusal, or an Error when the text or a required list is missing.
+ */
+export function checkHomeBuild(root: string, warn: (message: string) => void, env: Readonly<Record<string, string | undefined>> = process.env): void {
+  const cv = cvHomeSettings(root);
+  if (!cv.listed) return;
+  const terms = privateTermsForBuild(env, warn);
+  const text = loadHomeText(root);
+  if (!text) throw new DataValidationError([{ file: PAGE_FILE, entry: '', field: '', message: NO_TEXT, severity: 'error' }]);
+  // Writing's state is wired in by T039 (writingHome().live); until then a /writing/ link is refused.
+  const issues: DataIssue[] = [...checkHomeText(text, terms), ...checkLinks(text, publishedPaths({ listed: cv.listed, writingLive: false }))];
+  for (const { field, value } of cv.shareText) {
+    const at = { file: 'data/cv/page.yaml', entry: 'the home share image', field, severity: 'error' as const };
+    if (saysLookingForWork(value)) issues.push({ ...at, message: LOOKING_FOR_WORK });
+    if (terms && findPrivateTerms(value, terms).length > 0) issues.push({ ...at, message: HOLDS_PRIVATE_TERM });
+  }
+  if (issues.length > 0) throw new DataValidationError(issues);
+}
+
+export default function home(): AstroIntegration {
+  return {
+    name: 'alexanderwebber:home',
+    hooks: {
+      'astro:build:start': ({ logger }) => {
+        checkHomeBuild(process.cwd(), (message) => logger.warn(message));
+      },
+    },
+  };
+}

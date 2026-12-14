@@ -4,6 +4,11 @@
 # build, check-links, scan-privacy. It is a composite action, so it runs in the caller's job and
 # workspace (gate.yml and refresh.yml): callers check out the repo first, and dist/ is left behind
 # for a deploy step. Test suites (pytest, Vitest, Playwright) are not part of it; they run in tests.yml.
+#
+# The private terms (spec 006, contracts/guards.md; owner, 13 Dec 2026) reach the build and the privacy
+# scan only, as PRIVATE_TERMS, from the caller's PRIVATE_TERMS secret. A build that will be deployed
+# (live-freshness 'true') sets PRIVATE_TERMS_REQUIRED, so a missing list fails it; any other warns. The
+# list is never printed: Actions masks the secret, and the checks report a term by its number only.
 name: Build gate
 description: validate-data, scan-images, check-boundaries, astro check + build, check-links, scan-privacy
 
@@ -30,6 +35,12 @@ inputs:
       false out-of-date notice (scripts/live-freshness.ts). PR builds leave it off.
     required: false
     default: 'false'
+  private-terms:
+    description: >-
+      The private-terms list (the PRIVATE_TERMS secret, one term per line). Passed to the build and the
+      privacy scan only. Empty on PRs from forks; a deploy build without it fails.
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -73,6 +84,9 @@ runs:
 
     - name: Build (astro check + astro build)
       shell: bash
+      env:
+        PRIVATE_TERMS: ${{ inputs.private-terms }}
+        PRIVATE_TERMS_REQUIRED: ${{ inputs.live-freshness == 'true' && '1' || '' }}
       # prebuild would only regenerate the types generated above.
       run: npm run build --ignore-scripts
 
@@ -112,6 +126,8 @@ runs:
       shell: bash
       env:
         RUN_IDS: ${{ steps.run-ids.outputs.file }}
+        PRIVATE_TERMS: ${{ inputs.private-terms }}
+        PRIVATE_TERMS_REQUIRED: ${{ inputs.live-freshness == 'true' && '1' || '' }}
       run: |
         status=0
         npm run scan-privacy -- ${RUN_IDS:+"--provider-ids=$RUN_IDS"} || status=$?

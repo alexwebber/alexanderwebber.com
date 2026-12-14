@@ -17,6 +17,7 @@ import Take from './Take.astro';
 import WritingHead from './WritingHead.astro';
 import WritingNav from './WritingNav.astro';
 import { pageTitle } from './titles.ts';
+import '../../../shared/design/professional.css';
 import '../styles/writing.css';
 
 interface Props {
@@ -32,7 +33,7 @@ const items = brief.items.length;
 const imageAlt = `${brief.title}: ${weekText(brief.week)}, with the headlines of its ${items === 1 ? 'one item' : `${items} items`}.`;
 ---
 
-<Base title={pageTitle(brief.title, view.section.title)} description={brief.summary} image={briefImage(paths, brief.id)} imageAlt={imageAlt} type="article" theme="theme-writing">
+<Base title={pageTitle(brief.title, view.section.title)} description={brief.summary} image={briefImage(paths, brief.id)} imageAlt={imageAlt} type="article" theme="theme-professional theme-writing">
   <Fragment slot="head"><WritingHead paths={paths} /></Fragment>
   <WritingNav slot="nav" view={view} paths={paths} current="brief" />
   <article class="writing writing-brief">

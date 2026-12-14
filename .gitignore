@@ -16,6 +16,7 @@ test-results/
 
 # Generated from schemas/ (T034)
 src/sections/*/data/store/generated/
+src/home/generated/
 
 # Spike output (raw provider payloads; never committed)
 spikes/**/out/

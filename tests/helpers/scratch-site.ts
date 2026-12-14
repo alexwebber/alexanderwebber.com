@@ -27,24 +27,26 @@ export function copySite(root: string, from: string = REPO): void {
   rmSync(root, { recursive: true, force: true });
   mkdirSync(root, { recursive: true });
   for (const dir of ['src', 'public', 'schemas', 'data/running']) cpSync(join(from, dir), join(root, dir), { recursive: true });
-  for (const dir of ['data/cv', 'data/writing']) if (existsSync(join(from, dir))) cpSync(join(from, dir), join(root, dir), { recursive: true });
+  for (const dir of ['data/cv', 'data/writing', 'data/home']) if (existsSync(join(from, dir))) cpSync(join(from, dir), join(root, dir), { recursive: true });
   for (const file of ['astro.config.mjs', 'package.json', 'tsconfig.json']) cpSync(join(from, file), join(root, file));
 }
 
-/** A deploy build of the copy: no test-only preview pages. */
-export async function buildSite(root: string): Promise<void> {
+/** A deploy build of the copy: no test-only preview pages. `extraEnv` adds to (or, as undefined, removes from) the environment. Returns its output. */
+export async function buildSite(root: string, extraEnv: NodeJS.ProcessEnv = {}): Promise<string> {
   // Without the coding-agent markers, as playwright.config.ts does for preview, so Astro behaves as on CI.
-  const env: NodeJS.ProcessEnv = { ...process.env, CLAUDECODE: '', AI_AGENT: '' };
+  const env: NodeJS.ProcessEnv = { ...process.env, CLAUDECODE: '', AI_AGENT: '', ...extraEnv };
   delete env.SHELL_PREVIEW;
-  await promisify(execFile)(process.execPath, [join(REPO, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: root, env, maxBuffer: 64 * 1024 * 1024 });
+  for (const [name, value] of Object.entries(extraEnv)) if (value === undefined) delete env[name];
+  const { stdout, stderr } = await promisify(execFile)(process.execPath, [join(REPO, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: root, env, maxBuffer: 64 * 1024 * 1024 });
+  return `${stdout}\n${stderr}`.replace(ANSI, '');
 }
 
 const ANSI = /\x1b\[[0-9;]*m/g;
 
 /** A deploy build's output if it fails (colour codes removed), or undefined if it builds. */
-async function tryBuild(root: string): Promise<string | undefined> {
+async function tryBuild(root: string, extraEnv: NodeJS.ProcessEnv = {}): Promise<string | undefined> {
   try {
-    await buildSite(root);
+    await buildSite(root, extraEnv);
     return undefined;
   } catch (error) {
     const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
@@ -53,8 +55,8 @@ async function tryBuild(root: string): Promise<string | undefined> {
 }
 
 /** The output of a build that must fail (colour codes removed); throws if it builds. */
-export async function buildFailure(root: string): Promise<string> {
-  const output = await tryBuild(root);
+export async function buildFailure(root: string, extraEnv: NodeJS.ProcessEnv = {}): Promise<string> {
+  const output = await tryBuild(root, extraEnv);
   if (output === undefined) throw new Error(`the build of ${root} was expected to fail, and it passed`);
   return output;
 }

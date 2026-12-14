@@ -12,7 +12,8 @@
 // SHELL_PREVIEW=1 build with Playwright on both projects (with passed, failed and skipped counts per
 // project), and the gate's commands over a deploy build. A failure prints its output's tail.
 //
-// Private terms: one per line in the file named by PRIVATE_TERMS_FILE (default
+// Private terms: read by src/shared/privacy/private-terms.ts (spec 006): the PRIVATE_TERMS variable,
+// else one per line in the file named by PRIVATE_TERMS_FILE (default
 // C:\temp\private-terms.txt), kept outside the repo. Added lines, new file names, commit messages
 // and the PR body are searched. A match prints its place and the term's number and mask, never the
 // term or the line, so the report is safe to keep in a transcript.
@@ -25,11 +26,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addedLines, diffTrees, ghJson, hashTree, maskTerm, parseTerms, playwrightCounts, run, section, suitesFor, summarisePaths, tail, termMatchers, touchedTests, type Suite } from './lib.ts';
+import { addedLines, diffTrees, ghJson, hashTree, maskTerm, playwrightCounts, run, section, suitesFor, summarisePaths, tail, termMatchers, touchedTests, type Suite } from './lib.ts';
+import { privateTermsFile, readPrivateTerms } from '../../src/shared/privacy/private-terms.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const git = (...args: string[]) => run('git', args, ROOT);
-const TERMS_FILE = process.env.PRIVATE_TERMS_FILE ?? 'C:\\temp\\private-terms.txt';
+const TERMS_FILE = privateTermsFile();
 const WORKTREE = join(ROOT, 'spikes', 'process', 'out', 'base');
 const ASTRO = join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs');
 const LIST_LIMIT = 15;
@@ -72,12 +74,14 @@ if (pr && pr.state !== 'OPEN' && !mergedHere) pr = undefined;
 // missing file and was told it was ready (spec 004 slice 2, 2026-11-27).
 let termsChecked = true;
 await section('Private terms', () => {
-  if (!existsSync(TERMS_FILE)) {
+  // The shared reader (spec 006 T011): the PRIVATE_TERMS variable if set, else the file.
+  const list = readPrivateTerms();
+  if (!list) {
     console.log(`  Skipped: no term file at ${TERMS_FILE} (set PRIVATE_TERMS_FILE). Search by hand instead.`);
     termsChecked = false;
     return;
   }
-  const terms = parseTerms(readFileSync(TERMS_FILE, 'utf8'));
+  const terms = list.terms;
   const matchers = termMatchers(terms);
   const places: { where: string; text: string }[] = [
     ...addedLines(git('diff', '--no-color', '--unified=0', base, 'HEAD')).map((l) => ({ where: `${l.file}:${l.line}`, text: l.text })),

@@ -33,7 +33,10 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   `specs/006-home-page/tasks.md` has four slices: 1 files and checks (the `home` boundary area, the shared
   pieces lifted from the CV and Running, the `PRIVATE_TERMS` secret, the home text's schema, approval and
   refusals), 2 the page in previews, 3 the words (in-chat question rounds, then his phone review), 4 go-live
-  with spec 004's T118. Nothing a visitor sees changes before slice 4.
+  with spec 004's T118. Nothing a visitor sees changes before slice 4. **Slice 1 (files and checks)** is built
+  on `006-home-slice1` (T001–T012, T014–T022; T023 is its PR). Its merge waits on T013: the `PRIVATE_TERMS`
+  secret must be set first, or `main`'s next deploy fails (the gate requires the list on deploy builds). Next:
+  slice 2 (T024–T046), the page in previews; check spec 005's open branches for `src/pages/index.astro` first.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
@@ -231,7 +234,15 @@ project-specific notes.
 Since the harvest of 2026-12-12 ([software-factory#31](https://github.com/alexwebber/software-factory/pull/31)),
 which took every entry up to then:
 
-- None yet.
+- An unquoted all-digit value in YAML is a number, so a placeholder sha256 of zeros in a contract's example
+  failed its own schema as the integer 0 (spec 006, 14 Dec). Quote hashes in examples and fixtures.
+- Extracting markup into a child component drops the parent's scoped-style attribute from the moved
+  elements: Astro passes the parent's `data-astro-cid-*` to the child as a prop set to `true`, which a spread
+  renders as `="true"` on one element only (spec 006, 14 Dec). Put it back bare on each moved element, or
+  expect every page using it to change in a `dist/` diff.
+- A computed-style comparison of two builds served side by side differs run to run in widths and heights
+  when web fonts arrive at different moments; block the font files on both sides (`context.route`) so both lay
+  out with the fallback, and compare `@font-face` and preloads separately (spec 006, 14 Dec).
 
 ## Open questions
 

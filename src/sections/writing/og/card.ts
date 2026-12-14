@@ -20,7 +20,7 @@ import { OG_HEIGHT, OG_WIDTH } from '../../../shared/og/render.ts';
 import type { WritingBrief } from '../data/store/index.ts';
 import { weekText } from '../domain/weeks.ts';
 
-/** The section's light colours (styles/writing.css, .theme-writing), checked against it by tests/unit/og.test.ts. */
+/** The page's light colours (src/shared/design/professional.css, .theme-professional), checked against it by tests/unit/og.test.ts. */
 export const WRITING_OG_COLOURS = {
   page: '#f6f7f9',
   text: '#171b22',

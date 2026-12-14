@@ -17,7 +17,7 @@ import sharp from 'sharp';
 import { OG_HEIGHT, OG_WIDTH } from '../../../shared/og/render.ts';
 import type { CvView, Strip } from '../data/cv.ts';
 
-/** The section's light colours (styles/cv.css, .theme-cv), checked against it by tests/unit/og.test.ts. */
+/** The page's light colours (src/shared/design/professional.css, then styles/cv.css's lanes and role), checked against them by tests/unit/og.test.ts. */
 export const CV_OG_COLOURS = {
   page: '#f6f7f9',
   text: '#171b22',

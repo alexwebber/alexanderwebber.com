@@ -13,3 +13,8 @@ data/cv/**/*.yaml text eol=lf
 # Writing's files (spec 005) are written with LF by the projection script and the pipeline; a CRLF
 # checkout would otherwise show every one as modified.
 data/writing/**/*.yaml text eol=lf
+
+# The home page's text (spec 006) is written with LF by the agent and approve-story, and its previews
+# keep each state's data root one level deeper, as Writing's do: <state>/data/home/.
+data/home/** text eol=lf
+tests/fixtures/home-preview/**/data/** text eol=lf

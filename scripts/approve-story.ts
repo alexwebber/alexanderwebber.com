@@ -9,10 +9,15 @@
 // data/running/owner/journey/chapters/<chapter-id>/chapter.yaml, and `closing`, `note` and `page`
 // are data/running/owner/journey/<target>.yaml.
 //
+// Home mode (spec 006: T016; contracts/home-text.md *Approving*) writes `approved.date` and
+// `approved.sha256` into data/home/page.yaml: homeSha256 of every other field as parsed, with the
+// photo's bytes when it names one. It prints the date and the hash only.
+//
 //   node scripts/approve-story.ts <campaign-id> [--date=YYYY-MM-DD]
 //   node scripts/approve-story.ts --journey=<chapter-id|closing|note|page> [--date=YYYY-MM-DD]
+//   node scripts/approve-story.ts --home [--date=YYYY-MM-DD]
 //
-// Both keep the text and any comments, and refuse to write unless what they would write re-parses
+// All three keep the text and any comments, and refuse to write unless what they would write re-parses
 // with the text and the block unchanged; the file is untouched on any refusal. validate-data then
 // refuses the file if its text changes without a new approval. It never prints the text, and its
 // errors never quote the file: a YAML parser's message would. The JustGiving reminder is for
@@ -22,6 +27,7 @@ import { join, resolve } from 'node:path';
 import { isMap, parseDocument } from 'yaml';
 import { today as londonToday } from '../src/shared/format/dates.ts';
 import { chapterPhotoBytes, journeySha256, OWNER_DIR, storySha256, type JourneyKind } from '../src/sections/running/data/store/files.ts';
+import { DATA_DIR as HOME_DIR, homeSha256, PAGE_FILE as HOME_FILE, type HomeText } from '../src/home/text.ts';
 import { isMain } from './lib/walk.ts';
 
 const YAML_OPTIONS = { version: '1.2', schema: 'core' } as const;
@@ -138,9 +144,69 @@ export function approveJourney({ root, target, date = londonToday() }: ApproveJo
   return { file, date };
 }
 
+export interface ApproveHome {
+  /** Repo root (holding data/). */
+  root: string;
+  /** Defaults to today in Europe/London. */
+  date?: string;
+}
+
+export interface ApprovedHome extends ApprovedStory {
+  sha256: string;
+}
+
+const PHOTO_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.jpg$/;
+
+/** Writes the owner's approval into data/home/page.yaml (spec 006). Run only after his explicit yes. */
+export function approveHome({ root, date = londonToday() }: ApproveHome): ApprovedHome {
+  if (!DATE.test(date)) throw new StoryError(`"${date}" is not a date (expected YYYY-MM-DD)`);
+  if (date > londonToday()) throw new StoryError(`${date} is in the future`);
+  const file = HOME_FILE;
+  const path = join(root, file);
+  if (!existsSync(path)) throw new StoryError(`${file} does not exist: write the approved text there first`);
+
+  const doc = parseDocument(readFileSync(path, 'utf8'), YAML_OPTIONS);
+  if (doc.errors.length > 0) throw new StoryError(`${file} is not valid YAML`);
+  if (!isMap(doc.contents)) throw new StoryError(`${file} has nothing to approve`);
+  let value: HomeText;
+  try {
+    value = doc.toJS() as HomeText;
+  } catch {
+    // An alias naming no anchor (`*word`) throws, quoting the word: the file's text.
+    throw new StoryError(`${file} is not valid YAML`);
+  }
+  let photoBytes: Uint8Array | undefined;
+  if (value.photo !== undefined) {
+    const name = (value.photo as { file?: unknown } | null)?.file;
+    const photo = typeof name === 'string' && PHOTO_NAME.test(name) ? join(root, HOME_DIR, name) : undefined;
+    if (!photo || !existsSync(photo)) throw new StoryError(`${file}: photo.file is not a photo in ${HOME_DIR}/`);
+    photoBytes = readFileSync(photo);
+  }
+
+  const sha256 = homeSha256(value, photoBytes);
+  if (isMap(doc.get('approved'))) {
+    doc.setIn(['approved', 'date'], date);
+    doc.setIn(['approved', 'sha256'], sha256);
+  } else {
+    doc.set('approved', doc.createNode({ date, sha256 }));
+  }
+
+  // lineWidth 0: the default re-folds long lines. The re-parsed file must hash the same, so every
+  // hashed field survived, and carry the block.
+  const written = doc.toString({ lineWidth: 0 });
+  const reparsed = parseDocument(written, YAML_OPTIONS);
+  const check = reparsed.toJS() as HomeText | null;
+  if (reparsed.errors.length > 0 || !check || check.approved?.date !== date || check.approved.sha256 !== sha256 || homeSha256(check, photoBytes) !== sha256) {
+    throw new StoryError(`${file} would not survive being rewritten unchanged; it was not touched`);
+  }
+  writeFileSync(path, written);
+  return { file, date, sha256 };
+}
+
 const USAGE = [
   'usage: node scripts/approve-story.ts <campaign-id> [--date=YYYY-MM-DD]',
   '       node scripts/approve-story.ts --journey=<chapter-id|closing|note|page> [--date=YYYY-MM-DD]',
+  '       node scripts/approve-story.ts --home [--date=YYYY-MM-DD]',
 ].join('\n');
 
 /** The command line: returns the exit code. Everything it prints goes through here. */
@@ -148,11 +214,17 @@ export function main(args: string[], root: string): number {
   const campaign = args.find((a) => !a.startsWith('--'));
   const journey = args.find((a) => a.startsWith('--journey='))?.slice('--journey='.length);
   const date = args.find((a) => a.startsWith('--date='))?.slice('--date='.length);
-  if ((campaign === undefined) === (journey === undefined)) {
+  const home = args.includes('--home');
+  if ([campaign, journey].filter((a) => a !== undefined).length + (home ? 1 : 0) !== 1) {
     console.error(USAGE);
     return 2;
   }
   try {
+    if (home) {
+      const approved = approveHome({ root, ...(date === undefined ? {} : { date }) });
+      console.log(`approve-story: recorded the owner's approval in ${approved.file}, dated ${approved.date}, sha256 ${approved.sha256}`);
+      return 0;
+    }
     if (journey !== undefined) {
       const approved = approveJourney({ root, target: journey, ...(date === undefined ? {} : { date }) });
       console.log(`approve-story: recorded the owner's approval in ${approved.file}, dated ${approved.date}`);

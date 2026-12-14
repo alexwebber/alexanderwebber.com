@@ -92,9 +92,12 @@ describe('CV share image', () => {
     expect(ogPath('/cv/')).toBe('/og/cv.png');
   });
 
-  it("uses the section's light colours as styles/cv.css has them", () => {
-    const css = readFileSync('src/sections/cv/styles/cv.css', 'utf8');
-    const light = css.slice(css.indexOf('.theme-cv {'), css.indexOf('@media (prefers-color-scheme: dark)'));
+  it("uses the page's light colours as the professional theme and styles/cv.css have them", () => {
+    const lightOf = (file: string, theme: string) => {
+      const css = readFileSync(file, 'utf8');
+      return css.slice(css.indexOf(`.${theme} {`), css.indexOf('@media (prefers-color-scheme: dark)'));
+    };
+    const light = lightOf('src/shared/design/professional.css', 'theme-professional') + lightOf('src/sections/cv/styles/cv.css', 'theme-cv');
     const token = (name: string) => light.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1];
     expect(CV_OG_COLOURS.page).toBe(token('color-page'));
     expect(CV_OG_COLOURS.text).toBe(token('color-text'));
@@ -148,9 +151,9 @@ describe('Writing share images', () => {
     expect(briefImage(WRITING_PATHS, '2026-12-11')).toBe('/og/writing-brief-2026-12-11.png');
   });
 
-  it("use the section's light colours as styles/writing.css has them", () => {
-    const css = readFileSync('src/sections/writing/styles/writing.css', 'utf8');
-    const light = css.slice(css.indexOf('.theme-writing {'), css.indexOf('@media (prefers-color-scheme: dark)'));
+  it("use the page's light colours as the professional theme has them", () => {
+    const css = readFileSync('src/shared/design/professional.css', 'utf8');
+    const light = css.slice(css.indexOf('.theme-professional {'), css.indexOf('@media (prefers-color-scheme: dark)'));
     const token = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`).exec(light)?.[1];
     expect(WRITING_OG_COLOURS.page).toBe(token('color-page'));
     expect(WRITING_OG_COLOURS.text).toBe(token('color-text'));

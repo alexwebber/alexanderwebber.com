@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alexanderwebber.com/schemas/home/page.schema.json",
+  "title": "HomePage",
+  "description": "data/home/page.yaml: the home page's own words, approved by the owner as one set (specs/006-home-page/data-model.md, Home text; contracts/home-text.md). The hero's headline and pitch are the CV's and never stored here. Rules across fields (ids unique within a list, the approval hash, the photo's file, links to published pages, job-seeking phrases, private terms) are checked by src/home/text.ts and src/home/guards/. Messages never quote a value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "description", "share_alt", "hero", "running", "writing", "building", "coming", "approved"],
+  "properties": {
+    "title": {
+      "description": "The page's <title>: one line, at most 60 characters (FR-003).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 60 characters, not starting or ending with spaces"
+    },
+    "description": {
+      "description": "The meta description: one line, at most 160 characters (FR-003).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 160 characters, not starting or ending with spaces"
+    },
+    "share_alt": {
+      "description": "The share image's text alternative: one line, at most 160 characters. The image shows the name and the CV's headline (research.md R9).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 160 characters, not starting or ending with spaces"
+    },
+    "hero": { "$ref": "#/$defs/hero" },
+    "running": { "$ref": "#/$defs/door" },
+    "writing": { "$ref": "#/$defs/door" },
+    "building": { "$ref": "#/$defs/list" },
+    "coming": { "$ref": "#/$defs/list" },
+    "photo": { "$ref": "#/$defs/photo" },
+    "approved": { "$ref": "#/$defs/approval" }
+  },
+  "$defs": {
+    "hero": {
+      "title": "HomeHeroLabels",
+      "description": "The hero's two links' words (FR-007). Where they point is the CV's: /cv/ and the CV's LinkedIn link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cv_label", "linkedin_label"],
+      "x-error": "must have cv_label and linkedin_label, and nothing else",
+      "properties": {
+        "cv_label": { "$ref": "#/$defs/label" },
+        "linkedin_label": { "$ref": "#/$defs/label" }
+      }
+    },
+    "label": {
+      "title": "HomeLabel",
+      "description": "A link's words: one line, at most 30 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 30 characters, not starting or ending with spaces"
+    },
+    "heading": {
+      "title": "HomeHeading",
+      "description": "A heading or link's words: one line, at most 40 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+      "x-error": "must be one line of 1 to 40 characters, not starting or ending with spaces"
+    },
+    "door": {
+      "title": "HomeDoor",
+      "description": "A section's door on the home page: its heading and its link's words (FR-010, FR-013). Everything else in the door is the section's own.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "link_label"],
+      "x-error": "must have heading and link_label, and nothing else",
+      "properties": {
+        "heading": { "$ref": "#/$defs/heading" },
+        "link_label": { "$ref": "#/$defs/heading" }
+      }
+    },
+    "list": {
+      "title": "HomeList",
+      "description": "A short list: What I'm building (FR-014) or What's coming (FR-015). One to five items, in reading order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "items"],
+      "x-error": "must have title and items, and nothing else",
+      "properties": {
+        "title": { "$ref": "#/$defs/heading" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/item" },
+          "x-error": "must hold 1 to 5 items"
+        }
+      }
+    },
+    "item": {
+      "title": "HomeListItem",
+      "description": "One item of a list. Its id is unique within its list (src/home/text.ts checks it), so refusals can name it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "x-error": "must have id and text, optionally link and until, and nothing else",
+      "properties": {
+        "id": {
+          "description": "Lower-case letters, digits and hyphens.",
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "text": {
+          "description": "One line, at most 140 characters, plain text: no links or markup inside.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[^\\s<>\\[\\]`](?:[^\\n\\r<>\\[\\]`]*[^\\s<>\\[\\]`])?$",
+          "not": { "type": "string", "pattern": "://|www\\." },
+          "x-error": "must be one line of 1 to 140 characters of plain text (no links or markup), not starting or ending with spaces"
+        },
+        "link": {
+          "description": "A page of this site: a path starting and ending with / (e.g. /running/), never an outside address. The build refuses one it won't publish (contracts/guards.md).",
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^/(?:[a-z0-9]+(?:-[a-z0-9]+)*/)*$",
+          "x-error": "must be a path on this site, starting and ending with / (e.g. /running/), not an outside address"
+        },
+        "until": {
+          "description": "When the item stops showing (research.md R13): a date (shown up to and including the day before) or writing-live (shown until Writing has a published piece). The list grows only by a spec change.",
+          "type": "string",
+          "pattern": "^(?:\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])|writing-live)$",
+          "x-error": "must be a date (YYYY-MM-DD) or writing-live"
+        }
+      }
+    },
+    "photo": {
+      "title": "HomePhoto",
+      "description": "The owner's approved headshot (FR-008): a .jpg file in data/home/ and its text alternative. Its bytes are part of the approval hash.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "alt"],
+      "x-error": "must have file and alt, and nothing else",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\.jpg$",
+          "x-error": "must be a .jpg file name in data/home/ (lower-case letters, digits and hyphens, e.g. headshot.jpg)"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^\\S(?:[^\\n\\r]*\\S)?$",
+          "x-error": "must be one line of 1 to 160 characters, not starting or ending with spaces"
+        }
+      }
+    },
+    "approval": {
+      "title": "HomeApproval",
+      "description": "The owner's approval of the whole text, written by scripts/approve-story.ts --home after his yes: the day and the sha256 of the canonical JSON of every other field (data-model.md, The approval hash).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "sha256"],
+      "x-error": "has no approval (the owner must approve the text, then approve-story --home writes date and sha256)",
+      "properties": {
+        "date": { "$ref": "../defs.schema.json#/$defs/date" },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "x-error": "is not a sha256 (64 lower-case hexadecimal characters)"
+        }
+      }
+    }
+  }
+}

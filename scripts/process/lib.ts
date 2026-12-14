@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { walk } from '../lib/walk.ts';
+import { parsePrivateTerms, termMatchers as sharedTermMatchers } from '../../src/shared/privacy/private-terms.ts';
 
 export const SITE = 'https://alexanderwebber.com';
 export const REPO = 'alexwebber/alexanderwebber.com';
@@ -233,17 +234,13 @@ export function playwrightCounts(report: { suites?: ReportSuite[] }): string[] {
 
 // --- Private-term search -----------------------------------------------------------------------
 
-/** One term per line; blank lines and `#` comments are skipped. */
-export function parseTerms(text: string): string[] {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line !== '' && !line.startsWith('#'));
-}
+/** One term per line; blank lines and `#` comments are skipped (spec 006 T011: the shared reader's parser, so the three readers agree). */
+export const parseTerms = parsePrivateTerms;
 
 /** A compiled matcher per term: case-insensitive, and not inside a longer word ("Ann" misses "Annual"). */
 export function termMatchers(terms: string[]): RegExp[] {
-  return terms.map((term) => new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu'));
+  // The shared matchers are global (for findPrivateTerms); pr-ready tests one line at a time.
+  return sharedTermMatchers(terms).map((re) => new RegExp(re.source, 'iu'));
 }
 
 /** Masks a term for output: its first letter and length only, so a log never carries it. */

@@ -1,0 +1,27 @@
+# A list with no items.
+title: "Alexander Webber: lorem ipsum"
+description: "Lorem ipsum dolor sit amet, consectetur adipiscing."
+share_alt: "Alexander Webber: lorem ipsum dolor."
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Lorem
+  link_label: Lorem ipsum dolor
+writing:
+  heading: Ipsum
+  link_label: Dolor sit amet
+building:
+  title: Lorem ipsum
+  items:
+    - id: site
+      text: "Lorem ipsum dolor sit amet."
+      link: /running/
+    - id: factory
+      text: "Consectetur adipiscing elit."
+coming:
+  title: Dolor sit
+  items: []
+approved:
+  date: 2026-12-20
+  sha256: "0000000000000000000000000000000000000000000000000000000000000000"

@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import running from './src/sections/running/integration.ts';
 import cv, { sitemapFilter as cvSitemapFilter } from './src/sections/cv/integration.ts';
 import writing from './src/sections/writing/integration.ts';
+import home from './src/home/integration.ts';
 
 // SHELL_PREVIEW=1 adds test-only pages over synthetic data, for the browser and axe checks:
 // /shell-preview/, the shared shell's components (tests/a11y/shell.spec.ts), and /race-preview/,
@@ -53,12 +54,14 @@ const shellPreview = {
 // unlisted, the sitemap leaves out /cv/ and its PDFs (src/sections/cv/unlisted.ts; FR-004). Then
 // Writing (spec 005), which adds nothing until data/writing/section.yaml exists; its build hook
 // checks every Writing file, and refuses a brief whose take is still the agent's, before dist/ is
-// emptied.
+// emptied. Then the home page (spec 006), whose build hook does nothing while the CV is unlisted;
+// once listed it refuses unapproved home text, job-seeking phrases, private terms and links to pages
+// the build won't publish, before dist/ is emptied.
 export default defineConfig({
   output: 'static',
   site: 'https://alexanderwebber.com',
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: cvSitemapFilter() }), running(), cv(), writing(), ...(process.env.SHELL_PREVIEW === '1' ? [shellPreview] : [])],
+  integrations: [sitemap({ filter: cvSitemapFilter() }), running(), cv(), writing(), home(), ...(process.env.SHELL_PREVIEW === '1' ? [shellPreview] : [])],
   // The CV's fonts (spec 004 research.md R5, R17), self-hosted from the @fontsource packages through
   // the Fonts API's local provider, latin only: Space Grotesk 700 for the name and headings, Inter
   // Tight 400 and 600 for text. Astro generates fallback faces with matched metrics from the last

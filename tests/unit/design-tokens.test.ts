@@ -45,6 +45,7 @@ function contrast(a: string, b: string): number {
 
 const shared = modes(read('src/shared/design/tokens.css'));
 const running = modes(read('src/sections/running/styles/theme.css'));
+const professional = modes(read('src/shared/design/professional.css'));
 const cv = modes(read('src/sections/cv/styles/cv.css'));
 
 const themes: [string, Tokens][] = [
@@ -52,8 +53,12 @@ const themes: [string, Tokens][] = [
   ['shared dark', { ...shared.light, ...shared.dark }],
   ['running light', { ...shared.light, ...running.light }],
   ['running dark', { ...shared.light, ...shared.dark, ...running.light, ...running.dark }],
-  ['cv light', { ...shared.light, ...cv.light }],
-  ['cv dark', { ...shared.light, ...shared.dark, ...cv.light, ...cv.dark }],
+  // The professional theme (spec 006 T006, T007): the CV's, Writing's and the home page's base tokens.
+  ['professional light', { ...shared.light, ...professional.light }],
+  ['professional dark', { ...shared.light, ...shared.dark, ...professional.light, ...professional.dark }],
+  // The CV's page carries both classes: the professional tokens, then its own.
+  ['cv light', { ...shared.light, ...professional.light, ...cv.light }],
+  ['cv dark', { ...shared.light, ...shared.dark, ...professional.light, ...professional.dark, ...cv.light, ...cv.dark }],
 ];
 
 const BACKGROUNDS = ['--color-page', '--color-surface'];
@@ -101,12 +106,26 @@ describe('token files', () => {
     }
   });
 
-  it('the CV theme overrides only shared tokens, besides its own --cv- ones, and gives every dark one a light value', () => {
-    for (const name of [...Object.keys(cv.light), ...Object.keys(cv.dark)]) {
-      if (!name.startsWith('--cv-')) expect(shared.light, name).toHaveProperty([name]);
+  it('the professional theme overrides only shared tokens, besides its display font, and gives every dark one a light value', () => {
+    for (const name of [...Object.keys(professional.light), ...Object.keys(professional.dark)]) {
+      if (name !== '--font-display') expect(shared.light, name).toHaveProperty([name]);
     }
+    for (const name of Object.keys(professional.dark)) expect(professional.light, name).toHaveProperty([name]);
+    expect(Object.keys(professional.light).filter((n) => n.startsWith('--color-'))).toHaveLength(10);
+    expect(professional.light['--font-sans']).toBe('var(--font-cv-text, system-ui, sans-serif)');
+    expect(professional.light['--font-display']).toBe('var(--font-cv-display, var(--font-sans))');
+    expect(professional.light['--weight-bold']).toBe('600');
+  });
+
+  it("the CV theme holds only its own --cv- tokens (the base ones are the professional theme's), and gives every dark one a light value", () => {
+    for (const name of [...Object.keys(cv.light), ...Object.keys(cv.dark)]) expect(name).toMatch(/^--cv-/);
     for (const name of Object.keys(cv.dark)) expect(cv.light, name).toHaveProperty([name]);
     expect(Object.keys(cv.light)).toEqual(expect.arrayContaining(LANES));
+  });
+
+  it("Writing's stylesheet declares no tokens of its own: its look is the professional theme", () => {
+    const writing = read('src/sections/writing/styles/writing.css');
+    expect(writing).not.toMatch(/^\s*--[\w-]+\s*:/m);
   });
 
   it('every dark token also has a light value', () => {

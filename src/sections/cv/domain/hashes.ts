@@ -12,7 +12,12 @@
 // - A Download hashes {kind, file, title, bytes}, where bytes is the sha256 (64 lower-case hex) of
 //   the PDF's bytes, so a PDF swapped under the same name needs a fresh approval.
 // - Values are hashed as YAML 1.2 parsed them, so line endings and comments in a file don't count.
-import { createHash } from 'node:crypto';
+//
+// canonicalJson and sha256Hex live in src/shared/format/canonical-json.ts since spec 006 (T005), so
+// the home page hashes its text the same way; they're re-exported here unchanged.
+import { canonicalJson, sha256Hex } from '../../../shared/format/canonical-json.ts';
+
+export { canonicalJson, sha256Hex };
 
 export type CvKind = 'page' | 'block' | 'theme' | 'thread' | 'role' | 'change' | 'next' | 'download';
 
@@ -26,22 +31,6 @@ export const HASHED_FIELDS: Readonly<Record<CvKind, readonly string[]>> = {
   next: ['id', 'title', 'card'],
   download: ['kind', 'file', 'title'],
 };
-
-/** JSON with keys sorted at every level, no whitespace, strings in NFC. Undefined members are left out. */
-export function canonicalJson(value: unknown): string {
-  if (typeof value === 'string') return JSON.stringify(value.normalize('NFC'));
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value !== null && typeof value === 'object') {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => [k.normalize('NFC'), v] as const);
-    entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
-
-export const sha256Hex = (data: string | Uint8Array): string => createHash('sha256').update(data).digest('hex');
 
 /** The item's hashed fields as hashed, for tests and the import's re-check. */
 export function hashedFields(kind: CvKind, item: unknown, pdfBytes?: Uint8Array): Record<string, unknown> {

@@ -12,6 +12,7 @@ import Base from '../../../shared/layout/Base.astro';
 import { ogPath } from '../../../shared/og/render.ts';
 import type { CvView } from '../data/cv.ts';
 import CvBlocks from './CvBlocks.astro';
+import '../../../shared/design/professional.css';
 import '../styles/cv.css';
 
 interface Props {
@@ -26,7 +27,7 @@ const { cv, downloadBase = '/cv/', image = ogPath('/cv/') } = Astro.props;
 const imageAlt = `${cv.page.title}, above a strip of changes for each theme of the career on one time scale.`;
 ---
 
-<Base title={cv.page.title} description={cv.page.description} image={image} imageAlt={imageAlt} theme="theme-cv">
+<Base title={cv.page.title} description={cv.page.description} image={image} imageAlt={imageAlt} theme="theme-professional theme-cv">
   <Fragment slot="head">
     <Font cssVariable="--font-cv-display" preload />
     <Font cssVariable="--font-cv-text" />
