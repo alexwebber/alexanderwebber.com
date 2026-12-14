@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { OG_HEIGHT, OG_WIDTH, cardTree, ogEndpoint, ogPath, renderOgPng } from '../../src/shared/og/render.ts';
+import { OG_HEIGHT, OG_WIDTH, PROFESSIONAL_OG_COLOURS, cardTree, ogEndpoint, ogPath, renderOgPng } from '../../src/shared/og/render.ts';
+import { homeCard, homeCardEndpoint } from '../../src/home/card.ts';
+import { PREVIEW_STATES as HOME_PREVIEW_STATES, previewHome } from '../fixtures/home-preview/store.ts';
 import { RUNNING_OG_COLOURS } from '../../src/sections/running/og/colours.ts';
 import { storyCard } from '../../src/sections/running/og/story.png.ts';
 import { lorem } from '../helpers/journey.ts';
@@ -184,5 +186,59 @@ describe('Writing share images', () => {
 
   it('refuses to build with no Writing, saying where', async () => {
     await expect(writingOgEndpoint(() => undefined, '/og/writing.png')({} as never)).rejects.toThrow(/^\/og\/writing\.png was built with no Writing/);
+  });
+});
+
+// The new home page's card (spec 006 T026; research.md R9; contracts/routes.md *The new card*): the
+// shared card with the display face and the professional colours, the name and the CV's headline only.
+describe("the home page's share image", () => {
+  const hero = { name: 'Ada Example', headline: 'A made-up headline for a made-up person' };
+
+  /** The style of the node whose only child is `text`. */
+  const styleOf = (node: unknown, text: string): Record<string, unknown> | undefined => {
+    if (typeof node === 'string') return undefined;
+    const { style, children } = (node as { props: { style?: Record<string, unknown>; children?: unknown } }).props;
+    if (children === text) return style;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = child === undefined ? undefined : styleOf(child, text);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  it('draws the title in the display face only when asked, so every other card is unchanged', () => {
+    expect(styleOf(cardTree({ title: 'Made-up title' }), 'Made-up title')).not.toHaveProperty('fontFamily');
+    expect(styleOf(cardTree({ title: 'Made-up title', font: 'display' }), 'Made-up title')?.fontFamily).toBe('Space Grotesk');
+    expect(styleOf(cardTree({ title: 'T', subtitle: 'Made-up subtitle', font: 'display' }), 'Made-up subtitle')).not.toHaveProperty('fontFamily');
+  });
+
+  it("uses the professional theme's light colours", () => {
+    const css = readFileSync('src/shared/design/professional.css', 'utf8');
+    const light = css.slice(css.indexOf('.theme-professional {'), css.indexOf('@media (prefers-color-scheme: dark)'));
+    const token = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`).exec(light)?.[1];
+    expect(PROFESSIONAL_OG_COLOURS).toEqual({ background: token('color-page'), text: token('color-text'), muted: token('color-text-secondary'), accent: token('color-accent') });
+  });
+
+  it("carries the name and the CV's headline, then the site name, nothing else", () => {
+    const card = homeCard(hero);
+    expect(texts(cardTree(card))).toEqual([hero.name, hero.headline, 'alexanderwebber.com']);
+    expect(card).toMatchObject({ font: 'display', colours: PROFESSIONAL_OG_COLOURS });
+  });
+
+  it.each(HOME_PREVIEW_STATES)("%s: the card is the CV preview's name and headline", (state) => {
+    const { hero: previewHero } = previewHome(state);
+    expect(texts(cardTree(homeCard(previewHero)))).toEqual([previewHero.name, previewHero.headline, 'alexanderwebber.com']);
+  });
+
+  it('renders a 1200 x 630 PNG in the display face, and a different one from the Inter card', async () => {
+    const display = await renderOgPng(homeCard(hero));
+    const meta = await sharp(display).metadata();
+    expect([meta.width, meta.height]).toEqual([OG_WIDTH, OG_HEIGHT]);
+    const inter = await renderOgPng({ ...homeCard(hero), font: undefined } as never);
+    expect(display.equals(inter)).toBe(false);
+  });
+
+  it('refuses to build with no CV', async () => {
+    await expect(homeCardEndpoint(() => undefined)({} as never)).rejects.toThrow(/^\/og\/site\.png: no CV/);
   });
 });

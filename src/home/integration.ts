@@ -1,6 +1,11 @@
-// The home page's Astro integration (specs/006-home-page/contracts/guards.md, routes.md). Slice 1:
-// the build's refusals. Slice 2 (T028) adds the switch that injects `/` and `/og/site.png` from the
-// stub's files while the CV is unlisted and the new page's when it's listed.
+// The home page's Astro integration (specs/006-home-page/contracts/guards.md, routes.md).
+//
+// The switch (T028; decision 8, 14 Dec; research.md R2 as amended): while the config loads, it injects
+// `/` and `/og/site.png` from src/home/routes/: the stub's files (stub.astro, stub-card.ts, today's page
+// and card, moved unchanged) while the CV is unlisted or absent, the new page's (index.astro, card.ts)
+// once data/cv/page.yaml says `listed: true`. An unlisted build never imports the new page, so the
+// stub's HTML and CSS stay byte for byte as they were (Astro ships the styles of every component a page
+// imports, rendered or not).
 //
 // The build's first hook, when the CV is listed, loads data/home/page.yaml (none: the build stops, as
 // the new page can't render without its words), then refuses: job-seeking phrases (FR-018) and private
@@ -16,6 +21,7 @@ import type { AstroIntegration } from 'astro';
 import { findPrivateTerms, NO_LIST, NO_LIST_WARNING, privateTermsRequired, readPrivateTerms } from '../shared/privacy/private-terms.ts';
 import { DataValidationError, type DataIssue } from '../shared/storage/index.ts';
 import { cvHomeSettings } from '../sections/cv/home/settings.ts';
+import { writingHome } from '../sections/writing/home/state.ts';
 import { checkHomeText, HOLDS_PRIVATE_TERM, LOOKING_FOR_WORK, saysLookingForWork } from './guards/job-seeking.ts';
 import { checkLinks, publishedPaths } from './guards/links.ts';
 import { loadHomeText, PAGE_FILE } from './text.ts';
@@ -41,8 +47,9 @@ export function checkHomeBuild(root: string, warn: (message: string) => void, en
   const terms = privateTermsForBuild(env, warn);
   const text = loadHomeText(root);
   if (!text) throw new DataValidationError([{ file: PAGE_FILE, entry: '', field: '', message: NO_TEXT, severity: 'error' }]);
-  // Writing's state is wired in by T039 (writingHome().live); until then a /writing/ link is refused.
-  const issues: DataIssue[] = [...checkHomeText(text, terms), ...checkLinks(text, publishedPaths({ listed: cv.listed, writingLive: false }))];
+  // Writing's state (T039): the same writingHome() the page's header and door read, over the same files.
+  const writingLive = writingHome(root).live;
+  const issues: DataIssue[] = [...checkHomeText(text, terms), ...checkLinks(text, publishedPaths({ listed: cv.listed, writingLive }))];
   for (const { field, value } of cv.shareText) {
     const at = { file: 'data/cv/page.yaml', entry: 'the home share image', field, severity: 'error' as const };
     if (saysLookingForWork(value)) issues.push({ ...at, message: LOOKING_FOR_WORK });
@@ -51,10 +58,21 @@ export function checkHomeBuild(root: string, warn: (message: string) => void, en
   if (issues.length > 0) throw new DataValidationError(issues);
 }
 
+/** The entrypoints the switch injects at `/` and `/og/site.png`: the new page's once listed, else the stub's. */
+export function homeRoutes(listed: boolean): { pattern: '/' | '/og/site.png'; entrypoint: string }[] {
+  return [
+    { pattern: '/', entrypoint: listed ? './src/home/routes/index.astro' : './src/home/routes/stub.astro' },
+    { pattern: '/og/site.png', entrypoint: listed ? './src/home/routes/card.ts' : './src/home/routes/stub-card.ts' },
+  ];
+}
+
 export default function home(): AstroIntegration {
   return {
     name: 'alexanderwebber:home',
     hooks: {
+      'astro:config:setup': ({ injectRoute }) => {
+        for (const route of homeRoutes(cvHomeSettings().listed)) injectRoute(route);
+      },
       'astro:build:start': ({ logger }) => {
         checkHomeBuild(process.cwd(), (message) => logger.warn(message));
       },

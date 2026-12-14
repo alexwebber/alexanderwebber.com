@@ -21,7 +21,10 @@ import home from './src/home/integration.ts';
 // and /writing-preview/<state>/, Writing's list, /writing-preview/<state>/agentic-perspectives/ and each
 // brief beneath it, and /writing-preview/<state>/feed.xml, over made-up files in
 // tests/fixtures/writing-preview/ (tests/e2e/writing.spec.ts, tests/a11y/writing.spec.ts), with every
-// share image at /og/writing-preview-<state>[...].png. Deploy builds never set it.
+// share image at /og/writing-preview-<state>[...].png, and /home-preview/<state>/, the new home page over
+// a made-up CV, Running tree, Writing and home text per state in tests/fixtures/home-preview/
+// (tests/e2e/home.spec.ts, tests/a11y/home.spec.ts), with its share image at /og/home-preview-<state>.png.
+// Deploy builds never set it.
 /** @type {import('astro').AstroIntegration} */
 const shellPreview = {
   name: 'alexanderwebber:shell-preview',
@@ -45,6 +48,8 @@ const shellPreview = {
       injectRoute({ pattern: '/writing-preview/[state]/agentic-perspectives/[date]', entrypoint: `${writing}/brief.astro` });
       injectRoute({ pattern: '/writing-preview/[state]/feed.xml', entrypoint: `${writing}/feed.xml.ts` });
       injectRoute({ pattern: '/og/writing-preview-[image].png', entrypoint: `${writing}/og.ts` });
+      injectRoute({ pattern: '/home-preview/[state]', entrypoint: './tests/fixtures/home-preview/[state].astro' });
+      injectRoute({ pattern: '/og/home-preview-[state].png', entrypoint: './tests/fixtures/home-preview/og.ts' });
     },
   },
 };
@@ -54,9 +59,10 @@ const shellPreview = {
 // unlisted, the sitemap leaves out /cv/ and its PDFs (src/sections/cv/unlisted.ts; FR-004). Then
 // Writing (spec 005), which adds nothing until data/writing/section.yaml exists; its build hook
 // checks every Writing file, and refuses a brief whose take is still the agent's, before dist/ is
-// emptied. Then the home page (spec 006), whose build hook does nothing while the CV is unlisted;
-// once listed it refuses unapproved home text, job-seeking phrases, private terms and links to pages
-// the build won't publish, before dist/ is emptied.
+// emptied. Then the home page (spec 006), which injects `/` and `/og/site.png`: the stub's while the CV
+// is unlisted, the new page's once it's listed (src/home/integration.ts). Its build hook does nothing
+// while the CV is unlisted; once listed it refuses unapproved home text, job-seeking phrases, private
+// terms and links to pages the build won't publish, before dist/ is emptied.
 export default defineConfig({
   output: 'static',
   site: 'https://alexanderwebber.com',

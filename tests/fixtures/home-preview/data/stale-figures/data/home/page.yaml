@@ -1,0 +1,32 @@
+title: Aliqua minim amet tempor
+description: Consectetur amet sit nostrud magna ullamco quis lorem consectetur ex minim labore.
+share_alt: Ullamco sit aliqua enim incididunt do eiusmod aliquip labore.
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Ut ad
+  link_label: Lorem sit commodo
+writing:
+  heading: Minim ad
+  link_label: Sed sit nisi
+building:
+  title: Aliquip ad do
+  items:
+    - id: site
+      text: Eiusmod minim sed enim lorem aliquip incididunt.
+      link: /running/
+    - id: factory
+      text: Ea amet quis commodo aliquip nisi consequat.
+coming:
+  title: Dolore sit
+  items:
+    - id: writing
+      text: Sit ad quis sed quis amet.
+      until: writing-live
+    - id: race
+      text: Nostrud sit amet minim lorem sit.
+      until: 2027-04-04
+approved:
+  date: 2026-11-01
+  sha256: a1dd121ed1fb908796863270d83279f57bade5bc286a928ba7cc75e1311bc10a

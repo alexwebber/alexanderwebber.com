@@ -23,7 +23,7 @@ export function checkLinks(text: HomeText, published: (path: string) => boolean)
 export interface Published {
   /** The CV is listed (Page.listed), so /cv/ is a page visitors may be sent to. */
   listed: boolean;
-  /** Writing has a published piece (spec 005; writingHome().live, wired in T039; false until then). */
+  /** Writing has a published piece (spec 005; writingHome().live, read by the home integration). */
   writingLive: boolean;
 }
 

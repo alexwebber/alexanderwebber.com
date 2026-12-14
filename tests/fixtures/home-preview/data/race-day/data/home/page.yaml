@@ -1,0 +1,32 @@
+title: Veniam et ad sit
+description: Do commodo ipsum dolore aliquip eiusmod consectetur labore laboris dolor exercitation ad.
+share_alt: Ex et dolore tempor adipiscing do ullamco do dolor.
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Magna commodo
+  link_label: Amet et ex
+writing:
+  heading: Exercitation labore
+  link_label: Incididunt ea ullamco
+building:
+  title: Consequat labore exercitation
+  items:
+    - id: site
+      text: Labore et adipiscing tempor incididunt aliquip nisi.
+      link: /running/
+    - id: factory
+      text: Ipsum commodo minim nostrud quis nisi et.
+coming:
+  title: Ad ea
+  items:
+    - id: writing
+      text: Elit labore minim lorem magna amet.
+      until: writing-live
+    - id: race
+      text: Nisi ea ad ut incididunt sit.
+      until: 2026-11-10
+approved:
+  date: 2026-11-01
+  sha256: 9472ac8e49a0b79b6092b4391e9528fdeae08ba2643e1495e4e9affcabaa3066

@@ -1,0 +1,32 @@
+title: Dolore do nisi do
+description: Sit ullamco do veniam consectetur sed laboris incididunt magna ad exercitation adipiscing.
+share_alt: Nostrud do sed ipsum dolore exercitation labore exercitation eiusmod.
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Tempor ullamco
+  link_label: Commodo do amet
+writing:
+  heading: Enim ullamco
+  link_label: Adipiscing do aliqua
+building:
+  title: Laboris ullamco consequat
+  items:
+    - id: site
+      text: Sed laboris labore magna veniam tempor lorem.
+      link: /running/
+    - id: factory
+      text: Aliquip eiusmod ut ex consequat eiusmod sit.
+coming:
+  title: Labore do
+  items:
+    - id: writing
+      text: Ipsum ullamco ut adipiscing tempor dolor.
+      until: writing-live
+    - id: race
+      text: Veniam do nisi enim veniam enim.
+      until: 2027-04-04
+approved:
+  date: 2026-11-01
+  sha256: 1705e8d697a916145566d67df18f6a89e454ff13e56d5d66864ad4a2af1be6c0

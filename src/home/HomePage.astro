@@ -1,0 +1,134 @@
+---
+// The new home page (spec 006 T025, T034, T037, T042; contracts/routes.md *The new page*), served at `/`
+// once the CV is listed (src/home/routes/index.astro) and meanwhile only in SHELL_PREVIEW=1 previews
+// (tests/fixtures/home-preview/). In order: the shared header with the site's menu, the hero, the doors
+// (Running's, then Writing's while it is live), the two lists, and the shared footer.
+//
+// Everything comes in as props, so the route and each preview render the same page over their own
+// data: the CV's hero (homeHero()), the approved text (loadHomeText()), Writing's state
+// (writingHome()), a Running store, the build day and time, and the photo when there is one.
+//
+// - The menu ("Site"): "CV" while the CV is listed, "Running", and "Writing" while Writing is live, the
+//   sections' own names (FR-004). Base keeps the site name before it, as on every page (owner decision
+//   2, to confirm in slice 2's PR).
+// - Running's door is Running's own component, full width while Writing isn't live; from 48rem the
+//   two doors sit side by side.
+// - Writing's door: the approved heading, Writing's own one-line description (WRITING_LINE, never a
+//   copy: owner decision 5) and the approved link label.
+// - No script beyond Nav's inline one (FR-023, owner decision 7).
+import type { ImageMetadata } from 'astro';
+import { Font } from 'astro:assets';
+import Base from '../shared/layout/Base.astro';
+import Nav, { type NavItem } from '../shared/layout/Nav.astro';
+import type { HomeHero } from '../sections/cv/home/hero.ts';
+import RunningDoor, { type Props as RunningDoorProps } from '../sections/running/home/RunningDoor.astro';
+import type { WritingHome } from '../sections/writing/home/state.ts';
+import Hero from './Hero.astro';
+import Lists from './Lists.astro';
+import type { HomeText } from './text.ts';
+import '../shared/design/professional.css';
+
+export interface Props {
+  hero: HomeHero;
+  text: HomeText;
+  writing: WritingHome;
+  /** Running's store: the real one at `/`, a made-up one in previews and tests. */
+  running?: RunningDoorProps['store'];
+  /** The build day, YYYY-MM-DD in Europe/London. */
+  today: string;
+  /** The build time (the stale notice). */
+  now: Date;
+  photo?: { image: ImageMetadata; alt: string } | undefined;
+  /** The share image's path: /og/site.png at `/`, the state's own in a preview. */
+  image?: string;
+}
+
+const { hero, text, writing, running, today, now, photo, image = '/og/site.png' } = Astro.props;
+
+const nav: NavItem[] = [
+  ...(hero.listed ? [{ label: 'CV', href: '/cv/' }] : []),
+  { label: 'Running', href: '/running/' },
+  ...(writing.live ? [{ label: 'Writing', href: writing.href }] : []),
+];
+---
+
+<Base title={text.title} description={text.description} image={image} imageAlt={text.share_alt} theme="theme-professional">
+  <Fragment slot="head">
+    <Font cssVariable="--font-cv-display" preload />
+    <Font cssVariable="--font-cv-text" />
+  </Fragment>
+  <Nav slot="nav" label="Site" items={nav} />
+  <Hero hero={hero} labels={text.hero} photo={photo} />
+  <div class:list={['home-doors', { 'home-doors-two': writing.live }]} data-home-doors>
+    <RunningDoor heading={text.running.heading} linkLabel={text.running.link_label} today={today} now={now} store={running} />
+    {
+      writing.live && (
+        <section class="writing-door" aria-labelledby="home-writing" data-writing-door>
+          <h2 id="home-writing">{text.writing.heading}</h2>
+          <p data-writing-line>{writing.line}</p>
+          <p class="door-more">
+            <a href={writing.href}>{text.writing.link_label}</a>
+          </p>
+        </section>
+      )
+    }
+  </div>
+  <Lists text={text} context={{ today, writingLive: writing.live }} />
+</Base>
+
+<style>
+  .home-doors {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 48rem) {
+    .home-doors-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .home-doors :global(h2) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .writing-door {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-top: 6px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .writing-door h2 {
+    margin: 0 0 var(--space-3);
+  }
+
+  .writing-door p {
+    margin: 0;
+  }
+
+  .writing-door .door-more {
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  .door-more a {
+    display: inline-block;
+    min-height: 1.5rem;
+    font-weight: var(--weight-bold);
+  }
+
+  @media (forced-colors: active) {
+    .writing-door {
+      border-top-color: Highlight;
+    }
+  }
+</style>

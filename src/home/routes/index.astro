@@ -1,0 +1,26 @@
+---
+// `/` once the CV is listed (spec 006 T028; contracts/routes.md): the new home page over the real data,
+// the CV's approved hero, data/home/page.yaml, Writing's state and Running's store, for the build day in
+// Europe/London. Injected by src/home/integration.ts, whose build hook has already refused missing or
+// unapproved text, job-seeking phrases, private terms and links to unpublished pages before dist/ was
+// emptied. While the CV is unlisted `/` is the stub (stub.astro) and this file isn't built.
+import type { ImageMetadata } from 'astro';
+import { homeHero } from '../../sections/cv/home/hero.ts';
+import { writingHome } from '../../sections/writing/home/state.ts';
+import { today as londonToday } from '../../shared/format/dates.ts';
+import HomePage from '../HomePage.astro';
+import { DATA_DIR, loadHomeText } from '../text.ts';
+
+// The approved headshot, once there is one (data/home/<file>.jpg, named by page.yaml's photo.file).
+const photos = import.meta.glob<ImageMetadata>('/data/home/*.jpg', { eager: true, import: 'default' });
+
+const hero = homeHero();
+const text = loadHomeText();
+if (!hero || !text) throw new Error('/: the CV is listed, but the CV or data/home/page.yaml is missing');
+const image = text.photo ? photos[`/${DATA_DIR}/${text.photo.file}`] : undefined;
+if (text.photo && !image) throw new Error(`/: ${DATA_DIR}/${text.photo.file} isn't in the build`);
+const photo = text.photo && image ? { image, alt: text.photo.alt } : undefined;
+const now = new Date();
+---
+
+<HomePage hero={hero} text={text} writing={writingHome()} today={londonToday(now)} now={now} photo={photo} />
