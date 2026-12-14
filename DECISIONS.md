@@ -3389,3 +3389,7 @@ end. Add each new decision as a dated entry at the end, as it's made.
   of html and body on all 23 CV and Writing preview pages, light and dark, has the same computed style on both
   builds (36,126 elements, 0 differences, with web fonts blocked on both sides so their timing can't move the
   layout; the `@font-face` rules and preloads are identical).
+- **2026-12-14** — **The `PRIVATE_TERMS` Actions secret is set** (spec 006 T013; the owner's yes of 13 Dec, given
+  again at the session's permission prompt): from `C:\temp\private-terms.txt` (no BOM, 39 terms), confirmed by
+  `gh secret list` (name and date only, 2026-12-14 11:54 UTC). **The rule:** whenever the agent adds a term to the
+  file, it sets the secret again the same way in that session, so CI's list never falls behind the laptop's.
