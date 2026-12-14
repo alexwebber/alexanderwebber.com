@@ -4,7 +4,7 @@
 // pages show for the same data and day (SC-003). In order, each part only when its data exists (SC-008):
 // - the focus race, "Focus race · 4 April 2027" above its name, and the build day's countdown words
 //   (countdownText, without Countdown's script), or Hero's "Finished in 3:18:42" once a result is
-//   recorded;
+//   recorded, unless the campaign's figures already give that time ("Riverside Marathon: 3:18:42");
 // - the focus race's campaign through FundraisingFigures with donateFirst: the total, Donate while the
 //   campaign is open, the bar, the supporters; once finished, the final total and no Donate (FR-012);
 // - the latest run's date, distance and pace, with RunCard's labels and formats (the date only);
@@ -45,6 +45,9 @@ const [{ focus, fundraising, latest }, freshness] = await Promise.all([loadLandi
 const { lastSuccessAt, staleAfterHours } = freshness;
 
 const countdown = focus && focus.state !== 'completed' ? countdownText(focus.days).filter(Boolean).join(' ') : undefined;
+// After the race FundraisingFigures says "Raised £2,340 for …" with the race's time beside it once
+// recorded, so the door doesn't say "Finished in" the same time again just above it.
+const resultInFigures = fundraising !== undefined && fundraising.phase !== 'before_race' && fundraising.result?.time_s !== undefined;
 const runsStale = lastSuccessAt !== undefined && now.getTime() - Date.parse(lastSuccessAt) > staleAfterHours * 3_600_000;
 const figuresStale = fundraising !== undefined && fundraising.phase !== 'finished' && isStale(fundraising.lastReadAt, now, fundraising.staleAfterHours);
 ---
@@ -62,7 +65,7 @@ const figuresStale = fundraising !== undefined && fundraising.phase !== 'finishe
           <p class="door-countdown" data-door-countdown>
             {countdown}
           </p>
-        ) : (
+        ) : resultInFigures ? null : (
           <p class="door-countdown" data-door-result>
             {focus.result?.time_s !== undefined ? (
               <>
@@ -124,6 +127,12 @@ const figuresStale = fundraising !== undefined && fundraising.phase !== 'finishe
     border-radius: var(--radius);
     background: var(--color-surface);
     color: var(--color-text);
+  }
+
+  /* Alone, the door spans the page on a desktop: its parts keep a readable width (Donate and the
+     latest run's three figures spread across 1,000 px otherwise). */
+  .running-door > * {
+    max-width: 32rem;
   }
 
   h2 {

@@ -145,7 +145,7 @@ const DOORS: Record<PreviewState, DoorExpectation> = {
   'stale-figures': { ...FULL, stale: true },
   'race-day': { ...FULL, race: 'Autumn Marathon', countdown: 'Race day', donate: 'https://www.justgiving.com/page/example-autumn-2026' },
   'after-race': { ...FULL, race: 'Riverside Marathon', countdown: 'Result coming soon', lead: 'Raised £1,800 for Example hospice', donate: 'https://www.justgiving.com/page/example-riverside-2026', meter: '90' },
-  finished: { ...FULL, race: 'Riverside Marathon', countdown: undefined, result: 'Finished in 3:18:42', lead: 'Raised £2,340 for Example hospice · Riverside Marathon: 3:18:42', donate: undefined, final: true, meter: '100' },
+  finished: { ...FULL, race: 'Riverside Marathon', countdown: undefined, result: undefined, lead: 'Raised £2,340 for Example hospice · Riverside Marathon: 3:18:42', donate: undefined, final: true, meter: '100' },
   exceeded: { ...FULL, lead: '£2,340 raised of £2,000', meter: '100' },
 };
 

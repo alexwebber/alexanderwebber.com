@@ -12,7 +12,7 @@ import { formatKm } from '../../src/shared/format/units.ts';
 import { loadFundraising } from '../../src/sections/running/data/fundraising.ts';
 import { loadLanding } from '../../src/sections/running/data/landing.ts';
 import { buildFreshness, runningStore } from '../../src/sections/running/data/load.ts';
-import type { Campaign, CampaignFigures, RefreshRecord, Run, RunningStore, SectionSettings, UpcomingRace } from '../../src/sections/running/data/store/index.ts';
+import type { Campaign, CampaignFigures, OwnerData, RefreshRecord, Run, RunningStore, SectionSettings, UpcomingRace } from '../../src/sections/running/data/store/index.ts';
 import { poundsText, supportersText } from '../../src/sections/running/domain/fundraising.ts';
 import { formatPace } from '../../src/sections/running/domain/pace.ts';
 import { countdownText } from '../../src/sections/running/domain/races.ts';
@@ -54,6 +54,7 @@ interface Fixture {
   refresh?: RefreshRecord | undefined;
   campaigns?: Campaign[];
   figures?: CampaignFigures[];
+  races?: OwnerData['races'];
 }
 
 function store(f: Fixture = {}): RunningStore {
@@ -65,7 +66,7 @@ function store(f: Fixture = {}): RunningStore {
     getHealthSeries: async () => [],
     getRefreshRecord: async () => ('refresh' in f ? f.refresh : REFRESH('2026-10-04T08:00:00Z')),
     getCampaignFigures: async () => f.figures ?? [FIGURES(250, 1000, 3)],
-    getOwner: async () => emptyOwner({ section: 'section' in f ? f.section : SECTION, upcomingRaces: f.upcoming ?? [SEASIDE], campaigns: f.campaigns ?? [CAMPAIGN] }),
+    getOwner: async () => emptyOwner({ section: 'section' in f ? f.section : SECTION, upcomingRaces: f.upcoming ?? [SEASIDE], campaigns: f.campaigns ?? [CAMPAIGN], races: f.races ?? [] }),
   };
 }
 
@@ -185,6 +186,21 @@ describe("Running's door: the campaign's phases and staleness", () => {
 
   it('shows no notice when both are fresh', async () => {
     expect(await door(store())).not.toContain('stale-notice');
+  });
+
+  it('says "Finished in" the recorded time once the race is run, when no campaign gives it', async () => {
+    const run = { ...SEASIDE, date: '2026-09-27', result_ref: 'seaside-2027' };
+    const races = [{ slug: 'seaside-2027', name: 'Seaside Marathon', date: '2026-09-27', distance: 'marathon', official_time: '3:18:42' }] as OwnerData['races'];
+    const html = await door(store({ upcoming: [run], races, figures: [] }));
+    expect(text(html)).toContain('Finished in 3:18:42');
+  });
+
+  it(`leaves "Finished in" out when the campaign's figures already give the time`, async () => {
+    const run = { ...SEASIDE, date: '2026-09-27', result_ref: 'seaside-2027' };
+    const races = [{ slug: 'seaside-2027', name: 'Seaside Marathon', date: '2026-09-27', distance: 'marathon', official_time: '3:18:42' }] as OwnerData['races'];
+    const html = await door(store({ upcoming: [run], races }));
+    expect(html).not.toContain('data-door-result');
+    expect(text(html).match(/3:18:42/g)).toHaveLength(1);
   });
 
   it('says "Race day" on the day and "Result coming soon" after it', async () => {
