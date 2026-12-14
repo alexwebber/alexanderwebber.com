@@ -38,7 +38,7 @@ function everyPage(html: string, view: WritingView, paths: WritingPaths, image: 
   expect(head(html)).toContain(`<link rel="alternate" type="application/rss+xml" title="Writing" href="${feedPath(paths)}">`);
   expect(html, 'no script').not.toMatch(/<script[\s>]/i);
   expect(html).toContain(`<meta property="og:image" content="${SITE}${image}">`);
-  expect(html).toContain('<body class="theme-writing">');
+  expect(html).toContain('<body class="theme-professional theme-writing">');
   // Every <time> says its date in a datetime.
   expect(count(html, /<time\s/)).toBe(count(html, /<time datetime="\d{4}-\d{2}-\d{2}">/));
   // The section's navigation: the list and the intro, named by their titles.

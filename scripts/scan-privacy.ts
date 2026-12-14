@@ -11,6 +11,11 @@
 //   here; their text is read by the CV's validation (slice 5);
 // - phone numbers in Writing's files and built pages (data/writing/, dist/writing/: spec 005's
 //   contracts/gate.md *Privacy scan*), by the CV's rule, since a source's text could carry one;
+// - on the home page (dist/index.html, spec 006 contracts/guards.md): a job-seeking phrase (FR-018),
+//   and any private term (FR-016) from the list src/shared/privacy/private-terms.ts reads (the
+//   PRIVATE_TERMS variable the gate action passes, else C:\temp\private-terms.txt). With no list, a
+//   deploy scan (PRIVATE_TERMS_REQUIRED=1) fails and any other warns. Every finding on the home page
+//   and in data/home/ is redacted, and a term is reported by its number in the list, never itself;
 // - with --provider-ids=<file> (R2 state/run-ids.json, fetched by the gate when it has R2
 //   credentials): any known provider activity ID anywhere.
 //
@@ -27,6 +32,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { findPhone } from '../src/sections/cv/domain/phone.ts';
+import { findLookingForWork } from '../src/home/guards/job-seeking.ts';
+import { findPrivateTerms, NO_LIST, NO_LIST_WARNING, privateTermsRequired, readPrivateTerms } from '../src/shared/privacy/private-terms.ts';
 import { IMAGE, metadataKinds } from './scan-images.ts';
 import { isMain, walk } from './lib/walk.ts';
 
@@ -73,6 +80,19 @@ export const STORY_TEXT = /^(?:data\/running\/owner\/journey\/|data\/running\/ow
 export const CV_TEXT = /^(?:data\/cv\/|dist\/cv\/)/;
 /** Writing's files and built pages (spec 005): a finding here is redacted too, whatever the rule. */
 export const WRITING_TEXT = /^(?:data\/writing\/|dist\/writing\/)/;
+/** The home page's text and built page (spec 006): a finding here is redacted too, whatever the rule. */
+export const HOME_TEXT = /^(?:data\/home\/|dist\/index\.html$)/;
+/** The built home page, which the job-seeking and private-term rules read (contracts/guards.md). */
+const HOME_PAGE = /^dist\/index\.html$/;
+
+/** The first job-seeking phrase in `text` as a match, for the rule below. */
+function firstLookingForWork(text: string): RegExpMatchArray | null {
+  const first = findLookingForWork(text);
+  if (!first) return null;
+  const match = [text.slice(first.index, first.index + first.length)] as RegExpMatchArray;
+  match.index = first.index;
+  return match;
+}
 
 /** The first phone number in `text` as a match, for the rule below. */
 function firstPhone(text: string): RegExpMatchArray | null {
@@ -157,6 +177,12 @@ export const RULES: Rule[] = [
     redact: true,
   },
   {
+    name: 'job-seeking phrase on the home page (FR-018)',
+    pattern: firstLookingForWork,
+    applies: (f) => HOME_PAGE.test(f),
+    redact: true,
+  },
+  {
     name: 'Gift Aid figure on a page',
     pattern: /£\s?\d[\s\S]{0,40}?\bgift aid\b|\bgift aid\b[\s\S]{0,40}?£\s?\d/i,
     applies: inDist,
@@ -168,16 +194,28 @@ function finding(file: string, rule: string, text: string, match: RegExpExecArra
   const before = text.slice(0, match.index);
   const line = before.split('\n').length;
   const column = match.index! - before.lastIndexOf('\n');
-  const excerpt = redact || STORY_TEXT.test(file) || CV_TEXT.test(file) || WRITING_TEXT.test(file) ? `[${match[0].length} chars redacted]` : match[0].replace(/\s+/g, ' ').trim();
+  const excerpt = redact || STORY_TEXT.test(file) || CV_TEXT.test(file) || WRITING_TEXT.test(file) || HOME_TEXT.test(file) ? `[${match[0].length} chars redacted]` : match[0].replace(/\s+/g, ' ').trim();
   return { file, rule, line, column, excerpt };
 }
 
-export function scanText(file: string, text: string, providerIds?: Set<string>): PrivacyFinding[] {
+export interface ScanOptions {
+  /** The private terms (spec 006), checked over the built home page. Never printed: a finding names the term's number. */
+  terms?: readonly string[];
+}
+
+export function scanText(file: string, text: string, providerIds?: Set<string>, { terms }: ScanOptions = {}): PrivacyFinding[] {
   const findings: PrivacyFinding[] = [];
   for (const rule of RULES) {
     if (!rule.applies(file)) continue;
     const match = typeof rule.pattern === 'function' ? rule.pattern(text) : rule.pattern.exec(text);
     if (match) findings.push(finding(file, rule.name, text, match, rule.redact ?? false));
+  }
+  if (terms && terms.length > 0 && HOME_PAGE.test(file)) {
+    for (const hit of findPrivateTerms(text, terms)) {
+      const match = ['x'.repeat(hit.end - hit.start)] as RegExpMatchArray;
+      match.index = hit.start;
+      findings.push(finding(file, `private term ${hit.term + 1} on the home page (FR-016)`, text, match, true));
+    }
   }
   if (providerIds && providerIds.size > 0) {
     for (const match of text.matchAll(/[A-Za-z]?\d{5,}/g)) {
@@ -196,11 +234,11 @@ export function loadProviderIds(path: string): Set<string> {
   return new Set(Object.keys(map));
 }
 
-export async function scanPrivacy(root: string, providerIds?: Set<string>): Promise<PrivacyFinding[]> {
+export async function scanPrivacy(root: string, providerIds?: Set<string>, options: ScanOptions = {}): Promise<PrivacyFinding[]> {
   const findings: PrivacyFinding[] = [];
   for (const file of [...walk(root, 'data'), ...walk(root, 'dist')]) {
     if (TEXT.test(file)) {
-      findings.push(...scanText(file, readFileSync(resolve(root, file), 'utf8'), providerIds));
+      findings.push(...scanText(file, readFileSync(resolve(root, file), 'utf8'), providerIds, options));
     } else if (inDist(file) && IMAGE.test(file)) {
       const kinds = await metadataKinds(resolve(root, file)).catch(() => ['unreadable']);
       if (kinds.length > 0) findings.push({ file, rule: 'image metadata in the built site', line: 0, column: 0, excerpt: kinds.join(', ') });
@@ -213,12 +251,19 @@ if (isMain(import.meta.url)) {
   const root = resolve(import.meta.dirname, '..');
   const idsArg = process.argv.find((a) => a.startsWith('--provider-ids='))?.slice('--provider-ids='.length);
   const providerIds = idsArg ? loadProviderIds(resolve(idsArg)) : undefined;
-  const findings = await scanPrivacy(root, providerIds);
+  // The private terms (spec 006): required on a deploy scan, a warning otherwise. Never printed.
+  const list = readPrivateTerms();
+  if (!list && privateTermsRequired()) {
+    console.error(`error: ${NO_LIST}`);
+    process.exit(1);
+  }
+  if (!list) console.warn(`warning: ${NO_LIST_WARNING}`);
+  const findings = await scanPrivacy(root, providerIds, { terms: list?.terms });
   for (const f of findings) {
     const at = f.line > 0 ? `${f.file}:${f.line}:${f.column}` : f.file;
     console.error(`error: ${at}: ${f.rule}: ${f.excerpt}`);
   }
-  const scope = providerIds ? `, checked against ${providerIds.size} known provider ID(s)` : '';
+  const scope = `${providerIds ? `, checked against ${providerIds.size} known provider ID(s)` : ''}${list ? `, the home page against ${list.terms.length} private term(s)` : ''}`;
   console.log(`scan-privacy: data/ and dist/: ${findings.length} finding(s)${scope}`);
   if (findings.length > 0) process.exit(1);
 }

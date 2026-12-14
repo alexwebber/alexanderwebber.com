@@ -1,0 +1,33 @@
+# A 61-character title.
+title: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+description: "Lorem ipsum dolor sit amet, consectetur adipiscing."
+share_alt: "Alexander Webber: lorem ipsum dolor."
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Lorem
+  link_label: Lorem ipsum dolor
+writing:
+  heading: Ipsum
+  link_label: Dolor sit amet
+building:
+  title: Lorem ipsum
+  items:
+    - id: site
+      text: "Lorem ipsum dolor sit amet."
+      link: /running/
+    - id: factory
+      text: "Consectetur adipiscing elit."
+coming:
+  title: Dolor sit
+  items:
+    - id: writing
+      text: "Sed do eiusmod tempor."
+      until: writing-live
+    - id: race
+      text: "Incididunt ut labore, 4 April 2027."
+      until: 2027-04-04
+approved:
+  date: 2026-12-20
+  sha256: "0000000000000000000000000000000000000000000000000000000000000000"

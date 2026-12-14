@@ -3359,3 +3359,37 @@ end. Add each new decision as a dated entry at the end, as it's made.
   spec's approval record matched to data-model.md (one date and hash for the set). Checked and kept: the panel's
   one "Last updated" date (owner, 13 Dec) meets Principle V's "show when its data was last updated", because the
   fundraising figures are fetched in the same Refresh run as the runs and the stale notice covers both.
+- **2026-12-14** — **#197 live** (spec 006's tasks): its checks green, no boxes; `main`'s Gate and deploy green
+  ([run](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49259490896)); `/` and `/running/`
+  answer 200. Tasks change nothing a visitor sees.
+- **2026-12-14** — **Spec 006 slice 1, files and checks: technical choices made while building it.**
+  - **The CV reaches the home integration through a home entry of its own**, `src/sections/cv/home/settings.ts`
+    (the listed switch, through `cvSettings()`, and the share image's words, the name and headline). T020 named
+    `cvSettings()` in `src/sections/cv/unlisted.ts`, which T001's boundary rule refuses from `src/home/`.
+  - **Links are the build's to refuse, not validate-data's** (T017 lists the text's rules, the phrases and the
+    terms): which pages a build publishes is the build's to say. The build publishes, for the lists' links, `/`
+    and Running's pages always, `/cv/` while listed and `/writing/` while Writing is live (false until T039 wires
+    `writingHome()`); anything else is refused, and `check-links` then proves each link resolves.
+  - **The display font variable is `--font-display`**, in the professional theme, replacing the CV's
+    `--cv-display` and Writing's `--writing-display`; the font variables keep the CV's names. Writing's
+    stylesheet now declares no tokens of its own.
+  - **`FundraisingUpdated` keeps its own notice**: its sentence differs (figures read from JustGiving), so only
+    `LastUpdated` uses `StaleNotice`.
+  - **scan-privacy's private-term rule reads the built home page only** (contracts/guards.md), and a deploy scan
+    with no list fails, as the build does: from this PR's merge, `main`'s deploys need the `PRIVATE_TERMS`
+    secret. The home page's findings, like the CV's and Writing's, are redacted.
+  - **Hashes in YAML examples are quoted**: the contract's all-zero example parsed as the number 0 under YAML 1.2
+    and failed the schema; the example and fixtures now quote it.
+- **2026-12-14** — **Spec 006 slice 1: what a reader sees is unchanged (T008, T009).** Deploy build against
+  `main`: Running's 238 pages byte-identical (`StaleNotice` puts LastUpdated's scoped-style attribute back on each
+  element it took over); `/cv/` differs by its body's second class and its stylesheet's name, the same file with
+  the professional tokens moved to its top. Preview builds (`SHELL_PREVIEW=1`, the CV and Writing built together):
+  the professional theme becomes a small shared stylesheet, which Vite inlines (under its 4 KB limit), and
+  Writing's lighter stylesheet is now inlined too, so Writing's pages lose one render-blocking file. Every element
+  of html and body on all 23 CV and Writing preview pages, light and dark, has the same computed style on both
+  builds (36,126 elements, 0 differences, with web fonts blocked on both sides so their timing can't move the
+  layout; the `@font-face` rules and preloads are identical).
+- **2026-12-14** — **The `PRIVATE_TERMS` Actions secret is set** (spec 006 T013; the owner's yes of 13 Dec, given
+  again at the session's permission prompt): from `C:\temp\private-terms.txt` (no BOM, 39 terms), confirmed by
+  `gh secret list` (name and date only, 2026-12-14 11:54 UTC). **The rule:** whenever the agent adds a term to the
+  file, it sets the secret again the same way in that session, so CI's list never falls behind the laptop's.

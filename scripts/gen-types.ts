@@ -1,6 +1,7 @@
 // Generates TypeScript types from schemas/** into each section's store (T034): Running's go to
 // src/sections/running/data/store/generated/, the CV's to src/sections/cv/data/store/generated/,
-// Writing's (spec 005) to src/sections/writing/data/store/generated/.
+// Writing's (spec 005) to src/sections/writing/data/store/generated/, the home page's (spec 006) to
+// src/home/generated/.
 // Runs as the prebuild and pretest hooks, so the types never drift from the schemas.
 //
 // A definition one schema references in another file (the CV's shared approval block) is declared
@@ -12,12 +13,14 @@ import { compile } from 'json-schema-to-typescript';
 import { RUNNING_SCHEMAS } from '../src/sections/running/data/store/schemas.ts';
 import { CV_SCHEMAS } from '../src/sections/cv/data/store/schemas.ts';
 import { WRITING_SCHEMAS } from '../src/sections/writing/data/store/schemas.ts';
+import { HOME_SCHEMAS } from '../src/home/schemas.ts';
 
 /** Each section's file schemas and where their types go. */
 const SECTIONS: { schemas: readonly string[]; outDir: string }[] = [
   { schemas: RUNNING_SCHEMAS, outDir: 'src/sections/running/data/store/generated' },
   { schemas: CV_SCHEMAS, outDir: 'src/sections/cv/data/store/generated' },
   { schemas: WRITING_SCHEMAS, outDir: 'src/sections/writing/data/store/generated' },
+  { schemas: HOME_SCHEMAS, outDir: 'src/home/generated' },
 ];
 
 const root = resolve(import.meta.dirname, '..');

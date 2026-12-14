@@ -11,6 +11,7 @@ import Prose from './Prose.astro';
 import WritingHead from './WritingHead.astro';
 import WritingNav from './WritingNav.astro';
 import { pageTitle } from './titles.ts';
+import '../../../shared/design/professional.css';
 import '../styles/writing.css';
 
 interface Props {
@@ -22,7 +23,7 @@ const { view, paths = WRITING_PATHS } = Astro.props;
 const { section, strand, entries, latest } = view;
 ---
 
-<Base title={pageTitle(section.title)} description={section.description} image={listImage(paths)} imageAlt={section.title} theme="theme-writing">
+<Base title={pageTitle(section.title)} description={section.description} image={listImage(paths)} imageAlt={section.title} theme="theme-professional theme-writing">
   <Fragment slot="head"><WritingHead paths={paths} /></Fragment>
   <WritingNav slot="nav" view={view} paths={paths} current="list" />
   <div class="writing writing-home">

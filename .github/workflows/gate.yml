@@ -33,6 +33,8 @@ jobs:
           r2-bucket: ${{ secrets.R2_BUCKET }}
           # Pushes to main deploy this build: take freshness from the live site (DECISIONS.md 2026-11-29).
           live-freshness: ${{ github.event_name == 'push' }}
+          # The private terms (spec 006): the build's and the privacy scan's, never printed. A deploy build fails without them.
+          private-terms: ${{ secrets.PRIVATE_TERMS }}
 
       - name: Keep the gated build for deploy
         if: github.event_name == 'push'

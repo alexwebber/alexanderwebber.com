@@ -1,0 +1,39 @@
+# The contract's made-up example with a photo, a site-root link and five items in one list.
+title: "Alexander Webber: lorem ipsum"
+description: "Lorem ipsum dolor sit amet, consectetur adipiscing."
+share_alt: "Alexander Webber: lorem ipsum dolor."
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Lorem
+  link_label: Lorem ipsum dolor
+writing:
+  heading: Ipsum
+  link_label: Dolor sit amet
+building:
+  title: Lorem ipsum
+  items:
+    - id: one
+      text: "Lorem ipsum dolor sit amet."
+      link: /
+    - id: two
+      text: "Consectetur adipiscing elit."
+      link: /running/races/
+    - id: three
+      text: "Sed do eiusmod tempor."
+    - id: four
+      text: "Incididunt ut labore."
+    - id: five
+      text: "Et dolore magna aliqua."
+coming:
+  title: Dolor sit
+  items:
+    - id: race
+      text: "Ut enim ad minim veniam."
+photo:
+  file: headshot.jpg
+  alt: "Lorem ipsum dolor sit amet, smiling."
+approved:
+  date: 2026-12-20
+  sha256: "0000000000000000000000000000000000000000000000000000000000000000"

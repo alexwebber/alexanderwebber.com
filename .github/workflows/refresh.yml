@@ -331,6 +331,8 @@ jobs:
           r2-bucket: ${{ secrets.R2_BUCKET }}
           # The deploy job ships this build: take freshness from the live site (DECISIONS.md 2026-11-29).
           live-freshness: 'true'
+          # The private terms (spec 006): the build's and the privacy scan's, never printed. A deploy build fails without them.
+          private-terms: ${{ secrets.PRIVATE_TERMS }}
 
       # Only reached when the gate passed. Any change outside the published tree (a generated file
       # that isn't gitignored, a tool rewriting owner data) fails the run before anything is kept.

@@ -54,6 +54,14 @@ are in [contracts/data-files.md](../specs/001-running-section/contracts/data-fil
     items, the take (`by: owner` to build), the optional *What I'm trying* and corrections, and the
     manifest of cited sources.
   Fixtures in `fixtures/writing/{section,strand,sources,brief}/`, one invalid file per rule.
+- `home/page.schema.json`: the home page's own words, `data/home/page.yaml` ([spec 006's contract](../specs/006-home-page/contracts/home-text.md)):
+  the title, description and share text, the hero's two link labels, the Running and Writing doors'
+  heading and link label, the *What I'm building* and *What's coming* lists (one to five items, each
+  with an id, one line of plain text, an optional link to a page of this site and an optional `until`),
+  an optional photo and the owner's `approved` block (`date`, `sha256`), written by
+  `scripts/approve-story.ts --home` over every other field (and the photo's bytes). The rules across
+  fields (unique ids, the hash, the photo file, job-seeking phrases, private terms, links to published
+  pages) are `src/home/text.ts`'s and `src/home/guards/`'s. Fixtures in `fixtures/home/page/`.
 - `defs.schema.json`: shared building blocks (dates, run IDs, owner times and distances), used
   through `$ref: ../defs.schema.json#/$defs/...`.
 - `distances.json`: each named race distance in metres, the one table for both languages

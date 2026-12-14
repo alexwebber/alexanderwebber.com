@@ -314,3 +314,46 @@ describe('scan-privacy: phone numbers in Writing (spec 005)', () => {
     ]);
   });
 });
+
+describe('scan-privacy: the home page (spec 006)', () => {
+  const TERM = 'Vexmoril';
+
+  it('finds a job-seeking phrase on the built home page, redacted, and nowhere else', () => {
+    expect(scanText('dist/index.html', '<h1>Lorem</h1>\n<p>Lorem, open to work.</p>\n')).toEqual([
+      { file: 'dist/index.html', rule: 'job-seeking phrase on the home page (FR-018)', line: 2, column: 11, excerpt: '[12 chars redacted]' },
+    ]);
+    expect(scanText('dist/running/index.html', '<p>Lorem, open to work.</p>')).toEqual([]);
+  });
+
+  it('finds every private term on the built home page by number, never the term', () => {
+    const findings = scanText('dist/index.html', `<p>${TERM}</p>\n<p>lorem ${TERM.toLowerCase()} and Two Words</p>`, undefined, { terms: ['Two Words', TERM] });
+    expect(findings).toEqual([
+      { file: 'dist/index.html', rule: 'private term 2 on the home page (FR-016)', line: 1, column: 4, excerpt: '[8 chars redacted]' },
+      { file: 'dist/index.html', rule: 'private term 2 on the home page (FR-016)', line: 2, column: 10, excerpt: '[8 chars redacted]' },
+      { file: 'dist/index.html', rule: 'private term 1 on the home page (FR-016)', line: 2, column: 23, excerpt: '[9 chars redacted]' },
+    ]);
+    expect(JSON.stringify(findings)).not.toMatch(new RegExp(TERM, 'i'));
+  });
+
+  it('reads terms on the home page only, and nothing without a list', () => {
+    expect(scanText('dist/running/index.html', `<p>${TERM}</p>`, undefined, { terms: [TERM] })).toEqual([]);
+    expect(scanText('dist/index.html', `<p>${TERM}</p>`)).toEqual([]);
+  });
+
+  it("redacts any other rule's finding in data/home/ and on the home page", () => {
+    for (const file of ['data/home/page.yaml', 'dist/index.html']) {
+      const [finding] = scanText(file, 'title: x\nlatitude: 50.8\n');
+      expect(finding).toMatchObject({ rule: 'coordinates outside race tracks and race pages', excerpt: expect.stringMatching(/^\[\d+ chars redacted\]$/) });
+    }
+  });
+
+  it('scans the built home page in a repo with the terms given', async () => {
+    repo = tempRepo();
+    repo.write('dist/index.html', `<p>Looking for work. ${TERM}.</p>`);
+    const findings = await scanPrivacy(repo.root, undefined, { terms: [TERM] });
+    expect(findings.map((f) => `${f.file}:${f.line}:${f.column} ${f.rule} ${f.excerpt}`)).toEqual([
+      'dist/index.html:1:4 job-seeking phrase on the home page (FR-018) [16 chars redacted]',
+      'dist/index.html:1:22 private term 1 on the home page (FR-016) [8 chars redacted]',
+    ]);
+  });
+});
