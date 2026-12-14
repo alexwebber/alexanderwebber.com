@@ -33,10 +33,12 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   `specs/006-home-page/tasks.md` has four slices: 1 files and checks (the `home` boundary area, the shared
   pieces lifted from the CV and Running, the `PRIVATE_TERMS` secret, the home text's schema, approval and
   refusals), 2 the page in previews, 3 the words (in-chat question rounds, then his phone review), 4 go-live
-  with spec 004's T118. Nothing a visitor sees changes before slice 4. **Slice 1 (files and checks)** is built
-  on `006-home-slice1` (T001–T012, T014–T022; T023 is its PR). Its merge waits on T013: the `PRIVATE_TERMS`
-  secret must be set first, or `main`'s next deploy fails (the gate requires the list on deploy builds). Next:
-  slice 2 (T024–T046), the page in previews; check spec 005's open branches for `src/pages/index.astro` first.
+  with spec 004's T118. Nothing a visitor sees changes before slice 4. **Slice 1** merged (#198, 14 Dec; the
+  `PRIVATE_TERMS` secret is set). **Slice 2 (the page in previews)** is its PR from `006-home-slice2`, with one
+  box: keep the site name in the header on the home page (recommended) or drop it there. If he changes it, make
+  the change on that branch before it merges. After the merge: `/after-merge <pr>`, then slice 3 (T047–T052):
+  the words in in-chat question rounds, then his phone review, dispatched to a `/speckit-implement` subagent
+  for the build steps once the words are approved.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
