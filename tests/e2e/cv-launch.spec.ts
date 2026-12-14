@@ -31,6 +31,7 @@ import { itemSha256 } from '../../src/sections/cv/domain/hashes.ts';
 import { formatDate } from '../../src/shared/format/dates.ts';
 import { formatIssue } from '../../src/shared/storage/errors.ts';
 import { minimalPdf, RULES_CONFIRMED } from '../helpers/cv.ts';
+import { madeUpHomeText, writeHome } from '../helpers/home.ts';
 import { buildFailure, buildSite, builtHtmlFiles, copySite, GATE_STEPS, REPO, runGate, snapshotDist, type GateRun } from '../helpers/scratch-site.ts';
 
 const EXPORT = join(REPO, 'tests/fixtures/cv-export/typical/export.json');
@@ -272,6 +273,9 @@ test('FR-004: unlisted, then listed, by the one setting', async () => {
   const imported = await importCv({ from: join(REPO, 'tests/fixtures/cv-export/unlisted-off/export.json'), rulesChecked: RULES_CONFIRMED, root });
   expect(imported.ok, imported.lines.join('\n')).toBe(true);
   expect(readFileSync(join(root, 'data/cv/page.yaml'), 'utf8')).toMatch(/^listed: true$/m);
+  // A listed build needs the home page's approved words (spec 006 contracts/guards.md), as go-live day
+  // will have them: made-up ones here.
+  writeHome(root, madeUpHomeText());
   await buildSite(root);
   const listed = unlistedState(dist);
   expect(listed).toEqual({ noindex: false, pdfHeader: false, imageHeader: false, inSitemap: true, linking: [] });
