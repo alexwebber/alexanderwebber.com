@@ -1,0 +1,164 @@
+---
+// The home page's hero (spec 006 T025; contracts/routes.md *The new page*; research.md R11, layout B;
+// FR-006 to FR-008): the photo when approved, the name as the page's only <h1>, the CV's headline, then
+// **Read my CV** (primary) and LinkedIn (secondary, only when the CV has an address) straight under the
+// headline, so a phone's first screen holds them (owner decision 1, 13 Dec), then the pitch's
+// paragraphs. The name, headline, pitch and LinkedIn address are the CV's approved words (homeHero());
+// the two labels are the home page's own (page.yaml hero).
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import type { HomeHero } from '../sections/cv/home/hero.ts';
+import type { HomeText } from './text.ts';
+
+export interface Props {
+  hero: HomeHero;
+  labels: HomeText['hero'];
+  /** The approved headshot and its text alternative (page.yaml photo), once there is one. */
+  photo?: { image: ImageMetadata; alt: string } | undefined;
+}
+
+/** The photo's box, in CSS pixels; the image is generated at 1x and 2x of it. */
+const PHOTO_BOX = 160;
+
+const { hero, labels, photo } = Astro.props;
+---
+
+<section class:list={['home-hero', { 'has-photo': photo }]} aria-labelledby="home-name" data-home-hero>
+  {
+    photo && (
+      <Picture
+        class="home-photo"
+        src={photo.image}
+        alt={photo.alt}
+        width={PHOTO_BOX}
+        height={PHOTO_BOX}
+        densities={[1, 2]}
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        loading="eager"
+        decoding="async"
+        data-home-photo
+      />
+    )
+  }
+  <div class="home-hero-text">
+    <h1 id="home-name">{hero.name}</h1>
+    <p class="home-headline" data-home-headline>{hero.headline}</p>
+    <p class="home-links">
+      <a class="home-button home-button-primary" href="/cv/" data-home-cv>{labels.cv_label}</a>
+      {
+        hero.linkedin && (
+          <a class="home-button home-button-secondary" href={hero.linkedin} data-home-linkedin>
+            {labels.linkedin_label}
+          </a>
+        )
+      }
+    </p>
+  </div>
+  <div class="home-pitch" data-home-pitch>
+    {hero.pitch.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+</section>
+
+<style>
+  .home-hero {
+    display: grid;
+    gap: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-7);
+    overflow-wrap: anywhere;
+  }
+
+  .home-photo {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 48rem) {
+    .home-hero.has-photo {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .home-hero.has-photo .home-pitch {
+      grid-column: 1 / -1;
+    }
+
+    .home-photo {
+      width: 10rem;
+      height: 10rem;
+    }
+  }
+
+  h1 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--step-hero);
+    line-height: 1.05;
+  }
+
+  .home-headline {
+    max-width: 40ch;
+    margin: 0 0 var(--space-4);
+    font-size: var(--step-1);
+    color: var(--color-text-secondary);
+  }
+
+  .home-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  /* Buttons: 44px targets; the transparent border is what shows in forced colours. */
+  .home-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-5);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+  }
+
+  .home-button-primary {
+    background: var(--color-accent-strong);
+    color: var(--color-surface);
+  }
+
+  .home-button-primary:hover {
+    background: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .home-button-secondary {
+    border-color: var(--color-accent-strong);
+    color: var(--color-accent-strong);
+  }
+
+  .home-button-secondary:hover {
+    background: var(--color-surface);
+    text-decoration: underline;
+  }
+
+  .home-pitch {
+    max-width: var(--measure);
+  }
+
+  .home-pitch p {
+    margin: 0 0 var(--space-3);
+    font-size: var(--step-0);
+  }
+
+  .home-pitch p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (forced-colors: active) {
+    .home-button {
+      border-color: LinkText;
+    }
+  }
+</style>
