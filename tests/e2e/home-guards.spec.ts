@@ -7,7 +7,7 @@
 //
 // No message may quote the planted words or the made-up term. The real term file is never read here:
 // PRIVATE_TERMS_FILE points at a file that doesn't exist. It prints what it measured, for the PR.
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { stringify } from 'yaml';
@@ -17,6 +17,7 @@ import { NO_LIST, NO_LIST_WARNING } from '../../src/shared/privacy/private-terms
 import { PAGE_FILE } from '../../src/home/text.ts';
 import { approved, madeUpHomeText, writeHome } from '../helpers/home.ts';
 import { buildFailure, buildSite, copySite, snapshotDist } from '../helpers/scratch-site.ts';
+import { writeWriting, writingFiles } from '../helpers/writing.ts';
 
 const PLANTED = 'Quillfenwick';
 const TERM = 'Morrowgate';
@@ -131,7 +132,7 @@ test('a made-up private term in an item, approved', async () => {
   );
 });
 
-test('link: /writing/ with Writing absent: the build refuses it', async () => {
+test('link: /writing/ with Writing absent: the build refuses it (T039: over the real wiring, writingHome())', async () => {
   test.setTimeout(120_000);
   const message = "data/home/page.yaml  building.factory  field link: points at a page this build doesn't publish";
   await drill(
@@ -158,4 +159,34 @@ test('no private-terms list: a deploy build fails', async () => {
   expect(output).toContain(NO_LIST);
   expect(snapshotDist(join(root, 'dist'))).toEqual(before);
   measured.push(`no list on a deploy build: the build stopped ("${NO_LIST}"), dist/ unchanged`);
+});
+
+// T039: the build's link guard and the page read the same Writing state (writingHome()). The drill above
+// is the refusal over the real wiring (no Writing in the copy); here, with a made-up accepted brief
+// planted, the same link builds, and the new page has Writing's door and the header's "Writing". Any real
+// data/writing/ in the copy is set aside and put back, never deleted.
+test('link: /writing/ once Writing is live: the build publishes it, with the door and the menu item', async () => {
+  test.setTimeout(240_000);
+  const writing = join(root, 'data/writing');
+  const aside = join(root, 'data/writing.aside');
+  const had = existsSync(writing);
+  if (had) renameSync(writing, aside);
+  const page = join(root, PAGE_FILE);
+  const original = readFileSync(page, 'utf8');
+  try {
+    writeWriting(root, writingFiles());
+    const text = madeUpHomeText();
+    text.building.items[1]!.link = '/writing/';
+    writeFileSync(page, stringify(approved(text), { lineWidth: 0 }));
+    await buildSite(root, LIST_ENV);
+    const home = readFileSync(join(root, 'dist/index.html'), 'utf8');
+    expect(home).toMatch(/<nav aria-label="Site"[^>]*>[\s\S]*?<a href="\/writing\/"[^>]*>\s*Writing\s*<\/a>/);
+    expect(home).toContain('data-writing-door');
+    expect(home).toMatch(new RegExp(`<li data-home-item="factory"[^>]*><a href="/writing/"[^>]*>${text.building.items[1]!.text.replace('.', '\\.')}</a>`));
+    measured.push('link: /writing/ with a made-up accepted brief: the build published it, with the Writing door and the menu item');
+  } finally {
+    writeFileSync(page, original);
+    rmSync(writing, { recursive: true, force: true });
+    if (had) renameSync(aside, writing);
+  }
 });

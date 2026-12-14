@@ -32,6 +32,10 @@ import { formatDate } from '../../src/shared/format/dates.ts';
 import { formatIssue } from '../../src/shared/storage/errors.ts';
 import { minimalPdf, RULES_CONFIRMED } from '../helpers/cv.ts';
 import { madeUpHomeText, writeHome } from '../helpers/home.ts';
+import { homeCard } from '../../src/home/card.ts';
+import { homeHero } from '../../src/sections/cv/home/hero.ts';
+import { CvStore } from '../../src/sections/cv/data/store/index.ts';
+import { renderOgPng } from '../../src/shared/og/render.ts';
 import { buildFailure, buildSite, builtHtmlFiles, copySite, GATE_STEPS, REPO, runGate, snapshotDist, type GateRun } from '../helpers/scratch-site.ts';
 
 const EXPORT = join(REPO, 'tests/fixtures/cv-export/typical/export.json');
@@ -260,14 +264,25 @@ test('the share image: /og/cv.png is built at 1200 x 630 and the page names it',
 
 // T099 (FR-004): with listed: false (the typical export) the page has noindex, dist/_headers tells
 // search engines not to index the PDFs, the sitemap leaves /cv/ out and no other page links to it; a
-// rebuild with listed: true (unlisted-off's export) reverses the first three. "CV" joins the menus
-// only in the PR that sets listed: true (T118), so no link either way here. Last: it replaces the CV.
+// rebuild with listed: true (unlisted-off's export) reverses the first three.
+// Spec 006 T030 (SC-006; FR-024): the same setting switches `/` and /og/site.png. Unlisted, `/` is
+// today's stub (its heading and line, no professional theme, no menu) and its card, and no page links
+// /cv/ (the byte-for-byte comparison with main is the PR routine's dist/ check); listed, with made-up
+// approved home text, `/` is the new home page, whose header's "CV" and Read my CV are the only links to
+// /cv/ from another page, and /og/site.png is the new card. Last: it replaces the CV.
 test('FR-004: unlisted, then listed, by the one setting', async () => {
   test.setTimeout(240_000);
   const dist = join(root, 'dist');
   const unlisted = unlistedState(dist);
   expect(unlisted).toEqual({ noindex: true, pdfHeader: true, imageHeader: true, inSitemap: false, linking: [] });
   expect(readFileSync(join(root, 'data/cv/page.yaml'), 'utf8')).toMatch(/^listed: false$/m);
+  const stub = readFileSync(join(dist, 'index.html'), 'utf8');
+  expect(stub).toContain('<h1>Alexander Webber</h1>');
+  expect(stub).toMatch(/<a href="\/running\/">Running<\/a>: training, races and the road to Brighton Marathon 2027\./);
+  expect(stub).not.toContain('theme-professional');
+  expect(stub).not.toContain('<nav');
+  const stubCard = readFileSync(join(dist, 'og/site.png'));
+  expect(stubCard.equals(await renderOgPng({ title: 'Alexander Webber', subtitle: 'Running, training and the road to Brighton Marathon 2027.' }))).toBe(true);
 
   rmSync(join(root, 'data/cv'), { recursive: true, force: true });
   const imported = await importCv({ from: join(REPO, 'tests/fixtures/cv-export/unlisted-off/export.json'), rulesChecked: RULES_CONFIRMED, root });
@@ -278,7 +293,20 @@ test('FR-004: unlisted, then listed, by the one setting', async () => {
   writeHome(root, madeUpHomeText());
   await buildSite(root);
   const listed = unlistedState(dist);
-  expect(listed).toEqual({ noindex: false, pdfHeader: false, imageHeader: false, inSitemap: true, linking: [] });
+  expect(listed).toEqual({ noindex: false, pdfHeader: false, imageHeader: false, inSitemap: true, linking: ['index.html'] });
   expect(existsSync(join(dist, '_headers'))).toBe(false);
-  measured.push("unlisted switch: listed false: noindex, the PDFs' and share image's X-Robots-Tag in dist/_headers, out of the sitemap, no page links to /cv/; listed true: none of those (no _headers written), in the sitemap");
+  const home = readFileSync(join(dist, 'index.html'), 'utf8');
+  const text = madeUpHomeText();
+  expect(home).toContain('class="theme-professional"');
+  expect(home).toMatch(/<nav aria-label="Site"[^>]*>[\s\S]*?<a href="\/cv\/"[^>]*>\s*CV\s*<\/a>/);
+  expect(home).toMatch(new RegExp(`<a class="home-button home-button-primary" href="/cv/"[^>]*>${text.hero.cv_label}</a>`));
+  const hero = homeHero(new CvStore(root))!;
+  expect(home).toContain(`<h1 id="home-name"`);
+  expect(home).toContain(hero.headline);
+  const card = readFileSync(join(dist, 'og/site.png'));
+  expect(card.equals(await renderOgPng(homeCard(hero)))).toBe(true);
+  expect(card.equals(stubCard)).toBe(false);
+  measured.push(
+    "unlisted switch: listed false: noindex, the PDFs' and share image's X-Robots-Tag in dist/_headers, out of the sitemap, no page links to /cv/, / and /og/site.png the stub's; listed true: none of those (no _headers written), in the sitemap, / the new home page (its header's CV and Read my CV link /cv/), /og/site.png the new card",
+  );
 });
