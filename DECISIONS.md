@@ -3339,3 +3339,23 @@ end. Add each new decision as a dated entry at the end, as it's made.
   Donate shows only while the campaign is open, as on Running; the panel has one "Last updated" line (the
   runs' refresh), with the stale notice if either source is stale; SC-007 follows FR-023 (no script beyond
   the shared layout's). The spec is amended to match in the plan's PR.
+- **2026-12-14** — **#194 live** (spec 006's plan): its checks green, no boxes; `main`'s Gate and deploy green
+  ([run](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49155823650)); `/` and `/running/`
+  answer 200. A plan changes nothing a visitor sees.
+- **2026-12-14** — **Spec 006's tasks: the go-live switch injects `/` instead of branching inside
+  `src/pages/index.astro`** (technical, research.md R2 amended to its option B). A page ships the styles of every
+  component it imports, rendered or not (the astro tips), so the plan's branching page would have changed the
+  stub's CSS while the CV is unlisted. The stub and its card move unchanged to `src/home/routes/`, and the home
+  integration injects one pair by `listed`, as Running injects its routes. Nothing depended on the file name:
+  Lighthouse's "site home" type names the path, and the test setup watches all of `src/`.
+- **2026-12-14** — **Spec 006's slices** (technical): the home text's schema, loader and approval and the
+  build's refusals join slice 1, so slice 1 is "files and checks" (nothing visible, as spec 004's slice 1) and
+  slice 2 is the page and its previews; then the words (slice 3) and go-live with T118 (slice 4). Running's
+  home door takes a `store` prop, since its loaders take one and the previews pass made-up data.
+- **2026-12-14** — **Spec 006's analysis** (`/speckit-analyze`, no critical finding): every requirement and
+  success criterion has a task, and every field of data-model.md's home text is cited. Fixed in the tasks PR: a
+  task order (the text's validation runs the phrase guard, so the guard comes first), the private-terms check
+  extended to the share image's text, spec 005's branch told where the stub moved if it has no PR yet, and the
+  spec's approval record matched to data-model.md (one date and hash for the set). Checked and kept: the panel's
+  one "Last updated" date (owner, 13 Dec) meets Principle V's "show when its data was last updated", because the
+  fundraising figures are fetched in the same Refresh run as the runs and the stale notice covers both.

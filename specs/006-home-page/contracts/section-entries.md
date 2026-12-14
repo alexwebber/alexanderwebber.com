@@ -12,9 +12,8 @@ A third area joins `shared` and the sections: `home` (`src/home/**`). The rules 
 | `src/shared/**` | `src/shared/**` only |
 | `src/sections/<x>/**` | Its own section and `src/shared/**` |
 | `src/home/**` | `src/home/**`, `src/shared/**`, and `src/sections/<x>/home/**` for any section |
-| `src/pages/index.astro`, `src/pages/og/site.png.ts` | Treated as `home` (they are its entry points) |
 
-Nothing outside `src/home/` and those two pages may import `src/home/`. `tests/unit/check-boundaries.test.ts`
+Nothing outside `src/home/` may import `src/home/` (its routes live inside it since 14 Dec: routes.md). `tests/unit/check-boundaries.test.ts`
 gains a case for each row, allowed and refused.
 
 ## The CV: `src/sections/cv/home/hero.ts`
@@ -43,6 +42,7 @@ export interface Props {
   linkLabel: string;    // page.yaml running.link_label
   today?: string;       // YYYY-MM-DD, Europe/London; tests pin it
   now?: Date;           // the build time; tests pin it
+  store?: RunningStore; // Running's store; previews and tests pass a made-up one (added 14 Dec, tasks.md)
 }
 ```
 

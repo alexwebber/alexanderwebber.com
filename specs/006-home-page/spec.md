@@ -344,8 +344,9 @@ the hero's **Read my CV** links to `/cv/`, and spec 004's listed checks pass.
 ### Key Entities
 
 - **Home page text**: the page's own approved words: title, description, share image text, door
-  texts, list titles and items, link labels, the photo's text alternative; each with its approval
-  record (date, where approved). A list item may carry an end condition (an event after which it no
+  texts, list titles and items, link labels, the photo's text alternative; approved as one set, with
+  one approval record (the date and a hash of the approved words; where it was approved goes in
+  `DECISIONS.md`). A list item may carry an end condition (an event after which it no
   longer shows) and, only when public, a link.
 - **Photo**: the owner's approved headshot, its text alternative and its approval record.
 - **Live panel figures**: derived at build time, never stored: days to the focus race, amount raised,

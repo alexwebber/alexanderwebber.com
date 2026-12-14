@@ -152,11 +152,12 @@ src/home/                          # the site's composition root (research.md R1
 ├── text.ts                        # loadHomeText(): schema, approval hash, file checks
 ├── lists.ts                       # until conditions for the build day (Europe/London)
 ├── card.ts                        # the share image's card (the shared card, display font)
-└── guards/
-    ├── job-seeking.ts             # the committed phrase list (FR-018)
-    └── links.ts                   # no link to a page the build won't publish
-src/pages/index.astro              # branches on listed: the stub, or HomePage
-src/pages/og/site.png.ts           # branches on listed: the stub's card, or the new one
+├── guards/
+│   ├── job-seeking.ts             # the committed phrase list (FR-018)
+│   └── links.ts                   # no link to a page the build won't publish
+└── routes/                        # injected at / and /og/site.png by listed (R2, amended 14 Dec)
+    ├── stub.astro, stub-card.ts   # today's src/pages/index.astro and og/site.png.ts, moved unchanged
+    └── index.astro, card.ts       # the new page and its card's endpoint (the card itself: ../card.ts)
 src/sections/cv/home/hero.ts       # homeHero() (contracts/section-entries.md)
 src/sections/running/home/RunningDoor.astro
 src/sections/running/components/StaleNotice.astro   # extracted from LastUpdated.astro
@@ -188,9 +189,10 @@ private.
 
 1. **Foundations**: the boundary area, `canonicalJson` and the professional theme lifted to `src/shared/` (with
    the `dist/` comparison), `StaleNotice` extracted, the private-terms reader and the `PRIVATE_TERMS` secret.
-   Nothing visible changes.
-2. **The page in previews**: the sections' home entries, the text file, schema and approval, the page and its
-   card, the guards, the previews and their tests, over made-up words in the preview fixtures only (no
+   Nothing visible changes. *tasks.md (14 Dec) adds the text file's schema, loader and approval and the guards
+   here, so slice 1 is "files and checks" and slice 2 the page.*
+2. **The page in previews**: the sections' home entries, ~~the text file, schema and approval,~~ the page and its
+   card, ~~the guards,~~ the previews and their tests, over made-up words in the preview fixtures only (no
    `data/home/` yet). Deploys still serve the stub.
 3. **The words**: drafted from `VOICE.md`, approved in question rounds, `approve-story --home`, the owner's
    review on his phone. Still unlisted.
