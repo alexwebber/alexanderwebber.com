@@ -1,0 +1,215 @@
+---
+// Running's door on the home page (spec 006 T032; contracts/section-entries.md; data-model.md *Running
+// door*): a script-free panel from Running's own loaders and words, so every figure is the one Running's
+// pages show for the same data and day (SC-003). In order, each part only when its data exists (SC-008):
+// - the focus race, "Focus race · 4 April 2027" above its name, and the build day's countdown words
+//   (countdownText, without Countdown's script), or Hero's "Finished in 3:18:42" once a result is
+//   recorded;
+// - the focus race's campaign through FundraisingFigures with donateFirst: the total, Donate while the
+//   campaign is open, the bar, the supporters; once finished, the final total and no Donate (FR-012);
+// - the latest run's date, distance and pace, with RunCard's labels and formats (the date only);
+// - one "Last updated" line, the runs' last successful update as a date (owner decision 6);
+// - the stale notice, when the runs' last success or an open campaign's last read is older than
+//   stale_after_hours at `now` (FR-011);
+// - the link to /running/ with the approved label.
+// Its root carries theme-running, so Running's warm tokens apply inside the door only. Its rendered
+// output holds no <script> (FR-023): the build's values stand until the next daily deploy.
+import { formatDate, formatLongDate, londonDate, today as londonToday } from '../../../shared/format/dates.ts';
+import { formatDuration, formatKm } from '../../../shared/format/units.ts';
+import FundraisingFigures from '../components/FundraisingFigures.astro';
+import StaleNotice from '../components/StaleNotice.astro';
+import { loadLanding } from '../data/landing.ts';
+import { buildFreshness, runningStore } from '../data/load.ts';
+import type { RunningStore } from '../data/store/index.ts';
+import { isStale } from '../domain/fundraising.ts';
+import { formatPace } from '../domain/pace.ts';
+import { countdownText } from '../domain/races.ts';
+import '../styles/theme.css';
+
+export interface Props {
+  /** page.yaml running.heading */
+  heading: string;
+  /** page.yaml running.link_label */
+  linkLabel: string;
+  /** YYYY-MM-DD, Europe/London; tests pin it. Defaults to the day of `now`. */
+  today?: string;
+  /** The build time; tests pin it. */
+  now?: Date;
+  /** Running's store; previews and tests pass a made-up one. */
+  store?: RunningStore;
+}
+
+const { heading, linkLabel, now = new Date(), store = runningStore() } = Astro.props;
+const today = Astro.props.today ?? londonToday(now);
+const [{ focus, fundraising, latest }, freshness] = await Promise.all([loadLanding(today, store), buildFreshness(store)]);
+const { lastSuccessAt, staleAfterHours } = freshness;
+
+const countdown = focus && focus.state !== 'completed' ? countdownText(focus.days).filter(Boolean).join(' ') : undefined;
+const runsStale = lastSuccessAt !== undefined && now.getTime() - Date.parse(lastSuccessAt) > staleAfterHours * 3_600_000;
+const figuresStale = fundraising !== undefined && fundraising.phase !== 'finished' && isStale(fundraising.lastReadAt, now, fundraising.staleAfterHours);
+---
+
+<section class="theme-running running-door" aria-labelledby="home-running" data-running-door>
+  <h2 id="home-running">{heading}</h2>
+  {
+    focus && (
+      <div class="door-race" data-door-race data-race-state={focus.state}>
+        <p class="door-eyebrow">
+          Focus race · <time datetime={focus.race.date}>{formatLongDate(focus.race.date)}</time>
+        </p>
+        <p class="door-race-name">{focus.race.name}</p>
+        {countdown !== undefined ? (
+          <p class="door-countdown" data-door-countdown>
+            {countdown}
+          </p>
+        ) : (
+          <p class="door-countdown" data-door-result>
+            {focus.result?.time_s !== undefined ? (
+              <>
+                Finished in <strong>{formatDuration(focus.result.time_s)}</strong>
+              </>
+            ) : (
+              <strong>Finished</strong>
+            )}
+          </p>
+        )}
+      </div>
+    )
+  }
+  {
+    fundraising && (
+      <div class="door-fundraising" data-door-fundraising>
+        <FundraisingFigures campaign={fundraising} donateFirst />
+      </div>
+    )
+  }
+  {
+    latest && (
+      <dl class="door-latest" data-door-latest>
+        <div>
+          <dt>Latest run</dt>
+          <dd>
+            <time datetime={latest.run.date}>{formatDate(latest.run.date)}</time>
+          </dd>
+        </div>
+        <div>
+          <dt>Distance</dt>
+          <dd>{formatKm(latest.run.distance_m)}</dd>
+        </div>
+        <div>
+          <dt>Pace</dt>
+          <dd>{formatPace(latest.run.avg_pace_s_per_km)}</dd>
+        </div>
+      </dl>
+    )
+  }
+  {
+    lastSuccessAt !== undefined && (
+      <p class="door-updated" data-door-updated>
+        Last updated {formatDate(londonDate(new Date(lastSuccessAt)))}
+      </p>
+    )
+  }
+  {(runsStale || figuresStale) && <StaleNotice staleAfterHours={staleAfterHours} data-door-stale="" />}
+  <p class="door-more"><a href="/running/">{linkLabel}</a></p>
+</section>
+
+<style>
+  .running-door {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-top: 6px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--step-2);
+  }
+
+  .door-race {
+    margin-bottom: var(--space-3);
+  }
+
+  .door-race p {
+    margin: 0;
+  }
+
+  .door-eyebrow {
+    color: var(--color-accent-strong);
+    font-size: var(--step--1);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .door-eyebrow time {
+    white-space: nowrap;
+  }
+
+  .door-race-name {
+    font-size: var(--step-1);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+  }
+
+  .door-countdown {
+    margin-top: var(--space-1) !important;
+    font-size: var(--step-1);
+  }
+
+  .door-fundraising {
+    margin-bottom: var(--space-3);
+  }
+
+  .door-fundraising :global(.fundraising-lead + .fundraising-donate) {
+    margin: var(--space-1) 0 var(--space-3);
+  }
+
+  .door-latest {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+  }
+
+  .door-latest dt {
+    color: var(--color-text-secondary);
+    font-size: var(--step--1);
+  }
+
+  .door-latest dd {
+    margin: 0;
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .door-updated {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--step--1);
+  }
+
+  .door-more {
+    margin: var(--space-3) 0 0;
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  .door-more a {
+    display: inline-block;
+    min-height: 1.5rem;
+    font-weight: var(--weight-bold);
+  }
+
+  @media (forced-colors: active) {
+    .running-door {
+      border-top-color: Highlight;
+    }
+  }
+</style>
