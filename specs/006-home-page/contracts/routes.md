@@ -2,8 +2,13 @@
 
 ## `/` and `/og/site.png`
 
-`src/pages/index.astro` and `src/pages/og/site.png.ts` stay the entry points (Lighthouse's "site home" type and
-existing tests name them). Each branches on the CV's `listed` setting, read once through `cvSettings()` (research.md R2):
+The home integration (`src/home/integration.ts`) injects `/` and `/og/site.png` from `src/home/routes/`, one pair
+by `listed` (research.md R2, amended 14 Dec): `stub.astro` and `stub-card.ts` (today's `src/pages/index.astro` and
+`src/pages/og/site.png.ts`, moved unchanged) or `index.astro` and `card.ts`. An unlisted build never imports the new
+page, so the stub's HTML and CSS stay as they are. This replaces the plan's first reading, that `src/pages/index.astro`
+and `src/pages/og/site.png.ts` stay the entry points (Lighthouse's "site home" type and
+existing tests name them) and branch inside; neither turned out to need the files. `listed` is read once, through
+`cvSettings()`:
 
 | `listed` | `/` | `/og/site.png` |
 |---|---|---|

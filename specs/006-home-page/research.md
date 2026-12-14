@@ -45,6 +45,16 @@ filter and `_headers` block follow it.
 merges first: FR-025), and the go-live PR (spec 004's T118, `listed: true` through `import-cv`) flips both
 `/` and its share image in one deploy.
 
+**Amended to B (14 Dec, writing the tasks; DECISIONS.md).** A's branching `index.astro` would import the new
+page while unlisted, and Astro ships the styles of every component a page imports, rendered or not (the
+astro tips: a `<style>` in an imported, unrendered component reordered a page's inlined CSS). The stub would
+then carry the new page's CSS, and quickstart.md §3's byte-for-byte stub would fail. B costs less than it
+looked: the home page already has an integration (the text's checks at `astro:build:start`), Running injects
+its routes the same way, Lighthouse's "site home" type names the path `/`, not the file, and no test names
+`src/pages/index.astro` (one uses the name for a made-up file). So the stub and its card move unchanged to
+`src/home/routes/`, beside the new page's route and card, and the home integration injects one pair by
+`listed`.
+
 **Preview states** (made up, fixed seed; `tests/fixtures/home-preview/`): listed with everything; no photo;
 no LinkedIn; Writing live; no fundraising; no runs; stale; race day; after the race; campaign finished;
 target exceeded; long headline (320 px). Each combines a made-up CV export (as `tests/fixtures/cv-preview/`
