@@ -29,6 +29,11 @@ read on demand (search it for the topic at hand); this file keeps what's next an
     unlisted until he says otherwise (T118).
   - Use counts (US6) are built outside this repo. The CV's paper forms are done in the private career
     repo; nothing comes here before the owner approves that exact text.
+- **Spec 006, the home page (2026-12-14):** spec (#192) and plan (#194) merged;
+  `specs/006-home-page/tasks.md` has four slices: 1 files and checks (the `home` boundary area, the shared
+  pieces lifted from the CV and Running, the `PRIVATE_TERMS` secret, the home text's schema, approval and
+  refusals), 2 the page in previews, 3 the words (in-chat question rounds, then his phone review), 4 go-live
+  with spec 004's T118. Nothing a visitor sees changes before slice 4.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
