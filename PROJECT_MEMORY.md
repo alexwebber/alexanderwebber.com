@@ -246,6 +246,12 @@ which took every entry up to then:
 - A computed-style comparison of two builds served side by side differs run to run in widths and heights
   when web fonts arrive at different moments; block the font files on both sides (`context.route`) so both lay
   out with the fallback, and compare `@font-face` and preloads separately (spec 006, 14 Dec).
+- `commit-step.ps1` refuses a path with brackets (`tests/fixtures/home-preview/[state].astro`): git and
+  `Test-Path` read `[...]` as a glob. Pass the folder for now; the fix is `-LiteralPath` and git's
+  `:(literal)` pathspec in the script (spec 006, 16 Dec).
+- An `export const X = 'lit'` widens to `string` when spread into an array beside literal tuples
+  (`[...STATES, X]`), which `astro check` then refuses where a union is expected: declare it `as const`
+  (spec 006, 16 Dec).
 
 ## Open questions
 

@@ -3447,4 +3447,5 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `as const`, then 0 errors. The real share card (`/og/home-preview-real.png`) was opened and looked at.
   - **What the real page shows today**: no LinkedIn button, because the CV has no LinkedIn address until
     go-live's export (T053) brings it.
-  - Slice 3 subagent cost: <filled by the main session>
+  - **Cost**: the implement subagent about **215k tokens** (98 tool calls, 20 min, the full suites included),
+    against slice 1's 344k; the words' three question rounds were the main session's.

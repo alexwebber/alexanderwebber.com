@@ -69,6 +69,8 @@ triggers no workflow.
   way: shoot the levels further down as `<path>#<id>,nojs,first-screen`, each under its own name.
 - Full-page shots load every lazy image first (a full-page shot doesn't scroll, so they'd show as
   empty boxes). First-screen shots don't; they show what a visitor sees.
+- A subagent told not to push stops after step 3 and hands back the `--publish` line (with
+  `--build` if `dist/` may no longer be the build it looked at); the main session publishes.
 - A cloud session may push only to its own branch: there, skip `--publish`, commit the images
   on the PR's branch (`git add -f spikes/screens/out/*.webp`, as `out/` is gitignored), link by
   that commit's SHA, and remove them in the next commit.
