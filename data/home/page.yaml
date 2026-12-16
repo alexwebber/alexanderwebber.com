@@ -32,6 +32,9 @@ coming:
       text: "Brighton Marathon on 4 April 2027: my first marathon, for Martlets hospice."
       link: /running/
       until: 2027-04-04
+photo:
+  file: headshot.jpg
+  alt: Alexander Webber, smiling, in a navy jumper
 approved:
   date: 2026-12-16
   sha256: 3c7208e2cd7f27e36557b98feb621af72d0fd8cff72bdd71a7cf5329f0f7fa4c
