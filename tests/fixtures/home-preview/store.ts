@@ -103,7 +103,7 @@ export function previewHome(state: PreviewState): PreviewHome {
  * switch will. It isn't one of PREVIEW_STATES: those are made-up fixtures from generate.ts, and the
  * tests over them pin their expectations to those fixtures.
  */
-export const REAL_STATE = 'real';
+export const REAL_STATE = 'real' as const;
 
 export function realHome(): PreviewHome {
   const hero = homeHero();
