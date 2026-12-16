@@ -37,9 +37,9 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   `PRIVATE_TERMS` secret is set). **Slice 2** (the page in previews) merged (#199, 16 Dec; the site name stays
   in the header, as recommended). **Slice 3 (the words)** is its PR from `006-home-slice3`: the words approved
   on 16 Dec in in-chat rounds, written to `data/home/page.yaml` and approved there, and the `real` preview
-  (`/home-preview/real/`, the page over the repository's data). Next: his phone review (T052) over that
-  preview, any change he asks for back through T048 and T049, then the merge and `/after-merge <pr>`; then
-  slice 4 (T053–T055) on his go-live day, with spec 004's T118.
+  (`/home-preview/real/`, the page over the repository's data), #200; his phone review passed the same day
+  (T052). Next: his merge and `/after-merge 200`; then slice 4 (T053–T055) on his go-live day, with spec
+  004's T118.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
