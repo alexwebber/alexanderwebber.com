@@ -5,7 +5,8 @@
 // section's own entry (homeHero, writingHome, Running's store) and loadHomeText, validated against the
 // repository's schemas like real data. "Today" and the clock are pinned so the countdown, the stale
 // notice and the lists' end conditions don't drift. Paths resolve from the repo root, where builds and
-// tests run. No import.meta.glob: Playwright specs and plain Node import this file too.
+// tests run. No import.meta.glob: Playwright specs and plain Node import this file too. One page more,
+// `real` (realHome() below), reads the repository's own data instead, for the owner's review.
 import { resolve } from 'node:path';
 import { homeHero, type HomeHero } from '../../../src/sections/cv/home/hero.ts';
 import { JsonFileStore } from '../../../src/sections/running/data/store/index.ts';
@@ -91,4 +92,23 @@ export function previewHome(state: PreviewState): PreviewHome {
   const text = loadHomeText(previewRoot(state), process.cwd());
   if (!text) throw new Error(`home preview ${state}: no data/home/page.yaml (run generate.ts)`);
   return { hero: { ...hero, listed: true }, text, writing: writingHome(previewWritingRoot(state), process.cwd()) };
+}
+
+/**
+ * The one state over the repository's real data (spec 006 T050; contracts/routes.md; research.md R2),
+ * for the owner's phone review and the words' PR screenshots before go-live: the real CV's hero,
+ * data/home/page.yaml as approved, Writing's real state and (in the page) Running's real store, for the
+ * build day, exactly what `/` will render once the CV is listed. It reads only what the repository's
+ * data/ holds, all of it public or approved for the site, and forces only `listed` on, as the go-live
+ * switch will. It isn't one of PREVIEW_STATES: those are made-up fixtures from generate.ts, and the
+ * tests over them pin their expectations to those fixtures.
+ */
+export const REAL_STATE = 'real' as const;
+
+export function realHome(): PreviewHome {
+  const hero = homeHero();
+  if (!hero) throw new Error('home preview real: no data/cv/ in the repository');
+  const text = loadHomeText();
+  if (!text) throw new Error('home preview real: no approved data/home/page.yaml in the repository');
+  return { hero: { ...hero, listed: true }, text, writing: writingHome() };
 }

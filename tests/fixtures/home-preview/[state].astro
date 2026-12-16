@@ -3,33 +3,44 @@
 // tree, Writing and home text (store.ts, generate.ts), through the real HomePage and the sections' real
 // entries, for tests/e2e/home.spec.ts, tests/a11y/home.spec.ts and the PR's screenshots. The header's
 // "CV" shows as it will once the CV is listed (store.ts forces the switch on).
+//
+// /home-preview/real/ (T050) is the same page over the repository's real data, as src/home/routes/index.astro
+// renders it at `/` once the CV is listed: the real CV's hero, the approved data/home/page.yaml, Writing's
+// and Running's real state, for the build day in Europe/London, with only `listed` forced on.
 import type { GetStaticPaths, ImageMetadata } from 'astro';
 import HomePage from '../../../src/home/HomePage.astro';
-import { PREVIEW_NOW, PREVIEW_STATES, PREVIEW_TODAY, previewHome, previewRunningStore, type PreviewState } from './store.ts';
+import { today as londonToday } from '../../../src/shared/format/dates.ts';
+import { PREVIEW_NOW, PREVIEW_STATES, PREVIEW_TODAY, REAL_STATE, previewHome, previewRunningStore, realHome, type PreviewState } from './store.ts';
 
-export const getStaticPaths = (() => PREVIEW_STATES.map((state) => ({ params: { state }, props: { state } }))) satisfies GetStaticPaths;
+type Page = PreviewState | typeof REAL_STATE;
+
+export const getStaticPaths = (() => [...PREVIEW_STATES, REAL_STATE].map((state) => ({ params: { state }, props: { state } }))) satisfies GetStaticPaths;
 
 interface Props {
-  state: PreviewState;
+  state: Page;
 }
 
-// The made-up headshots (generate.ts); the glob lives here, not in store.ts, which plain Node imports.
-const photos = import.meta.glob<ImageMetadata>('/tests/fixtures/home-preview/data/*/data/home/*.jpg', { eager: true, import: 'default' });
+// The made-up headshots (generate.ts), and the real one once approved (T056); the globs live here, not in
+// store.ts, which plain Node imports.
+const photos = import.meta.glob<ImageMetadata>(['/tests/fixtures/home-preview/data/*/data/home/*.jpg', '/data/home/*.jpg'], { eager: true, import: 'default' });
 
 const { state } = Astro.props;
-const { hero, text, writing } = previewHome(state);
-const image = text.photo ? photos[`/tests/fixtures/home-preview/data/${state}/data/home/${text.photo.file}`] : undefined;
+const real = state === REAL_STATE;
+const { hero, text, writing } = real ? realHome() : previewHome(state);
+const photoDir = real ? '/data/home' : `/tests/fixtures/home-preview/data/${state}/data/home`;
+const image = text.photo ? photos[`${photoDir}/${text.photo.file}`] : undefined;
 if (text.photo && !image) throw new Error(`home preview ${state}: ${text.photo.file} not found`);
 const photo = text.photo && image ? { image, alt: text.photo.alt } : undefined;
+const now = real ? new Date() : PREVIEW_NOW;
 ---
 
 <HomePage
   hero={hero}
   text={text}
   writing={writing}
-  running={previewRunningStore(state)}
-  today={PREVIEW_TODAY}
-  now={PREVIEW_NOW}
+  running={real ? undefined : previewRunningStore(state)}
+  today={real ? londonToday(now) : PREVIEW_TODAY}
+  now={now}
   photo={photo}
   image={`/og/home-preview-${state}.png`}
 />

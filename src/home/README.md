@@ -52,8 +52,8 @@ the whole file in in-chat question rounds; then `node scripts/approve-story.ts -
 `approved.date` and `approved.sha256`, the sha256 of the canonical JSON of every other field (with the
 photo's bytes once there is one). Any later change, one character included, needs a fresh approval.
 
-The file doesn't exist yet: it arrives in slice 3, and the headshot (`data/home/headshot.jpg`, through
-`scripts/lib/photo.ts`) in its own approved change. Nothing else may sit in `data/home/`.
+The file arrived in slice 3, approved on 16 Dec 2026; the headshot (`data/home/headshot.jpg`, through
+`scripts/lib/photo.ts`) comes in its own approved change. Nothing else may sit in `data/home/`.
 
 ## The refusals, and where each runs
 
@@ -92,6 +92,12 @@ live (`tests/fixtures/writing-preview/first/`) or absent, with "today" pinned to
 made up. The states: `typical`, `no-photo`, `no-linkedin`, `long`; `no-fundraising`, `no-runs`,
 `no-running`, `stale`, `stale-figures`, `race-day`, `after-race`, `finished`, `exceeded`; `writing-live`,
 `writing-not-live`.
+
+One more, `/home-preview/real/` (`realHome()` in `store.ts`), is the page over the repository's own data:
+the real CV's hero, the approved `data/home/page.yaml`, Writing's and Running's real state, for the build
+day, with only `listed` forced on. It is what `/` will show once the CV is listed, for the owner's review
+on his phone before go-live (quickstart.md §5): `npx astro preview --host` after a `SHELL_PREVIEW=1`
+build, then the laptop's address on the home network.
 
 ```powershell
 node tests/fixtures/home-preview/generate.ts

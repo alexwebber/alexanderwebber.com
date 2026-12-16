@@ -34,11 +34,12 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   pieces lifted from the CV and Running, the `PRIVATE_TERMS` secret, the home text's schema, approval and
   refusals), 2 the page in previews, 3 the words (in-chat question rounds, then his phone review), 4 go-live
   with spec 004's T118. Nothing a visitor sees changes before slice 4. **Slice 1** merged (#198, 14 Dec; the
-  `PRIVATE_TERMS` secret is set). **Slice 2 (the page in previews)** is its PR from `006-home-slice2`, with one
-  box: keep the site name in the header on the home page (recommended) or drop it there. If he changes it, make
-  the change on that branch before it merges. After the merge: `/after-merge <pr>`, then slice 3 (T047–T052):
-  the words in in-chat question rounds, then his phone review, dispatched to a `/speckit-implement` subagent
-  for the build steps once the words are approved.
+  `PRIVATE_TERMS` secret is set). **Slice 2** (the page in previews) merged (#199, 16 Dec; the site name stays
+  in the header, as recommended). **Slice 3 (the words)** is its PR from `006-home-slice3`: the words approved
+  on 16 Dec in in-chat rounds, written to `data/home/page.yaml` and approved there, and the `real` preview
+  (`/home-preview/real/`, the page over the repository's data), #200; his phone review passed the same day
+  (T052). Next: his merge and `/after-merge 200`; then slice 4 (T053–T055) on his go-live day, with spec
+  004's T118.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
@@ -245,6 +246,12 @@ which took every entry up to then:
 - A computed-style comparison of two builds served side by side differs run to run in widths and heights
   when web fonts arrive at different moments; block the font files on both sides (`context.route`) so both lay
   out with the fallback, and compare `@font-face` and preloads separately (spec 006, 14 Dec).
+- `commit-step.ps1` refuses a path with brackets (`tests/fixtures/home-preview/[state].astro`): git and
+  `Test-Path` read `[...]` as a glob. Pass the folder for now; the fix is `-LiteralPath` and git's
+  `:(literal)` pathspec in the script (spec 006, 16 Dec).
+- An `export const X = 'lit'` widens to `string` when spread into an array beside literal tuples
+  (`[...STATES, X]`), which `astro check` then refuses where a union is expected: declare it `as const`
+  (spec 006, 16 Dec).
 
 ## Open questions
 

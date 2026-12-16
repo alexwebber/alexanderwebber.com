@@ -1,11 +1,13 @@
 // The new home page in a real browser (spec 006 T029, T035, T038, T042, T043; US1 to US4; FR-001, FR-004
 // to FR-015, FR-021, FR-023; SC-001, SC-004, SC-007, SC-008), over the test-only previews (SHELL_PREVIEW=1,
 // tests/fixtures/home-preview/): a made-up CV, Running tree, Writing and home text per state, with "today"
-// pinned to 10 Nov 2026 (store.ts). Expectations come from each state's fixtures, never the real data.
+// pinned to 10 Nov 2026 (store.ts). Expectations come from each state's fixtures, never the real data;
+// the one page over the real data, `real` (T050), takes them from that data, at the end of this file.
 // The switch at `/` both ways is in tests/e2e/cv-launch.spec.ts; the build's refusals in home-guards.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { visibleItems } from '../../src/home/lists.ts';
-import { PREVIEW_STATES, PREVIEW_TODAY, STATE_SOURCES, previewHome, type PreviewState } from '../fixtures/home-preview/store.ts';
+import { today as londonToday } from '../../src/shared/format/dates.ts';
+import { PREVIEW_STATES, PREVIEW_TODAY, REAL_STATE, STATE_SOURCES, previewHome, realHome, type PreviewState } from '../fixtures/home-preview/store.ts';
 
 const path = (state: PreviewState) => `/home-preview/${state}/`;
 
@@ -303,4 +305,73 @@ test.describe('without JavaScript', () => {
       if (state === 'stale') await expect(door(page).locator('[data-door-stale]')).toBeVisible();
     });
   }
+});
+
+// --- The real page (T050; research.md R2) ---------------------------------------------------------------
+// /home-preview/real/ is the page over the repository's own data (store.ts realHome()), as `/` will render
+// it once the CV is listed, for the owner's review before go-live. Its expectations come from that data,
+// never a pinned list: Running's figures are bot-published, and the lists follow the build day.
+
+test.describe('real: the page over the repository data', () => {
+  const REAL = `/home-preview/${REAL_STATE}/`;
+
+  test('every approved word shows as approved, with the real CV hero and the lists still current', async ({ page }) => {
+    const { hero: h, text, writing } = realHome();
+    const today = londonToday(new Date());
+    const response = await page.goto(REAL);
+    expect(response?.status()).toBe(200);
+    const html = await response!.text();
+    await expect(page).toHaveTitle(text.title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', text.description);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', text.share_alt);
+    await expect(page.locator('h1')).toHaveText(h.name);
+    await expect(hero(page).locator('[data-home-headline]')).toHaveText(h.headline);
+    await expect(hero(page).locator('[data-home-pitch] p')).toHaveText(h.pitch);
+    await expect(hero(page).getByRole('link', { name: text.hero.cv_label, exact: true })).toHaveAttribute('href', '/cv/');
+    const linkedin = hero(page).getByRole('link', { name: text.hero.linkedin_label, exact: true });
+    if (h.linkedin) await expect(linkedin).toHaveAttribute('href', h.linkedin);
+    else await expect(linkedin).toHaveCount(0);
+    await expect(siteNav(page).getByRole('link', { name: 'CV', exact: true })).toHaveAttribute('href', '/cv/');
+    await expect(door(page).getByRole('heading', { level: 2 })).toHaveText(text.running.heading);
+    await expect(door(page).getByRole('link', { name: text.running.link_label, exact: true })).toHaveAttribute('href', '/running/');
+    await expect(writingDoor(page)).toHaveCount(writing.live ? 1 : 0);
+    const shown: string[] = [text.title, text.description, text.share_alt, text.hero.cv_label, text.running.heading, text.running.link_label];
+    for (const name of ['building', 'coming'] as const) {
+      const list = page.locator(`[data-home-list="${name}"]`);
+      const items = visibleItems(text[name], { today, writingLive: writing.live });
+      if (items.length === 0) {
+        await expect(list).toHaveCount(0);
+        continue;
+      }
+      await expect(list.getByRole('heading', { level: 2 })).toHaveText(text[name].title);
+      await expect(list.getByRole('listitem')).toHaveText(items.map((i) => i.text));
+      for (const item of items) {
+        const link = list.locator(`[data-home-item="${item.id}"] a`);
+        if (item.link) await expect(link).toHaveAttribute('href', item.link);
+        else await expect(link).toHaveCount(0);
+      }
+      shown.push(text[name].title, ...items.map((i) => i.text));
+    }
+    // Character for character in the served HTML too, curly apostrophes included (no escaping, no lost space).
+    for (const words of shown) expect(html.includes(words), words).toBe(true);
+  });
+
+  test('no sideways scroll from 320 to 1920 px, light and dark, and no request leaves the site (FR-021, FR-023)', async ({ page, baseURL }) => {
+    const outside: string[] = [];
+    page.on('request', (request) => {
+      if (!request.url().startsWith(baseURL!) && !request.url().startsWith('data:')) outside.push(request.url());
+    });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: 320, height: 800 });
+      expect((await page.goto(REAL))?.status()).toBe(200);
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 800 });
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(over, `${colorScheme} at ${width} px`).toBe(0);
+      }
+    }
+    await page.waitForLoadState('networkidle');
+    expect(outside).toEqual([]);
+  });
 });

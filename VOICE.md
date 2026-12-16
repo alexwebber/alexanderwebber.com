@@ -14,6 +14,8 @@ private facts, no quotes from drafts, no names.
 - **The CV** (spec 004, approved in the private career record between 19 Nov and 9 Dec 2026): the
   pitch, the future, four value stories, skills, and a card for every change, role, thread and next item
   on the timeline, with the paper CV beside them.
+- **The home page** (spec 006, approved 16 Dec 2026): the page's title, description, share text, link
+  labels, door headings and its two lists, *What I'm building* and *What's coming*.
 
 ## Writing about someone else's story
 
@@ -68,6 +70,10 @@ private facts, no quotes from drafts, no names.
 
 - **Plain beats clever.** For titles, descriptions, share text and link labels he chose the option that
   says what the page is first, then the arc in his own words, over a quote or a tease.
+- **Words he has already approved come first.** Where the CV's approved text already says it (its "In
+  public" block: the site, and every run, goal and pound raised), the home page reuses those words rather
+  than new ones, and he chose the first person for its description, as the CV is written. He approved
+  the home page's wording with no edits.
 
 ## Writing a CV
 

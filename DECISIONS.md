@@ -3419,3 +3419,37 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `src/home/routes/stub.astro`: a note under 005's T088 says where its line goes now and to read `WRITING_LINE`.
   - **Checks:** a deploy build's `dist/` is byte-identical to `main`'s (286 files); Lighthouse (mobile) on
     `typical` and `long`: performance 100, accessibility 100, LCP 0.91 s, 7.1–7.7 KB gzip in all.
+- **2026-12-16** — **#199 (spec 006 slice 2) merged and live-checked**: merged 13:48 UTC, its one box ticked
+  (keep the site name in the header on the home page, as recommended), the PR's 11 checks green, `main`'s Gate
+  green with its deploy ([run](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49811741891)); live
+  `/`, `/running/` and `/cv/` answer 200, and `/` still shows the stub's title.
+- **2026-12-16** — **Spec 006 slice 3: the home page's words approved (T047, T048).** Three in-chat question
+  rounds; the owner took the recommended option for every question and made no edits. Apostrophes are the
+  curly ’, matching the CV's text beside them on the page. `VOICE.md` gains the source and one *Page wording*
+  line (his approved CV words reused where they fit; the description in the first person).
+- **2026-12-16** — **Spec 006 slice 3 (T049, T050): choices made while building it.**
+  - **The approved text went into `data/home/page.yaml` by script** from a scratch copy of the approved words,
+    then the file was parsed back and compared with that copy field by field (equal), before and after
+    `approve-story --home --date=2026-12-16`. The file opens with a three-line comment saying what it is and
+    how it is re-approved; comments aren't in the hash.
+  - **`real` isn't one of `PREVIEW_STATES`.** Those are made-up fixtures from `generate.ts`, and every test over
+    them pins its expectations to them. `realHome()` in `store.ts` reads the repository's own CV hero (with
+    `listed` forced on), `data/home/page.yaml` and Writing's state; the page passes Running's real store and
+    the build day, as `src/home/routes/index.astro` does at `/`. The same route files serve it
+    (`[state].astro`, `og.ts`), and its photo glob already covers `data/home/*.jpg` for T056.
+  - **Tests over the real page take their expectations from the data** (`page-tests`): every approved word on
+    the page and in the served HTML exactly as approved, the lists for the build day, no sideways scroll from
+    320 to 1920 px in light and dark, no request leaving the site, and the a11y sweeps the made-up states get.
+  - **Checks** (`pr-ready --suites`): private terms 0 matches; `npm test` passed; Playwright on a
+    `SHELL_PREVIEW=1` build, desktop 823 passed and phone 880 passed, none failed; the gate's commands passed;
+    a deploy build's `dist/` byte-identical to the base's (288 files), so `/` still serves the stub.
+    `astro check` first found `REAL_STATE` widening to `string` in the a11y spec's state list; fixed with
+    `as const`, then 0 errors. The real share card (`/og/home-preview-real.png`) was opened and looked at.
+  - **What the real page shows today**: no LinkedIn button, because the CV has no LinkedIn address until
+    go-live's export (T053) brings it.
+  - **Cost**: the implement subagent about **215k tokens** (98 tool calls, 20 min, the full suites included),
+    against slice 1's 344k; the words' three question rounds were the main session's.
+- **2026-12-16** — **Spec 006 T052: the owner's phone review passed.** On his phone over home Wi-Fi, at
+  `/home-preview/real/` (a `SHELL_PREVIEW=1` build served with `astro preview --host`), he reached the CV,
+  Running and Donate each in one tap and found the page inviting, appealing and professional: "Yes to both,
+  merge-ready". No changes; #200 is ready to merge.
