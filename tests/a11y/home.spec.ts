@@ -3,16 +3,20 @@
 // heading outline with one h1, named regions, every link reached by Tab with a visible focus ring and in
 // view, distinct link names, the door's figures in words and its bar and buttons distinguishable in
 // forced colours. The page without scripts is checked in tests/e2e/home.spec.ts (axe can't run there).
+// The page over the repository's real data, `real` (T050), is swept with the made-up states.
 import { expect, test, type Page } from '@playwright/test';
-import { PREVIEW_STATES, previewHome, type PreviewState } from '../fixtures/home-preview/store.ts';
+import { PREVIEW_STATES, REAL_STATE, previewHome, realHome, type PreviewState } from '../fixtures/home-preview/store.ts';
 import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
 
-async function open(page: Page, state: PreviewState) {
+type HomePreview = PreviewState | typeof REAL_STATE;
+const home = (state: HomePreview) => (state === REAL_STATE ? realHome() : previewHome(state));
+
+async function open(page: Page, state: HomePreview) {
   const response = await page.goto(`/home-preview/${state}/`);
   expect(response?.status(), state).toBe(200);
 }
 
-for (const state of PREVIEW_STATES) {
+for (const state of [...PREVIEW_STATES, REAL_STATE]) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${state}: passes axe in ${colorScheme} mode`, async ({ page }) => {
       sweepOnlyInDark(colorScheme);
@@ -32,7 +36,7 @@ for (const state of PREVIEW_STATES) {
   });
 
   test(`${state}: one h1, headings never skip a level, and the hero and doors are named regions`, async ({ page }) => {
-    const { hero, text, writing } = previewHome(state);
+    const { hero, text, writing } = home(state);
     await open(page, state);
     await outline(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);

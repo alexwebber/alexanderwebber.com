@@ -23,8 +23,9 @@ import home from './src/home/integration.ts';
 // tests/fixtures/writing-preview/ (tests/e2e/writing.spec.ts, tests/a11y/writing.spec.ts), with every
 // share image at /og/writing-preview-<state>[...].png, and /home-preview/<state>/, the new home page over
 // a made-up CV, Running tree, Writing and home text per state in tests/fixtures/home-preview/
-// (tests/e2e/home.spec.ts, tests/a11y/home.spec.ts), with its share image at /og/home-preview-<state>.png.
-// Deploy builds never set it.
+// (tests/e2e/home.spec.ts, tests/a11y/home.spec.ts), with its share image at /og/home-preview-<state>.png,
+// and /home-preview/real/, the same page over the repository's real data with the switch forced on, for
+// the owner's review before go-live. Deploy builds never set it.
 /** @type {import('astro').AstroIntegration} */
 const shellPreview = {
   name: 'alexanderwebber:shell-preview',

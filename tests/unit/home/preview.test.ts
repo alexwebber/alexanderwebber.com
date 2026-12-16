@@ -13,9 +13,10 @@ import { checkLinks, publishedPaths } from '../../../src/home/guards/links.ts';
 import { readHomeText } from '../../../src/home/text.ts';
 import { homeHero } from '../../../src/sections/cv/home/hero.ts';
 import { validateRunning } from '../../../src/sections/running/validate.ts';
+import { writingHome } from '../../../src/sections/writing/home/state.ts';
 import { formatIssue } from '../../../src/shared/storage/index.ts';
 import { previewStore as cvPreviewStore } from '../../fixtures/cv-preview/store.ts';
-import { PREVIEW_STATES, PREVIEW_TODAY, STATE_SOURCES, previewHome, previewRoot } from '../../fixtures/home-preview/store.ts';
+import { PREVIEW_STATES, PREVIEW_TODAY, STATE_SOURCES, previewHome, previewRoot, realHome } from '../../fixtures/home-preview/store.ts';
 import { REPO_ROOT } from '../../helpers/temp-repo.ts';
 
 describe('the home previews', () => {
@@ -38,6 +39,15 @@ describe('the home previews', () => {
     const { hero, writing } = previewHome(state);
     expect(hero).toEqual({ ...homeHero(cvPreviewStore(STATE_SOURCES[state].cv)), listed: true });
     expect(writing.live).toBe(STATE_SOURCES[state].writing);
+  });
+
+  it("real (T050): the repository's own CV hero, listed, its approved text, passing a listed build's guards and links", () => {
+    const { hero, text, writing } = realHome();
+    expect(hero).toEqual({ ...homeHero(), listed: true });
+    expect(text).toEqual(readHomeText(REPO_ROOT).text);
+    expect(writing).toEqual(writingHome(REPO_ROOT));
+    expect(checkHomeText(text, [])).toEqual([]);
+    expect(checkLinks(text, publishedPaths({ listed: true, writingLive: writing.live }))).toEqual([]);
   });
 
   it('the made-up headshots are stripped of every metadata field', async () => {
