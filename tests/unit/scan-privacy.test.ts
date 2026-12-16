@@ -219,6 +219,28 @@ describe('scan-privacy', () => {
     ]);
     expect(JSON.stringify(findings)).not.toMatch(/30\/1|GPSLatitude/);
   });
+
+  // Spec 006 T056 (FR-008): the home page's headshot is an owner photo too, held to the same rules by
+  // the walk over data/: no metadata, .jpg/.webp/.avif, a long edge of at most 2,400 px.
+  it('holds the home page headshot to the owner-photo rules', async () => {
+    repo = tempRepo();
+    const pixel = { create: { width: 10, height: 10, channels: 3 as const, background: '#0f6b6b' } };
+    repo.write('data/home/page.yaml', 'title: x\n');
+    await sharp(pixel)
+      .withExif({ IFD0: { Make: 'ExamplePhone' }, IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '0/1 18/1 0/1', GPSLongitudeRef: 'E', GPSLongitude: '0/1 36/1 0/1' } })
+      .jpeg()
+      .toFile(`${repo.root}/data/home/gps.jpg`);
+    await sharp({ create: { ...pixel.create, width: 2401, height: 2401 } }).jpeg().toFile(`${repo.root}/data/home/big.jpg`);
+    await sharp(pixel).png().toFile(`${repo.root}/data/home/headshot.png`);
+    await sharp(pixel).jpeg().toFile(`${repo.root}/data/home/headshot.jpg`);
+    const findings = await scanImages(repo.root);
+    expect(findings).toEqual([
+      { file: 'data/home/big.jpg', message: 'is 2401x2401; the long edge must be at most 2400 px' },
+      { file: 'data/home/gps.jpg', message: 'contains EXIF metadata (strip it before committing)' },
+      { file: 'data/home/headshot.png', message: 'owner photos must be .jpg, .webp or .avif' },
+    ]);
+    expect(JSON.stringify(findings)).not.toMatch(/18\/1|GPSLatitude|ExamplePhone/);
+  });
 });
 
 // Story text (specs/003-journey-story/contracts/gate.md §2, FR-035): a finding there is a word of the

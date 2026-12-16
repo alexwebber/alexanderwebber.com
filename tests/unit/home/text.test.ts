@@ -124,7 +124,8 @@ describe('loadHomeText', () => {
     repo = tempRepo();
     repo.write('data/home/notes.txt', 'made up');
     expect(messages(repo.root)).toEqual(['data/home/notes.txt: is not a home page file (data/home/ holds page.yaml and the photo it names only)']);
-    writeHome(repo.root, madeUpHomeText());
+    writeHome(repo.root, madeUpHomeText()); // replaces data/home/, so plant both strays again
+    repo.write('data/home/notes.txt', 'made up');
     repo.write('data/home/headshot.jpg', 'made up');
     expect(messages(repo.root)).toEqual([
       'data/home/headshot.jpg: is not a home page file (data/home/ holds page.yaml and the photo it names only)',

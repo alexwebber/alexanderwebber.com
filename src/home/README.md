@@ -52,8 +52,13 @@ the whole file in in-chat question rounds; then `node scripts/approve-story.ts -
 `approved.date` and `approved.sha256`, the sha256 of the canonical JSON of every other field (with the
 photo's bytes once there is one). Any later change, one character included, needs a fresh approval.
 
-The file arrived in slice 3, approved on 16 Dec 2026; the headshot (`data/home/headshot.jpg`, through
-`scripts/lib/photo.ts`) comes in its own approved change. Nothing else may sit in `data/home/`.
+The file arrived in slice 3, approved on 16 Dec 2026; the headshot (`data/home/headshot.jpg`) comes in its
+own approved change, only through `node scripts/add-home-photo.ts --source=<path outside the repo>
+--alt="..." --crop=<left>,<top>,<size> [--replace]` (`scripts/lib/photo.ts`: upright, cropped to the
+square, long edge capped at 2,400 px, no metadata, re-checked; `scan-images` checks it again in the
+gate). It writes `photo: { file, alt }` into `page.yaml` and leaves `approved` alone, so the text is
+refused until the owner approves the photo and its alt text and `approve-story --home` runs. Nothing
+else may sit in `data/home/`.
 
 ## The refusals, and where each runs
 

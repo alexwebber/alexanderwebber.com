@@ -1,15 +1,16 @@
-// The photo pipeline shared by scripts/add-race-photo.ts and scripts/add-chapter-photo.ts (spec 003
-// research.md R10; spec 001 FR-055): the output file's name and format, then sharp applies the EXIF
-// orientation, caps the long edge at 2,400 px and writes a fresh file with no metadata at all (EXIF
-// holds GPS; XMP, IPTC and comments go too), and the written file is checked again before the caller
-// lists it. scan-images re-checks every image in the gate.
+// The photo pipeline shared by scripts/add-race-photo.ts, scripts/add-chapter-photo.ts (spec 003
+// research.md R10; spec 001 FR-055) and scripts/add-home-photo.ts (spec 006 T056): the output file's
+// name and format, then sharp applies the EXIF orientation, crops when asked (a square, in the upright
+// image's pixels: the home page's headshot), caps the long edge at 2,400 px and writes a fresh file
+// with no metadata at all (EXIF holds GPS; XMP, IPTC, ICC and comments go too), and the written file is
+// checked again before the caller lists it. scan-images re-checks every image in the gate.
 //
 // sharp is given the file's bytes, never its path: given a path, its cache keeps the file open on
 // Windows, so a caller in the same process (a test's temporary folder) couldn't delete it.
 //
 // JPEG, WebP and AVIF keep their format; anything else sharp reads (HEIC, PNG, TIFF) becomes JPEG.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, extname } from 'node:path';
+import { basename, extname, isAbsolute, relative, resolve } from 'node:path';
 import sharp from 'sharp';
 import { MAX_LONG_EDGE, metadataKinds } from '../scan-images.ts';
 
@@ -48,12 +49,52 @@ export function readSource(source: string): Buffer {
   return readFileSync(source);
 }
 
-/** Applies the EXIF orientation, caps the long edge and encodes in `format`, with no metadata. */
-export async function stripPhoto(input: Buffer, format: PhotoFormat): Promise<StrippedPhoto> {
-  // rotate() with no angle applies the EXIF orientation; sharp writes no metadata unless asked.
-  const pipeline = sharp(input, { failOn: 'error' })
-    .rotate()
-    .resize({ width: MAX_LONG_EDGE, height: MAX_LONG_EDGE, fit: 'inside', withoutEnlargement: true });
+/** True when `path` is `root` or inside it (case-insensitively on Windows): an original there would be committable. */
+export function isInside(root: string, path: string): boolean {
+  const fold = (p: string) => (process.platform === 'win32' ? p.toLowerCase() : p);
+  const rel = relative(fold(resolve(root)), fold(resolve(path)));
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+/** A square to keep, in the upright source's pixels (after the EXIF orientation is applied). */
+export interface SquareCrop {
+  left: number;
+  top: number;
+  size: number;
+}
+
+/**
+ * Reads `<left>,<top>,<size>` (or `<left>,<top>,<width>,<height>` with width equal to height):
+ * whole pixels, the size at least 1. Anything else, a rectangle included, is refused.
+ */
+export function parseCrop(value: string): SquareCrop {
+  const parts = value.split(',').map((p) => p.trim());
+  if ((parts.length !== 3 && parts.length !== 4) || !parts.every((p) => /^\d+$/.test(p))) {
+    throw new PhotoError('the crop must be <left>,<top>,<size> in whole pixels of the upright source (e.g. 260,340,1300)');
+  }
+  const [left, top, width, height = width] = parts.map(Number) as [number, number, number, number?];
+  if (width !== height) throw new PhotoError(`the crop is ${width}x${height}, not square: give <left>,<top>,<size>`);
+  if (width < 1) throw new PhotoError('the crop size must be at least 1 px');
+  return { left, top, size: width };
+}
+
+/**
+ * Applies the EXIF orientation, crops to `crop` when given (refused unless it lies inside the upright
+ * image), caps the long edge and encodes in `format`, with no metadata.
+ */
+export async function stripPhoto(input: Buffer, format: PhotoFormat, crop?: SquareCrop): Promise<StrippedPhoto> {
+  // rotate() with no angle applies the EXIF orientation, and extract() after it works in the upright
+  // image's pixels, before the cap; sharp writes no metadata unless asked.
+  let pipeline = sharp(input, { failOn: 'error' }).rotate();
+  if (crop) {
+    const { autoOrient } = await sharp(input, { failOn: 'error' }).metadata();
+    const { width, height } = autoOrient;
+    if (crop.left + crop.size > width || crop.top + crop.size > height) {
+      throw new PhotoError(`the crop (${crop.left},${crop.top},${crop.size}) falls outside the ${width}x${height} upright source`);
+    }
+    pipeline = pipeline.extract({ left: crop.left, top: crop.top, width: crop.size, height: crop.size });
+  }
+  pipeline = pipeline.resize({ width: MAX_LONG_EDGE, height: MAX_LONG_EDGE, fit: 'inside', withoutEnlargement: true });
   const output = format === 'jpeg' ? pipeline.jpeg({ quality: 85, mozjpeg: true }) : format === 'webp' ? pipeline.webp({ quality: 85 }) : pipeline.avif({ quality: 60 });
   const { data, info } = await output.toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height };

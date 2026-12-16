@@ -323,7 +323,7 @@ his phone (FR-017, FR-019, SC-009).
 
 ## Standing follow-ups (triggered by an event; nothing above depends on them)
 
-- [ ] T056 [US1] **When the owner sends his headshot** (the spec assumes by 20 Dec): `scripts/add-home-photo.ts` on `scripts/lib/photo.ts` into `data/home/` (oriented, long edge capped at 2,400 px, every metadata field stripped, re-checked), `scan-images`' owner-photo rule extended to `data/home/`, the crop and shape (square or round) put to him with screenshots, the alt text approved in a question round, `approve-story --home` over the bytes and the text (FR-008; research.md R10), in its own PR
+- [x] T056 [US1] **When the owner sends his headshot** (the spec assumes by 20 Dec): `scripts/add-home-photo.ts` on `scripts/lib/photo.ts` into `data/home/` (oriented, long edge capped at 2,400 px, every metadata field stripped, re-checked), `scan-images`' owner-photo rule extended to `data/home/`, the crop and shape (square or round) put to him with screenshots, the alt text approved in a question round, `approve-story --home` over the bytes and the text (FR-008; research.md R10), in its own PR
 - [ ] T057 [US3] **When Writing's first piece is published**: after its merge and deploy, check live that `/` shows Writing's door and the header's "Writing", and that *What's coming*'s Writing item is gone (US3; FR-015)
 - [ ] T058 [US2] **On 4 April 2027 (race day) and the day after**: check live that the door reads "Race day", then "Result coming soon", and that the race item has left *What's coming*. A post-race panel is a later change, not this spec's
 - [ ] T059 **Whenever the agent adds a term to the private-terms file**: `gh secret set PRIVATE_TERMS` again in the same session (T013)
