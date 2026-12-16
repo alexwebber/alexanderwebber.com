@@ -3393,3 +3393,29 @@ end. Add each new decision as a dated entry at the end, as it's made.
   again at the session's permission prompt): from `C:\temp\private-terms.txt` (no BOM, 39 terms), confirmed by
   `gh secret list` (name and date only, 2026-12-14 11:54 UTC). **The rule:** whenever the agent adds a term to the
   file, it sets the secret again the same way in that session, so CI's list never falls behind the laptop's.
+- **2026-12-14** — **#198 (spec 006 slice 1) merged and live-checked**: its one box ticked, its 11 checks and
+  `main`'s Gate and deploy green ([run](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49289850791)),
+  `/`, `/running/` and `/cv/` answer 200. The merge opened three Dependabot alerts on `css-what` (#11–#13,
+  medium), reached only through `astro > svgo 4.1.0 > css-what 7`: build time only, over the site's own SVGs, and
+  no fix path (svgo 4.1.0, the latest on 14 Dec, pins `css-what ^7`; astro 7.5.1 still takes that svgo).
+  Dismissed as tolerable risk with that reason; revisit when svgo takes css-what 8.
+- **2026-12-14** — **Spec 006 slice 2, the page in previews (T024–T045): choices made while building it.**
+  - **Built by a `/speckit-implement` subagent**, after the main conversation had started it inline (T024, T032,
+    T033, T036, T041 and a hero draft), against this file's rule that `/speckit-*` commands run as real
+    subagents; the owner caught it, and the subagent reviewed and kept or rebuilt that work.
+  - **The previews reuse the CV preview's trees** (`typical`, `minimal` for `no-linkedin`, `stress` for `long`) and
+    Writing's `first` preview, rather than copies; Running's trees and the home text are per state, each state
+    from its own seed.
+  - **`writingHome().live` is false when Writing's store refuses** (a take still the agent's among them): Writing's
+    own build hook stops the build with the reason, so the home page never shows a door to it.
+  - **Running's door after the race:** Hero's "Finished in 3:18:42" once a result is recorded, unless the
+    campaign's figures already give that time (found in the screenshots: the time showed twice). Alone on a
+    desktop (Writing not live, the go-live case) its parts keep a 32rem width.
+  - **The hero is layout B with the photo beside the name** on a phone (72 px) and 160 px from 48rem; a photo
+    stacked above the name (R11's layout E) missed 360 x 640's first screen.
+  - **`.gitattributes`**: slice 1's `data/home/** text eol=lf` also marked the headshot JPEG as text; the rules
+    now name yaml and json, and `*.jpg` is binary.
+  - **Spec 005's `005-writing-slice1b`** edits `src/pages/index.astro`, which this slice moved to
+    `src/home/routes/stub.astro`: a note under 005's T088 says where its line goes now and to read `WRITING_LINE`.
+  - **Checks:** a deploy build's `dist/` is byte-identical to `main`'s (286 files); Lighthouse (mobile) on
+    `typical` and `long`: performance 100, accessibility 100, LCP 0.91 s, 7.1–7.7 KB gzip in all.

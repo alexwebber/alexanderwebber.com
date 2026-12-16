@@ -1,0 +1,32 @@
+title: Dolor et labore ut
+description: Quis commodo ut sed aliquip nisi enim amet do veniam magna amet.
+share_alt: Eiusmod et nisi minim nostrud laboris adipiscing consequat aliqua.
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Ea commodo
+  link_label: Aliqua ea sed
+writing:
+  heading: Consectetur labore
+  link_label: Ullamco ea amet
+building:
+  title: Ut labore sit
+  items:
+    - id: site
+      text: Nisi et aliqua minim incididunt ut sed.
+      link: /running/
+    - id: factory
+      text: Et commodo consequat lorem elit incididunt aliquip.
+coming:
+  title: Lorem ea
+  items:
+    - id: writing
+      text: Minim labore consequat eiusmod ipsum veniam.
+      until: writing-live
+    - id: race
+      text: Sed ea commodo quis incididunt minim.
+      until: 2027-04-04
+approved:
+  date: 2026-11-01
+  sha256: af3482e1953c854d2e732438cf6d4ca7a8c10907b746a9dd36882a067ce5480d

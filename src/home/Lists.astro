@@ -1,0 +1,66 @@
+---
+// The home page's two lists (spec 006 T042; contracts/routes.md *The new page*, item 4; FR-014,
+// FR-015): *What I'm building*, then *What's coming*, each an <h2> and a <ul> of the approved items,
+// side by side from 48rem and stacked below. An item whose `until` has passed for the build day
+// isn't rendered, and a list left empty isn't either, heading included (src/home/lists.ts). An item
+// links only where its `link` says, and the build has already refused a link to a page it won't
+// publish (src/home/guards/links.ts).
+import { visibleItems, type ListContext } from './lists.ts';
+import { LISTS, type HomeText } from './text.ts';
+
+export interface Props {
+  text: Pick<HomeText, 'building' | 'coming'>;
+  context: ListContext;
+}
+
+const { text, context } = Astro.props;
+const lists = LISTS.map((name) => ({ name, title: text[name].title, items: visibleItems(text[name], context) })).filter((list) => list.items.length > 0);
+---
+
+{
+  lists.length > 0 && (
+    <div class="home-lists" data-home-lists>
+      {lists.map(({ name, title, items }) => (
+        <section class="home-list" aria-labelledby={`home-${name}`} data-home-list={name}>
+          <h2 id={`home-${name}`}>{title}</h2>
+          <ul>
+            {items.map((item) => (
+              <li data-home-item={item.id}>{item.link ? <a href={item.link}>{item.text}</a> : item.text}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .home-lists {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-7);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 48rem) {
+    .home-lists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+</style>

@@ -7,10 +7,11 @@ import { DataValidationError, formatIssue } from '../../../src/shared/storage/in
 import { NO_LIST, NO_LIST_WARNING } from '../../../src/shared/privacy/private-terms.ts';
 import { checkHomeText, JOB_SEEKING_PHRASES, saysLookingForWork } from '../../../src/home/guards/job-seeking.ts';
 import { checkLinks, publishedPaths } from '../../../src/home/guards/links.ts';
-import { checkHomeBuild, NO_TEXT } from '../../../src/home/integration.ts';
+import { checkHomeBuild, homeRoutes, NO_TEXT } from '../../../src/home/integration.ts';
 import { validateHome } from '../../../src/home/validate.ts';
 import { approved, madeUpHomeText, writeHome } from '../../helpers/home.ts';
 import { tempRepo, type TempRepo } from '../../helpers/temp-repo.ts';
+import { brief, writeWriting, writingFiles } from '../../helpers/writing.ts';
 
 let repo: TempRepo;
 afterEach(() => repo?.cleanup());
@@ -142,6 +143,19 @@ describe("the build's first hook (T020)", () => {
     );
   });
 
+  it("lets a list link to /writing/ only once Writing is live, by Writing's own state (T039)", () => {
+    repo = tempRepo();
+    writeCv(true);
+    const text = madeUpHomeText();
+    text.building.items[0]!.link = '/writing/';
+    writeHome(repo.root, text);
+    expect(() => checkHomeBuild(repo.root, warn, WITH_TERMS)).toThrow("data/home/page.yaml  building.site  field link: points at a page this build doesn't publish");
+    writeWriting(repo.root, { ...writingFiles(), briefs: [brief({ take: { by: 'agent', text: 'A made-up take the owner has not made his own.' } })] });
+    expect(() => checkHomeBuild(repo.root, warn, WITH_TERMS)).toThrow("field link: points at a page this build doesn't publish");
+    writeWriting(repo.root, writingFiles());
+    expect(() => checkHomeBuild(repo.root, warn, WITH_TERMS)).not.toThrow();
+  });
+
   it('fails a listed deploy build with no list, and warns on any other', () => {
     repo = tempRepo();
     writeCv(true);
@@ -149,6 +163,19 @@ describe("the build's first hook (T020)", () => {
     expect(() => checkHomeBuild(repo.root, warn, { PRIVATE_TERMS_REQUIRED: '1', ...NO_FILE })).toThrow(NO_LIST);
     expect(() => checkHomeBuild(repo.root, warn, NO_FILE)).not.toThrow();
     expect(warnings).toEqual([NO_LIST_WARNING]);
+  });
+});
+
+describe('the switch (T028; decision 8)', () => {
+  it("injects the stub's page and card while unlisted, the new page's once listed", () => {
+    expect(homeRoutes(false)).toEqual([
+      { pattern: '/', entrypoint: './src/home/routes/stub.astro' },
+      { pattern: '/og/site.png', entrypoint: './src/home/routes/stub-card.ts' },
+    ]);
+    expect(homeRoutes(true)).toEqual([
+      { pattern: '/', entrypoint: './src/home/routes/index.astro' },
+      { pattern: '/og/site.png', entrypoint: './src/home/routes/card.ts' },
+    ]);
   });
 });
 

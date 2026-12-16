@@ -1,0 +1,35 @@
+title: Nostrud minim commodo exercitation
+description: Tempor amet ut amet consequat sed aliquip dolor elit nostrud enim nisi.
+share_alt: Commodo minim nisi magna eiusmod elit dolore ea dolore.
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Enim amet
+  link_label: Adipiscing sit sed
+writing:
+  heading: Laboris ad
+  link_label: Labore sit amet
+building:
+  title: Ipsum ad sit
+  items:
+    - id: site
+      text: Dolore minim aliqua consequat dolore laboris dolor.
+      link: /running/
+    - id: factory
+      text: Sit amet consequat incididunt laboris ullamco consectetur.
+coming:
+  title: Veniam sit
+  items:
+    - id: writing
+      text: Do ad consequat veniam consectetur dolor.
+      until: writing-live
+    - id: race
+      text: Ex sit commodo ipsum dolore ipsum.
+      until: 2027-04-04
+photo:
+  file: headshot.jpg
+  alt: "A made-up picture: a gradient from teal to grey with a pale circle in the middle"
+approved:
+  date: 2026-11-01
+  sha256: e7b1df957bb6d7e8140c4a65a7647720422d1b3645b584df413e42cb47296f7c

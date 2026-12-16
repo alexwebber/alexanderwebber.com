@@ -1,0 +1,32 @@
+title: Nisi sit nisi ut
+description: Et ad do ullamco ipsum nisi magna commodo enim aliqua elit lorem.
+share_alt: Dolor sit sed consectetur ex laboris ad laboris incididunt.
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Quis ad
+  link_label: Eiusmod sit amet
+writing:
+  heading: Ea ad
+  link_label: Aliqua sit aliqua
+building:
+  title: Consectetur ad consequat
+  items:
+    - id: site
+      text: Ad minim labore consectetur aliqua ut adipiscing.
+      link: /running/
+    - id: factory
+      text: Elit ad ut aliqua ut ex laboris.
+coming:
+  title: Ullamco sit
+  items:
+    - id: writing
+      text: Ut ad ut nisi elit veniam.
+      until: writing-live
+    - id: race
+      text: Lorem enim nisi elit aliqua minim.
+      until: 2027-04-04
+approved:
+  date: 2026-11-01
+  sha256: 89107122eff339a428b37ea18821964b8ce58d4e349996c674ec78deac1fddf7

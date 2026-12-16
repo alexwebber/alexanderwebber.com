@@ -1,0 +1,35 @@
+title: Commodo et aliqua elit
+description: Enim commodo consequat ad laboris nostrud ea sed ut nisi aliquip commodo.
+share_alt: Adipiscing et commodo consequat amet quis aliqua sit adipiscing.
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Laboris commodo
+  link_label: Labore et nisi
+writing:
+  heading: Ipsum commodo
+  link_label: Veniam et sed
+building:
+  title: Do commodo quis
+  items:
+    - id: site
+      text: Nostrud et amet et eiusmod do amet.
+      link: /running/
+    - id: factory
+      text: Tempor commodo sit nisi minim ullamco elit.
+coming:
+  title: Ex et
+  items:
+    - id: writing
+      text: Magna labore sit amet consequat aliqua.
+      until: writing-live
+    - id: race
+      text: Amet ea aliqua magna eiusmod magna.
+      until: 2027-04-04
+photo:
+  file: headshot.jpg
+  alt: "A made-up picture: a gradient from teal to grey with a pale circle in the middle"
+approved:
+  date: 2026-11-01
+  sha256: d7c9a74852da20164cd42846e9d9f3526993a88c630dced2bcd0a2d7a191dd6f

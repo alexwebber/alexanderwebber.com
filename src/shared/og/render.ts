@@ -5,7 +5,12 @@
 //
 // Pages link to /og/<name>.png (contracts/routes.md); each image is a static endpoint built with
 // ogEndpoint(). Sections pass their own colours, so shared code holds no section identity.
+//
+// `font: 'display'` (spec 006 T026; research.md R9) draws the title in the professional look's display
+// face, Space Grotesk 700, read from its @fontsource package's WOFF as the CV's card does; the rest
+// stays Inter. Without it a card renders exactly as before.
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import type { APIRoute } from 'astro';
 import satori from 'satori';
@@ -29,6 +34,8 @@ export interface OgCard {
   /** Data attribution an exported image must carry, e.g. Garmin's (FR-077). */
   attribution?: string;
   colours?: OgColours;
+  /** The title's face: Inter (the default) or the professional look's display face. */
+  font?: 'display';
 }
 
 // The shared light tokens (src/shared/design/tokens.css).
@@ -39,13 +46,30 @@ const SITE_COLOURS: OgColours = {
   accent: '#1c5cab',
 };
 
+/**
+ * The professional theme's light colours (src/shared/design/professional.css: page, text, secondary
+ * text, accent), for the CV's look on a shared card; tests/unit/og.test.ts checks them against it.
+ */
+export const PROFESSIONAL_OG_COLOURS: OgColours = {
+  background: '#f6f7f9',
+  text: '#171b22',
+  muted: '#5b6370',
+  accent: '#0f6b6b',
+};
+
 // Read from the repo root (builds and tests run there), not relative to this module: Astro
 // bundles endpoints into dist/, where a module-relative path no longer points at src/.
 const FONT_DIR = 'src/shared/og/fonts';
+// Resolved as Node resolves a package from the repo root, walking up to the nearest node_modules: a
+// drill's scratch copy of the site has none of its own (tests/helpers/scratch-site.ts).
+const DISPLAY_FONT = '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff';
+const DISPLAY_FAMILY = 'Space Grotesk';
 
-let fonts: Promise<Parameters<typeof satori>[1]['fonts']> | undefined;
+type Fonts = Parameters<typeof satori>[1]['fonts'];
+let fonts: Promise<Fonts> | undefined;
+let displayFont: Promise<Fonts[number]> | undefined;
 
-function loadFonts() {
+function loadFonts(display: boolean): Promise<Fonts> {
   fonts ??= Promise.all(
     ([400, 700] as const).map(async (weight) => ({
       name: 'Inter',
@@ -54,7 +78,9 @@ function loadFonts() {
       data: await readFile(resolve(FONT_DIR, `inter-latin-${weight}-normal.woff`)),
     })),
   );
-  return fonts;
+  if (!display) return fonts;
+  displayFont ??= readFile(createRequire(resolve('package.json')).resolve(DISPLAY_FONT)).then((data) => ({ name: DISPLAY_FAMILY, weight: 700 as const, style: 'normal' as const, data }));
+  return Promise.all([fonts, displayFont]).then(([inter, face]) => [...inter, face]);
 }
 
 // Satori takes React-style element objects; no JSX or React is needed to build them.
@@ -75,7 +101,8 @@ export function cardTree(card: OgCard): Node {
   if (card.eyebrow) {
     top.push(h({ fontSize: 34, fontWeight: 700, color: c.accent, marginBottom: 20 }, card.eyebrow));
   }
-  top.push(h({ fontSize: card.title.length > 40 ? 64 : 80, fontWeight: 700, lineHeight: 1.1, color: c.text }, card.title));
+  const face: Record<string, string> = card.font === 'display' ? { fontFamily: DISPLAY_FAMILY } : {};
+  top.push(h({ fontSize: card.title.length > 40 ? 64 : 80, fontWeight: 700, lineHeight: 1.1, color: c.text, ...face }, card.title));
   if (card.subtitle) {
     top.push(h({ fontSize: 38, color: c.muted, marginTop: 28, lineHeight: 1.3 }, card.subtitle));
   }
@@ -99,7 +126,7 @@ async function renderOgSvg(card: OgCard): Promise<string> {
   return satori(cardTree(card) as Parameters<typeof satori>[0], {
     width: OG_WIDTH,
     height: OG_HEIGHT,
-    fonts: await loadFonts(),
+    fonts: await loadFonts(card.font === 'display'),
   });
 }
 

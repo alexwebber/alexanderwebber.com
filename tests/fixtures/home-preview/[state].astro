@@ -1,0 +1,35 @@
+---
+// /home-preview/<state>/ (SHELL_PREVIEW=1 only): the new home page over each state's made-up CV, Running
+// tree, Writing and home text (store.ts, generate.ts), through the real HomePage and the sections' real
+// entries, for tests/e2e/home.spec.ts, tests/a11y/home.spec.ts and the PR's screenshots. The header's
+// "CV" shows as it will once the CV is listed (store.ts forces the switch on).
+import type { GetStaticPaths, ImageMetadata } from 'astro';
+import HomePage from '../../../src/home/HomePage.astro';
+import { PREVIEW_NOW, PREVIEW_STATES, PREVIEW_TODAY, previewHome, previewRunningStore, type PreviewState } from './store.ts';
+
+export const getStaticPaths = (() => PREVIEW_STATES.map((state) => ({ params: { state }, props: { state } }))) satisfies GetStaticPaths;
+
+interface Props {
+  state: PreviewState;
+}
+
+// The made-up headshots (generate.ts); the glob lives here, not in store.ts, which plain Node imports.
+const photos = import.meta.glob<ImageMetadata>('/tests/fixtures/home-preview/data/*/data/home/*.jpg', { eager: true, import: 'default' });
+
+const { state } = Astro.props;
+const { hero, text, writing } = previewHome(state);
+const image = text.photo ? photos[`/tests/fixtures/home-preview/data/${state}/data/home/${text.photo.file}`] : undefined;
+if (text.photo && !image) throw new Error(`home preview ${state}: ${text.photo.file} not found`);
+const photo = text.photo && image ? { image, alt: text.photo.alt } : undefined;
+---
+
+<HomePage
+  hero={hero}
+  text={text}
+  writing={writing}
+  running={previewRunningStore(state)}
+  today={PREVIEW_TODAY}
+  now={PREVIEW_NOW}
+  photo={photo}
+  image={`/og/home-preview-${state}.png`}
+/>
