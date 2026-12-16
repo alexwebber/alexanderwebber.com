@@ -17,6 +17,7 @@ import { scanPrivacy } from '../../scripts/scan-privacy.ts';
 import { validateData } from '../../scripts/validate-data.ts';
 import { formatIssue } from '../../src/shared/storage/errors.ts';
 import { buildFailure, builtHtmlFiles, copySite, GATE_STEPS, REPO, runGate, snapshotDist, type GateRun } from '../helpers/scratch-site.ts';
+import { pinDrillTerms } from '../helpers/drill-terms.ts';
 
 const PREVIEW = join(REPO, 'tests/fixtures/writing-preview/typical/data/writing');
 const NEWEST = '2026-12-11';
@@ -30,6 +31,9 @@ let gate: GateRun;
 const measured: string[] = [];
 
 test.describe.configure({ mode: 'serial' });
+
+// A made-up private-terms list, never the laptop's (tests/helpers/drill-terms.ts).
+pinDrillTerms(test);
 
 test.beforeAll(async ({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'builds once, not per device');

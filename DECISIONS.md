@@ -3453,3 +3453,21 @@ end. Add each new decision as a dated entry at the end, as it's made.
   `/home-preview/real/` (a `SHELL_PREVIEW=1` build served with `astro preview --host`), he reached the CV,
   Running and Donate each in one tap and found the page inviting, appealing and professional: "Yes to both,
   merge-ready". No changes; #200 is ready to merge.
+- **2026-12-16** — **Drills pin a made-up private-terms list.** #200's Playwright job
+  ([run 49820142185](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49820142185)) failed three
+  drills (`cv-launch.spec.ts:194`, `story-launch.spec.ts:138`, `story-none.spec.ts:60`), each on one extra
+  validate-data warning: `data/home/page.yaml: private terms: no list (...): not checked`. Once the real
+  `data/home/page.yaml` arrived, validate-data over a copy of the real data read the private-terms list from the
+  environment, and the drills assert their exact warnings. They passed on the laptop only because
+  `C:\temp\private-terms.txt` exists there; CI's Playwright job has no list, by design (the secret goes only to
+  the gate action's build and scan-privacy steps). `story-launch.spec.ts:314` would have failed the same way
+  (the serial run stopped first). **Fix**: `tests/helpers/drill-terms.ts`'s `pinDrillTerms(test)` sets a
+  made-up one-term list (in no tracked file but the helper and its test) through `PRIVATE_TERMS`, points
+  `PRIVATE_TERMS_FILE` at a file that doesn't exist, and puts the environment back after the file's tests. Every
+  drill over a copy of the real `data/` calls it (the eight scratch-copy specs and `tests/unit/scratch-site.test.ts`),
+  so they run the same on the laptop and in CI and never read the real list; `home-guards.spec.ts` keeps its own
+  environments, which test the no-list cases on purpose. Not chosen: giving the Playwright job the secret (the
+  list would reach more steps than need it) or filtering the warning out of the expectations (it would hide a
+  real change). No assertion weakened and nothing in `src/` changed: the Gate's real check of the real page
+  against the real list (build and scan-privacy, `PRIVATE_TERMS_REQUIRED` on a deploy build) and pr-ready's are
+  as they were. The `gate-drill` skill's helper table names `pinDrillTerms`.

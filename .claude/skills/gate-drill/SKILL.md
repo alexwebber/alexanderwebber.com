@@ -20,6 +20,7 @@ is stopped by it. Unit tests plant faults in tiny trees (`tests` skill); a drill
 | `snapshotDist(dir)` | Every file's sha256: equal before and after shows a failed build left `dist/` intact. |
 | `serveDist(dist)` | Serves the copy's `dist/` like Cloudflare (`/a/` → `index.html`, else 404 with the 404 page); `base` for `page.goto`, `close()` in `afterAll`. Build first: it indexes files when it starts. |
 | `builtHtmlFiles(dir)` | Every built `.html` under a folder. |
+| `pinDrillTerms(test)` (`tests/helpers/drill-terms.ts`) | Call it above the spec's `beforeAll` (vitest: `pinDrillTerms({ beforeAll, afterAll })`). Sets a made-up private-terms list in the process for the file, so validate-data and builds over the copy see the same list on the laptop and in CI, and the real list is never read. Every drill over the real `data/` needs it: without it, an exact warning list passes only where `C:\temp\private-terms.txt` exists. |
 
 Not covered by `runGate`: `npm ci`, gen-types and `astro check` (the copy shares the repo's
 `node_modules` and generated types), and the R2 run-ID map (CI only), so `scan-privacy` runs without

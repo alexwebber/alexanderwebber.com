@@ -26,6 +26,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { parse, stringify } from 'yaml';
 import { addDays, formatDateTime, londonDate } from '../../src/shared/format/dates.ts';
 import { copySite, GATE_STEPS, runGate, serveDist, type DistServer, type GateRun } from '../helpers/scratch-site.ts';
+import { pinDrillTerms } from '../helpers/drill-terms.ts';
 
 const DAY_MS = 86_400_000;
 // Whole minutes, as refresh.json carries them; the page shows hours and minutes.
@@ -53,6 +54,9 @@ function builtPages(dir = join(root, 'dist', 'running'), path = '/running/'): st
 }
 
 test.describe.configure({ mode: 'serial' });
+
+// A made-up private-terms list, never the laptop's (tests/helpers/drill-terms.ts).
+pinDrillTerms(test);
 
 test.beforeAll(async ({}, testInfo) => {
   // Playwright runs beforeAll once per project, and the drill checks built HTML and gate results,

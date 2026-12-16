@@ -8,8 +8,12 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chapter, chapterFile, writeStory, yaml } from '../helpers/journey.ts';
 import { copySite, GATE_STEPS, REPO, runGate, scratchRepo, snapshotDist } from '../helpers/scratch-site.ts';
+import { pinDrillTerms } from '../helpers/drill-terms.ts';
 
 let root: string;
+
+// A made-up private-terms list, never the laptop's (tests/helpers/drill-terms.ts).
+pinDrillTerms({ beforeAll, afterAll });
 
 beforeAll(() => {
   root = join(mkdtempSync(join(tmpdir(), 'aw-scratch-')), 'site');

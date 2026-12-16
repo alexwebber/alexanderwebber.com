@@ -19,6 +19,7 @@ import { validateData } from '../../scripts/validate-data.ts';
 import { formatIssue } from '../../src/shared/storage/errors.ts';
 import { closing, CLOSING, JOURNEY, NOTE, note, page, PAGE, writeApproved } from '../helpers/journey.ts';
 import { builtHtmlFiles, copySite, GATE_STEPS, runGate, scratchRepo, serveDist, type DistServer, type GateRun } from '../helpers/scratch-site.ts';
+import { pinDrillTerms } from '../helpers/drill-terms.ts';
 
 let root: string;
 let dist: string;
@@ -26,6 +27,9 @@ let gate: GateRun;
 let server: DistServer | undefined;
 
 test.describe.configure({ mode: 'serial' });
+
+// A made-up private-terms list, never the laptop's (tests/helpers/drill-terms.ts).
+pinDrillTerms(test);
 
 test.beforeAll(async ({}, testInfo) => {
   // The checks read built files and one 404, which don't depend on the viewport, so it builds once.

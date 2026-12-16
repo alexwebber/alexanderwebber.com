@@ -37,6 +37,7 @@ import { homeHero } from '../../src/sections/cv/home/hero.ts';
 import { CvStore } from '../../src/sections/cv/data/store/index.ts';
 import { renderOgPng } from '../../src/shared/og/render.ts';
 import { buildFailure, buildSite, builtHtmlFiles, copySite, GATE_STEPS, REPO, runGate, snapshotDist, type GateRun } from '../helpers/scratch-site.ts';
+import { pinDrillTerms } from '../helpers/drill-terms.ts';
 
 const EXPORT = join(REPO, 'tests/fixtures/cv-export/typical/export.json');
 const TIMELINE = 'data/cv/timeline.yaml';
@@ -51,6 +52,9 @@ let gate: GateRun;
 const measured: string[] = [];
 
 test.describe.configure({ mode: 'serial' });
+
+// A made-up private-terms list, never the laptop's (tests/helpers/drill-terms.ts).
+pinDrillTerms(test);
 
 test.beforeAll(async ({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'builds once, not per device');

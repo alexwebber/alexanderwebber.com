@@ -39,6 +39,7 @@ import { validateData } from '../../scripts/validate-data.ts';
 import { formatIssue } from '../../src/shared/storage/errors.ts';
 import { chapter, chapterFile, JOURNEY, lorem, page as pageWording, writeStory, yaml } from '../helpers/journey.ts';
 import { buildSite, builtHtmlFiles, copySite, GATE_STEPS, REPO, runGate, scratchRepo, serveDist, type DistServer, type GateRun } from '../helpers/scratch-site.ts';
+import { pinDrillTerms } from '../helpers/drill-terms.ts';
 import { approvedText, readJourney, storyText } from '../helpers/story-text.ts';
 
 const ID = 'chapter-a';
@@ -56,6 +57,9 @@ let gate: GateRun;
 let server: DistServer | undefined;
 
 test.describe.configure({ mode: 'serial' });
+
+// A made-up private-terms list, never the laptop's (tests/helpers/drill-terms.ts).
+pinDrillTerms(test);
 
 test.beforeAll(async ({}, testInfo) => {
   // One build, read as files and opened in a phone-sized context, so it runs in the desktop project.
