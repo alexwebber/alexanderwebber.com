@@ -1,0 +1,37 @@
+# The home page's own words (spec 006; specs/006-home-page/contracts/home-text.md), approved by the owner
+# as one set. Any change, one character included, needs his fresh approval, then
+# `node scripts/approve-story.ts --home`, which writes `approved`.
+title: "Alexander Webber: engineering leader"
+description: "Engineering leader in platform engineering and agentic software delivery: my CV, my training for Brighton Marathon 2027 for Martlets, and what I’m building."
+share_alt: "Alexander Webber: engineering leader in platform engineering and agentic software delivery."
+hero:
+  cv_label: Read my CV
+  linkedin_label: LinkedIn
+running:
+  heading: Running
+  link_label: Every run, goal and pound raised
+writing:
+  heading: Writing
+  link_label: Read the latest brief
+building:
+  title: What I’m building
+  items:
+    - id: site
+      text: "alexanderwebber.com, this site: built spec-first by coding agents I direct, its data refreshed automatically."
+    - id: factory
+      text: "My software factory: my own agentic delivery process, the rules and agents that build this site."
+    - id: family-admin
+      text: "A family-admin app, built with my software factory: in progress."
+coming:
+  title: What’s coming
+  items:
+    - id: writing
+      text: Agentic Perspectives, my weekly brief on where agentic software engineering is heading.
+      until: writing-live
+    - id: race
+      text: "Brighton Marathon on 4 April 2027: my first marathon, for Martlets hospice."
+      link: /running/
+      until: 2027-04-04
+approved:
+  date: 2026-12-16
+  sha256: 3c7208e2cd7f27e36557b98feb621af72d0fd8cff72bdd71a7cf5329f0f7fa4c
