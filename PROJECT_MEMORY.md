@@ -252,6 +252,10 @@ which took every entry up to then:
 - An `export const X = 'lit'` widens to `string` when spread into an array beside literal tuples
   (`[...STATES, X]`), which `astro check` then refuses where a union is expected: declare it `as const`
   (spec 006, 16 Dec).
+- A drill that asserts an exact warning list must pin every environment input the validator reads (here
+  the private-terms list: a made-up list set for the file, the real file pointed away), or it passes only
+  where that input happens to exist: three drills passed on the laptop, which has the list, and failed in
+  CI, which doesn't (spec 006, 16 Dec).
 
 ## Open questions
 

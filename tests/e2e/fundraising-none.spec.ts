@@ -16,6 +16,7 @@ import { expect, test } from '@playwright/test';
 import { parse, stringify } from 'yaml';
 import { validateData } from '../../scripts/validate-data.ts';
 import { buildSite, builtHtmlFiles, copySite } from '../helpers/scratch-site.ts';
+import { pinDrillTerms } from '../helpers/drill-terms.ts';
 
 let root: string;
 let dist: string;
@@ -23,6 +24,9 @@ let dataErrors: string[];
 let charity: string;
 
 test.describe.configure({ mode: 'serial' });
+
+// A made-up private-terms list, never the laptop's (tests/helpers/drill-terms.ts).
+pinDrillTerms(test);
 
 test.beforeAll(async ({}, testInfo) => {
   // The checks read built files, which don't depend on the viewport, so it builds once.
