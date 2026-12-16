@@ -22,9 +22,9 @@
 //
 // Nothing it prints quotes the alt text or caption: they are story text, published only once approved.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { isMap, isScalar, parseDocument, YAMLSeq } from 'yaml';
-import { outputName, PhotoError, readSource, stripPhoto, writeStripped } from './lib/photo.ts';
+import { isInside, outputName, PhotoError, readSource, stripPhoto, writeStripped } from './lib/photo.ts';
 import { isMain } from './lib/walk.ts';
 import { journeyTarget } from './approve-story.ts';
 
@@ -55,13 +55,6 @@ export interface AddedChapterPhoto {
   height: number;
 }
 
-/** True when `path` is `root` or inside it (case-insensitively on Windows). */
-function inside(root: string, path: string): boolean {
-  const fold = (p: string) => (process.platform === 'win32' ? p.toLowerCase() : p);
-  const rel = relative(fold(resolve(root)), fold(resolve(path)));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
-}
-
 export async function addChapterPhoto(options: AddChapterPhoto): Promise<AddedChapterPhoto> {
   const description = options.description.trim();
   const caption = options.caption.trim();
@@ -71,7 +64,7 @@ export async function addChapterPhoto(options: AddChapterPhoto): Promise<AddedCh
   if (named?.kind !== 'chapter') throw new PhotoError('the chapter is not a chapter ID (lower-case letters, digits and single hyphens)');
   const yamlFile = join(options.root, named.file);
   if (!existsSync(yamlFile)) throw new PhotoError(`${named.file} does not exist: the chapter must be written first`);
-  if (inside(options.root, options.source)) {
+  if (isInside(options.root, options.source)) {
     throw new PhotoError('the source is inside the repository: keep the original (with its metadata) outside it, and pass its path');
   }
   const folder = named.file.slice(0, named.file.lastIndexOf('/'));
