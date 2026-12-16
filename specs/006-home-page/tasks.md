@@ -299,7 +299,7 @@ his phone (FR-017, FR-019, SC-009).
 - [x] T049 [US1] Write `data/home/page.yaml` exactly as approved, by script from the approved text with a scratch-copy comparison (the skill candidate's steps), run `node scripts/approve-story.ts --home`, then `npm run validate-data`
 - [x] T050 [US1] Add the `real` preview state (contracts/routes.md): the real CV, Running and Writing data and the real `data/home/page.yaml`, with the switch forced on, in preview builds only; its `generate.ts` entry reads nothing private
 - [X] T051 [US1] Raise slice 3's PR by the PR routine (`/pr-ready --suites` for the data-only change), with screenshots of `/home-preview/real/` at phone width and on a desktop, light and dark (decision 4)
-- [ ] T052 [US1] (owner, guided by the agent) His phone review (SC-009; quickstart.md §5; decision 4): build with `SHELL_PREVIEW=1`, start `npx astro preview --host` in the background, give him `http://<laptop-ip>:4321/home-preview/real/` to open on his phone over home Wi-Fi, ask whether he finds the CV, Running and Donate each in one tap and whether the page is "inviting, appealing and professional", then stop the server by its id. Changes he asks for go back through T048 and T049
+- [X] T052 [US1] (owner, guided by the agent) His phone review (SC-009; quickstart.md §5; decision 4): build with `SHELL_PREVIEW=1`, start `npx astro preview --host` in the background, give him `http://<laptop-ip>:4321/home-preview/real/` to open on his phone over home Wi-Fi, ask whether he finds the CV, Running and Donate each in one tap and whether the page is "inviting, appealing and professional", then stop the server by its id. Changes he asks for go back through T048 and T049
 
 **Checkpoint**: the real page, approved and seen, waits for go-live.
 

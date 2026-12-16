@@ -3449,3 +3449,7 @@ end. Add each new decision as a dated entry at the end, as it's made.
     go-live's export (T053) brings it.
   - **Cost**: the implement subagent about **215k tokens** (98 tool calls, 20 min, the full suites included),
     against slice 1's 344k; the words' three question rounds were the main session's.
+- **2026-12-16** — **Spec 006 T052: the owner's phone review passed.** On his phone over home Wi-Fi, at
+  `/home-preview/real/` (a `SHELL_PREVIEW=1` build served with `astro preview --host`), he reached the CV,
+  Running and Donate each in one tap and found the page inviting, appealing and professional: "Yes to both,
+  merge-ready". No changes; #200 is ready to merge.
