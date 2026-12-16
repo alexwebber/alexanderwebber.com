@@ -1,7 +1,7 @@
 // Made-up home page text for tests and drills (spec 006; contracts/home-text.md's example). Never real
 // words: slices 1 and 2 use made-up text only. `writeHome` plants an approved data/home/page.yaml (and
 // its photo) in a test root, approved over homeSha256 as approve-story --home would.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { stringify } from 'yaml';
 import { homeSha256, PAGE_FILE, type HomeText } from '../../src/home/text.ts';
@@ -43,11 +43,16 @@ export function approved(text: UnapprovedHomeText, date = '2026-12-20', photoByt
   return { ...text, approved: { date, sha256: homeSha256(text, photoBytes) } };
 }
 
-/** Writes data/home/page.yaml under `root` (approved unless the text already has `approved`), and the photo's bytes when it names one. */
+/**
+ * Replaces data/home/ under `root` with page.yaml (approved unless the text already has `approved`), and
+ * the photo's bytes when it names one. The folder is emptied first: a scratch copy of the real site holds
+ * the real headshot, which the loader refuses once the made-up text no longer names it.
+ */
 export function writeHome(root: string, text: UnapprovedHomeText | HomeText, photoBytes: Uint8Array = MADE_UP_PHOTO): void {
   const withPhoto = text.photo ? photoBytes : undefined;
   const full = 'approved' in text && text.approved ? (text as HomeText) : approved(text, undefined, withPhoto);
   const file = join(root, PAGE_FILE);
+  rmSync(dirname(file), { recursive: true, force: true });
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, stringify(full, { lineWidth: 0 }));
   if (text.photo) writeFileSync(join(dirname(file), text.photo.file), photoBytes);
