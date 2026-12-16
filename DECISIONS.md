@@ -3471,3 +3471,24 @@ end. Add each new decision as a dated entry at the end, as it's made.
   real change). No assertion weakened and nothing in `src/` changed: the Gate's real check of the real page
   against the real list (build and scan-privacy, `PRIVATE_TERMS_REQUIRED` on a deploy build) and pr-ready's are
   as they were. The `gate-drill` skill's helper table names `pinDrillTerms`.
+- **2026-12-16** — **#200 and #201 merged** (spec 006 slice 3, the words; the drills' made-up terms list).
+  `/after-merge 200` and `/after-merge 201`: no boxes; #201's 10 checks green; #200's one red check was its
+  Playwright job, the failure #201 fixed (entry above). `main`'s Gate green with the deploy for both
+  ([run 49831845086](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49831845086),
+  [run 49838836415](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49838836415)); `/`, `/running/`
+  and `/cv/` answer 200, `/` still the stub. The `006-home-slice2-screens` and `006-home-slice3-screens` branches
+  stay (the 2026-11-05 rule: screenshot branches outlive their PRs).
+- **2026-12-16** — **Spec 006 T056: the home page's photo, approved.** `scripts/add-home-photo.ts` on
+  `scripts/lib/photo.ts`, which gains an optional square crop (`--crop=<left>,<top>,<size>`, in the upright
+  image's pixels, applied before the 2,400 px cap and the strip; `.rotate().extract()` in sharp 0.35.5 crops the
+  upright image, and the crop is checked against `metadata().autoOrient`); `scan-images`' owner-photo rules cover
+  `data/home/`. Built by a `/speckit-implement` subagent (about 187k tokens, 75 tool calls, 11 min); the original
+  stays outside the repository, and the committed `data/home/headshot.jpg` (1160 x 1160) carries no metadata.
+  **The owner's picks (16 Dec, in-chat question rounds, each the recommended option):** the alt text "Alexander
+  Webber, smiling, in a navy jumper" (over the name alone, read twice in a row with the `<h1>`, and a fuller
+  description); **B, the circle with the tighter crop** (`--crop=330,420,1160`), over A, the career brief's
+  head-and-upper-chest crop as first drawn (`260,340,1300`, more wall above the head), and C, A in a rounded
+  square: at 72 px on a phone the tighter crop's face fills more of the circle. Shown as screenshots of
+  `/home-preview/real/` (phone and desktop) over a temporary local approval, since the real preview refuses
+  unapproved text; then his explicit yes to the whole text with the photo, and `approve-story --home`. The hero's
+  CSS is unchanged (it was already a circle). Nothing a visitor sees changes until go-live (slice 4).
