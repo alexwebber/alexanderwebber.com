@@ -85,7 +85,7 @@ test('has its own title, description, share image and nav entry', async ({ page 
 
 test('the site home links to the landing page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Running' }).click();
+  await page.getByRole('banner').getByRole('navigation', { name: 'Site', exact: true }).getByRole('link', { name: 'Running', exact: true }).click();
   await expect(page).toHaveURL(/\/running\/$/);
 });
 
@@ -273,6 +273,47 @@ test.describe('on a phone (SC-001, FR-073)', () => {
     testInfo.annotations.push({ type: 'measured', description: measured });
     expect(box.y + box.height, measured).toBeLessThanOrEqual(640 - 24);
   });
+
+  // Spec 007 FR-013, SC-006: Donate stays on a 360 x 780 and a 320 x 780 first screen with the site
+  // menu's links as built and with a third link (Writing, once live). The third link is added in the page,
+  // so the check holds before Writing goes live: it may move the menu to its own line under the name, and
+  // then moves Donate by no more than that line (research.md R7). Measured on the same page with the link
+  // and without, so it holds on any font.
+  for (const width of [360, 320]) {
+    test(`Donate is on a ${width} x 780 first screen with the menu's links, and with a third`, async ({ page }, testInfo) => {
+      test.skip(!hasCard, 'the focus race has no published campaign');
+      const fresh = new Date(Date.now() - 3_600_000).toISOString().replace(/\.\d+Z$/, 'Z');
+      await page.route('**/running/api/freshness', (route) =>
+        route.fulfill({ json: { intervals: { last_success_at: fresh }, generated_at: fresh } }),
+      );
+      await page.setViewportSize({ width, height: 780 });
+      await open(page);
+      await expect(page.locator('[data-stale-notice]').first()).toBeHidden();
+      await page.evaluate(() => document.fonts.ready);
+      const donate = page.locator('.fundraising-card').getByRole('link', { name: 'Donate on JustGiving', exact: true });
+      const bottom = () => donate.evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+      const menu = page.getByRole('banner').getByRole('navigation', { name: 'Site', exact: true });
+      const before = await bottom();
+      const links = await menu.getByRole('link').count();
+      const line = (await menu.boundingBox())!.height;
+      await menu.getByRole('list').evaluate((ul) => {
+        if (ul.querySelectorAll('li').length >= 3) return; // Writing is live: the third link is real
+        const li = ul.lastElementChild!.cloneNode(true) as HTMLElement;
+        const a = li.querySelector('a')!;
+        a.removeAttribute('aria-current');
+        a.setAttribute('href', '/writing/');
+        a.textContent = 'Writing';
+        ul.append(li);
+      });
+      await expect(menu.getByRole('link')).toHaveCount(Math.max(links, 3));
+      const after = await bottom();
+      const measured = `Donate ends at ${before.toFixed(1)} px with ${links} links, ${after.toFixed(1)} with three, of 780`;
+      testInfo.annotations.push({ type: 'measured', description: measured });
+      expect(before, measured).toBeLessThanOrEqual(780);
+      expect(after, measured).toBeLessThanOrEqual(780);
+      expect(after - before, measured).toBeLessThanOrEqual(line + 1);
+    });
+  }
 
   test('at 360 px the race name keeps one line', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });

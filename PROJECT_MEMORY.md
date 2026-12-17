@@ -44,10 +44,11 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   header once a visitor leaves `/`. He picked option **A** (`DECISIONS.md`, 17 Dec): one header on every
   page, Running's links as page tabs under its title. Mocked up on the real pages and approved as shown the
   same day; **spec 007** (`specs/007-site-navigation/`) is written (#206), and its plan and tasks (17 Dec):
-  live at merge, no switch; spec 007 moves Writing's two links into the page; **one build PR** on
-  `007-site-nav-build`, built in four task groups (T003–T011, T012–T020, T021–T026, T027–T031), one implement
-  subagent each, briefed from `tasks.md`'s *Rules for every group*; then his review before merging (T032) and
-  the after-merge and live checks (T033–T034). BACKLOG.md's Running menu item goes in the build PR.
+  live at merge, no switch; spec 007 moves Writing's two links into the page. **The build PR** (branch
+  `007-site-nav-build`, 17 Dec) holds all four task groups (T003–T030) and the screenshots (T031); his name is
+  1rem below 22.5rem (his pick after T012's measurement). Next: his review before merging (T032: the
+  screenshots, then a local preview on his phone), then the after-merge and live checks (T033–T034) and the
+  next session's guided review (T035).
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session

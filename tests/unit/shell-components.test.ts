@@ -12,7 +12,10 @@ import LineChart from '../../src/shared/charts/LineChart.astro';
 import ProgressBar from '../../src/shared/charts/ProgressBar.astro';
 import RangeToggle from '../../src/shared/charts/RangeToggle.astro';
 import Base from '../../src/shared/layout/Base.astro';
-import Nav from '../../src/shared/layout/Nav.astro';
+import SectionNav from '../../src/shared/layout/SectionNav.astro';
+import SiteMenu from '../../src/shared/layout/SiteMenu.astro';
+import type { NavItem } from '../../src/shared/layout/nav.ts';
+import { siteMenu as builtMenu } from 'virtual:site-menu';
 import GarminAttribution from '../../src/sections/running/components/GarminAttribution.astro';
 import LastUpdated from '../../src/sections/running/components/LastUpdated.astro';
 import SectionLayout from '../../src/sections/running/components/SectionLayout.astro';
@@ -231,36 +234,127 @@ describe('Base and Meta', () => {
   it('refuses a page without a title or description', async () => {
     await expect(render(Base, { ...meta, description: ' ' })).rejects.toThrow(/title and a description/);
   });
+
+  // Spec 007 FR-001, T010: one banner on every page, holding the name and the site's menu, and nothing else.
+  const banners = (html: string) => [...html.matchAll(/<header class="site-header"[^>]*>([\s\S]*?)<\/header>/g)].map((m) => m[1]!);
+  const hrefs = (html: string) => [...html.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+
+  it("renders exactly one banner, holding the name and the build's site menu and no other nav (spec 007)", async () => {
+    const html = await render(Base, meta, { default: '<p>content</p>' }, '/running/goals/');
+    const header = banners(html);
+    expect(header).toHaveLength(1);
+    expect(header[0]).toMatch(/<a class="site-name" href="\/">Alexander Webber<\/a>/);
+    expect(header[0]!.match(/<nav\b/g)).toHaveLength(1);
+    expect(header[0]).toContain('<nav aria-label="Site"');
+    expect(hrefs(header[0]!.slice(header[0]!.indexOf('<nav')))).toEqual(builtMenu.map((item) => item.href));
+    expect(html.match(/<nav\b/g)).toHaveLength(1);
+  });
+
+  it('takes a menu prop over the build menu, for previews and tests', async () => {
+    const menu: NavItem[] = [
+      { label: 'Running', href: '/running/' },
+      { label: 'Writing', href: '/writing/' },
+    ];
+    const html = await render(Base, { ...meta, menu }, { default: '<p>content</p>' }, '/');
+    const header = banners(html)[0]!;
+    expect(hrefs(header.slice(header.indexOf('<nav')))).toEqual(['/running/', '/writing/']);
+    expect(header).toMatch(/<a href="\/writing\/">\s*Writing\s*<\/a>/);
+  });
+
+  it('has no header slot: content sent to "nav" renders nowhere (spec 007 T024)', async () => {
+    const html = await render(Base, meta, { default: '<p>content</p>', nav: '<nav aria-label="Elsewhere"><a href="/x/">X</a></nav>' }, '/');
+    expect(html).not.toContain('Elsewhere');
+    expect(html.match(/<nav\b/g)).toHaveLength(1);
+  });
+
+  it('marks the section it is given in the menu', async () => {
+    const html = await render(Base, { ...meta, menu: [{ label: 'Running', href: '/running/' }], section: '/running/' }, { default: '<p>content</p>' }, '/running/goals/');
+    expect(banners(html)[0]).toMatch(/href="\/running\/" aria-current="true"/);
+  });
 });
 
-describe('Nav', () => {
+describe('SiteMenu (spec 007)', () => {
+  const items = [
+    { label: 'CV', href: '/cv/' },
+    { label: 'Running', href: '/running/' },
+  ];
+
+  it('is a "Site" nav, named first, with a list of links', async () => {
+    const html = await render(SiteMenu, { items }, {}, '/');
+    expect(html).toMatch(/^<nav aria-label="Site"/);
+    expect(html.match(/<li>/g)).toHaveLength(2);
+    expect(html).toMatch(/<a href="\/cv\/">\s*CV\s*<\/a>/);
+  });
+
+  it('marks the page itself "page", its section "true", and nothing else', async () => {
+    const onCv = await render(SiteMenu, { items, section: '/cv/' }, {}, '/cv/');
+    expect(onCv).toMatch(/href="\/cv\/" aria-current="page"/);
+    expect(onCv).not.toMatch(/href="\/running\/" aria-current/);
+    const onLanding = await render(SiteMenu, { items, section: '/running/' }, {}, '/running/');
+    expect(onLanding).toMatch(/href="\/running\/" aria-current="page"/);
+    const onRun = await render(SiteMenu, { items, section: '/running/' }, {}, '/running/runs/2026-10-17-k3f7/');
+    expect(onRun).toMatch(/href="\/running\/" aria-current="true"/);
+    expect(onRun).not.toMatch(/href="\/cv\/" aria-current/);
+    for (const path of ['/', '/no-such-page/']) expect(await render(SiteMenu, { items }, {}, path)).not.toContain('aria-current');
+  });
+
+  it('marks nothing for a section that is not in the menu (the CV unlisted)', async () => {
+    const html = await render(SiteMenu, { items: [{ label: 'Running', href: '/running/' }], section: '/cv/' }, {}, '/cv/');
+    expect(html).not.toContain('aria-current');
+  });
+
+  it('ships no script (FR-008)', async () => {
+    const html = await render(SiteMenu, { items, section: '/running/' }, {}, '/running/goals/');
+    expect(html).not.toMatch(/<script\b/i);
+  });
+});
+
+describe('SectionNav', () => {
   const items = [
     { label: 'Overview', href: '/running/' },
     { label: 'Training', href: '/running/training/' },
   ];
 
   it('marks the current page, and the parent item of a page below it', async () => {
-    const onPage = await render(Nav, { label: 'Running', items }, {}, '/running/training/');
-    expect(onPage).toContain('<nav aria-label="Running">');
+    const onPage = await render(SectionNav, { label: 'Running', items }, {}, '/running/training/');
+    expect(onPage).toMatch(/^<nav aria-label="Running">/);
     expect(onPage).toMatch(/href="\/running\/training\/" aria-current="page"/);
     expect(onPage).not.toMatch(/href="\/running\/" aria-current/);
-    const below = await render(Nav, { label: 'Running', items, current: '/running/training/' }, {}, '/running/runs/2026-10-17-k3f7/');
+    const below = await render(SectionNav, { label: 'Running', items, current: '/running/training/' }, {}, '/running/runs/2026-10-17-k3f7/');
     expect(below).toMatch(/href="\/running\/training\/" aria-current="true"/);
+    expect(below).not.toMatch(/href="\/running\/" aria-current/);
+    const none = await render(SectionNav, { label: 'Running', items }, {}, '/elsewhere/');
+    expect(/<nav[\s\S]*?<\/nav>/.exec(none)![0]).not.toContain('aria-current');
+  });
+
+  it('is a named nav of ordinary links, not tabs that switch panels (spec 007 FR-010)', async () => {
+    const html = await render(SectionNav, { label: 'Running', items }, {}, '/running/training/');
+    expect(html).not.toMatch(/role="tab(list|panel)?"|aria-selected/);
+    expect([...html.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1])).toEqual(items.map((item) => item.href));
   });
 
   it('renders nothing with no items (no area has shipped)', async () => {
-    const empty = await render(Nav, { label: 'Running', items: [] });
+    const empty = await render(SectionNav, { label: 'Running', items: [] });
     expect(empty).not.toContain('<nav');
     expect(empty).not.toMatch(/<script\b/i);
   });
 
-  // Owner, 2026-11-06: on a phone the menu is one line that scrolls sideways, with the current
+  // Owner, 2026-11-06: on a phone the row is one line that scrolls sideways, with the current
   // page's link scrolled into view by a small inline script that reads the list just before it.
-  it('follows the menu with its one inline script, which finds the list just before it', async () => {
-    const html = await render(Nav, { label: 'Running', items }, {}, '/running/training/');
+  it('follows a swiping row with its one inline script, which finds the list just before it', async () => {
+    const html = await render(SectionNav, { label: 'Running', items }, {}, '/running/training/');
+    expect(html).toMatch(/<ul class="swipe">/);
     expect(html).toMatch(/<\/nav>\s*<script data-nav-scroll>[\s\S]*?previousElementSibling\.querySelector\('ul'\)[\s\S]*?<\/script>/i);
     expect(html.match(/<script\b/gi)).toHaveLength(1);
     expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+  });
+
+  it('with swipe={false}, emits no script and no swiping list (Writing, spec 005 FR-006)', async () => {
+    const html = await render(SectionNav, { label: 'Writing', items, swipe: false }, {}, '/running/training/');
+    expect(html).toMatch(/^<nav aria-label="Writing">/);
+    expect(html).not.toMatch(/<script\b/i);
+    expect(html).not.toContain('swipe');
+    expect(html).toMatch(/href="\/running\/training\/" aria-current="page"/);
   });
 });
 
@@ -359,13 +453,30 @@ describe('SectionLayout', () => {
     expect(await render(GarminAttribution, { scale: true })).toContain('>Source: Garmin</p>');
   });
 
+  // Spec 007 FR-006, FR-009: Running's areas are a row of page tabs in the page, under the heading and
+  // its Garmin line and before "Last updated"; the banner holds only the site's menu, Running marked.
+  it("puts Running's tab row in main, after the heading block and before \"Last updated\", and none in the banner", async () => {
+    setRunningStore(fakeStore());
+    const html = await render(SectionLayout, { ...props, garmin: true, current: '/running/training/' }, { default: '<p>body</p>' }, '/running/runs/2026-10-17-k3f7/');
+    const banner = /<header class="site-header"[^>]*>([\s\S]*?)<\/header>/.exec(html)![1]!;
+    expect(banner.match(/<nav\b[^>]*>/g)).toEqual(['<nav aria-label="Site" class="site-menu">']);
+    expect(banner).toMatch(/href="\/running\/" aria-current="true"/);
+    const main = /<main[\s\S]*<\/main>/.exec(html)![0];
+    expect(main.match(/<nav aria-label="Running">/g)).toHaveLength(1);
+    expect(main).toMatch(/<\/h1>\s*<p class="garmin-attribution" data-garmin-attribution>Source: Garmin<\/p>\s*<\/header>\s*<nav aria-label="Running">[\s\S]*?<\/nav>\s*<script data-nav-scroll>[\s\S]*?<\/script>\s*<div class="last-updated"/);
+    const row = /<nav aria-label="Running">[\s\S]*?<\/nav>/.exec(main)![0];
+    expect(row).toMatch(/href="\/running\/training\/" aria-current="true"/);
+    expect(row.match(/aria-current/g)).toHaveLength(1);
+  });
+
   it('leaves "Last updated" out with lastUpdated={false}, and keeps it by default (spec 003 FR-071)', async () => {
     setRunningStore(fakeStore());
     const without = await render(SectionLayout, { ...props, lastUpdated: false }, { default: '<p>body</p>' }, '/running/goals/');
     expect(without).not.toMatch(/data-last-updated|Last updated|data-stale-ms/);
-    // The menu's own inline script (Nav: the current page's link scrolled into view) is the only one.
+    // The tab row's own inline script (the current page's tab scrolled into view) is the only one.
     expect(without.match(/<script\b[^>]*>/gi)).toEqual(['<script data-nav-scroll>']);
-    expect(without).toMatch(/<\/h1>\s*<\/header>\s*<p>body<\/p>/);
+    // With neither line, the tab row comes straight after the heading, then the page.
+    expect(without).toMatch(/<\/h1>\s*<\/header>\s*<nav aria-label="Running">[\s\S]*?<\/nav>\s*<script data-nav-scroll>[\s\S]*?<\/script>\s*<p>body<\/p>/);
     const withDefault = await render(SectionLayout, { ...props, lastUpdated: true }, { default: '<p>body</p>' }, '/running/goals/');
     expect(withDefault).toContain('Last updated 17 Oct 2026, 20:17');
     expect(withDefault).toBe(await render(SectionLayout, props, { default: '<p>body</p>' }, '/running/goals/'));

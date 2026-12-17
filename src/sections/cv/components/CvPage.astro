@@ -27,7 +27,7 @@ const { cv, downloadBase = '/cv/', image = ogPath('/cv/') } = Astro.props;
 const imageAlt = `${cv.page.title}, above a strip of changes for each theme of the career on one time scale.`;
 ---
 
-<Base title={cv.page.title} description={cv.page.description} image={image} imageAlt={imageAlt} theme="theme-professional theme-cv">
+<Base title={cv.page.title} description={cv.page.description} image={image} imageAlt={imageAlt} theme="theme-professional theme-cv" section="/cv/">
   <Fragment slot="head">
     <Font cssVariable="--font-cv-display" preload />
     <Font cssVariable="--font-cv-text" />

@@ -6,6 +6,7 @@
 // The switch at `/` both ways is in tests/e2e/cv-launch.spec.ts; the build's refusals in home-guards.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { visibleItems } from '../../src/home/lists.ts';
+import { siteMenu } from '../../src/home/site-menu.ts';
 import { today as londonToday } from '../../src/shared/format/dates.ts';
 import { PREVIEW_STATES, PREVIEW_TODAY, REAL_STATE, STATE_SOURCES, previewHome, realHome, type PreviewState } from '../fixtures/home-preview/store.ts';
 
@@ -20,7 +21,8 @@ async function open(page: Page, state: PreviewState): Promise<string> {
 const hero = (page: Page) => page.locator('[data-home-hero]');
 const door = (page: Page) => page.locator('[data-running-door]');
 const writingDoor = (page: Page) => page.locator('[data-writing-door]');
-const siteNav = (page: Page) => page.getByRole('navigation', { name: 'Site', exact: true });
+// The site's menu, in the page's one banner (spec 007 FR-001).
+const siteNav = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: 'Site', exact: true });
 const words = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 // --- The hero (T029; US1) ----------------------------------------------------------------------------
@@ -82,20 +84,21 @@ test.describe('the first screen (SC-001; research.md R11)', () => {
   }
 });
 
-// --- The header (FR-004, FR-005; owner decision 2) -----------------------------------------------------
+// --- The header (FR-004, FR-005; owner decision 2; spec 007: the site's menu, built by siteMenu) ---------
 
-for (const state of ['typical', 'writing-not-live'] as const) {
+for (const state of ['typical', 'writing-not-live', 'writing-live'] as const) {
   test(`${state}: the header keeps the site name, then the menu: CV, Running${STATE_SOURCES[state].writing ? ', Writing' : ''}`, async ({ page }) => {
+    const { hero: h, writing } = previewHome(state);
     await open(page, state);
+    await expect(page.getByRole('banner')).toHaveCount(1);
     await expect(page.locator('.site-header .site-name')).toHaveText('Alexander Webber');
-    const expected = [
-      ['CV', '/cv/'],
-      ['Running', '/running/'],
-      ...(STATE_SOURCES[state].writing ? [['Writing', '/writing/']] : []),
-    ];
+    const expected = siteMenu({ cvListed: h.listed, writingLive: writing.live });
+    expect(expected.map((item) => item.label)).toEqual(['CV', 'Running', ...(STATE_SOURCES[state].writing ? ['Writing'] : [])]);
     const links = siteNav(page).getByRole('link');
-    await expect(links).toHaveText(expected.map(([label]) => label!));
-    for (const [i, [, href]] of expected.entries()) await expect(links.nth(i)).toHaveAttribute('href', href!);
+    await expect(links).toHaveText(expected.map((item) => item.label));
+    for (const [i, { href }] of expected.entries()) await expect(links.nth(i)).toHaveAttribute('href', href);
+    // The home page is no section's: nothing marked (spec 007 data-model.md *Current location*).
+    await expect(siteNav(page).locator('[aria-current]')).toHaveCount(0);
   });
 }
 
@@ -277,7 +280,8 @@ for (const state of PREVIEW_STATES) {
     }
   });
 
-  test(`${state}: the only script is the menu's inline one, and no request leaves the site (SC-007, FR-023)`, async ({ page, baseURL }) => {
+  // The menu's inline script went with spec 007: the site menu has none (its FR-008).
+  test(`${state}: no script, and no request leaves the site (SC-007, FR-023; spec 007 FR-008)`, async ({ page, baseURL }) => {
     const outside: string[] = [];
     page.on('request', (request) => {
       if (!request.url().startsWith(baseURL!) && !request.url().startsWith('data:')) outside.push(request.url());
@@ -285,9 +289,8 @@ for (const state of PREVIEW_STATES) {
     const html = await open(page, state);
     await page.waitForLoadState('networkidle');
     expect(outside).toEqual([]);
-    const scripts = await page.locator('script').evaluateAll((els) => els.map((s) => ({ src: s.getAttribute('src'), nav: s.hasAttribute('data-nav-scroll') })));
-    expect(scripts).toEqual([{ src: null, nav: true }]);
-    expect(html.match(/<script\b/g)).toHaveLength(1);
+    await expect(page.locator('script')).toHaveCount(0);
+    expect(html).not.toMatch(/<script\b/);
   });
 }
 

@@ -4,7 +4,7 @@
 import type { GetStaticPaths } from 'astro';
 import BriefPage from '../../../src/sections/writing/components/BriefPage.astro';
 import { loadWriting, type BriefView, type WritingView } from '../../../src/sections/writing/data/writing.ts';
-import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from './store.ts';
+import { PREVIEW_STATES, previewMenu, previewPaths, previewStore, type PreviewState } from './store.ts';
 
 export const getStaticPaths = (() =>
   PREVIEW_STATES.flatMap((state) => {
@@ -21,4 +21,4 @@ interface Props {
 const { state, view, brief } = Astro.props;
 ---
 
-<BriefPage view={view} brief={brief} paths={previewPaths(state)} />
+<BriefPage view={view} brief={brief} paths={previewPaths(state)} menu={previewMenu(state)} />

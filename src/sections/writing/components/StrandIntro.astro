@@ -1,11 +1,14 @@
 ---
 // /writing/agentic-perspectives/ (spec 005 T035; contracts/routes.md; FR-007, US1 scenario 5): what the
 // strand is, how a brief is made, the sources followed by kind, then every brief newest first with the
-// latest brief's date. *All briefs* on a brief opens this page at its list (#briefs).
+// latest brief's date. *All briefs* on a brief opens this page at its list (#briefs). Writing's row
+// (WritingNav) sits straight after the <h1>; Base marks Writing in the site's menu (spec 007 FR-003,
+// FR-012).
 import Base from '../../../shared/layout/Base.astro';
+import type { NavItem } from '../../../shared/layout/nav.ts';
 import { dayText } from '../domain/weeks.ts';
 import type { WritingView } from '../data/writing.ts';
-import { briefPath, strandImage, type WritingPaths, WRITING_PATHS } from '../paths.ts';
+import { briefPath, listPath, strandImage, type WritingPaths, WRITING_PATHS } from '../paths.ts';
 import FollowedSources from './FollowedSources.astro';
 import Latest from './Latest.astro';
 import Prose from './Prose.astro';
@@ -18,17 +21,19 @@ import '../styles/writing.css';
 interface Props {
   view: WritingView;
   paths?: WritingPaths;
+  /** The site's menu, for previews only (Base's own otherwise): a Writing-live menu in a test build. */
+  menu?: readonly NavItem[] | undefined;
 }
 
-const { view, paths = WRITING_PATHS } = Astro.props;
+const { view, paths = WRITING_PATHS, menu } = Astro.props;
 const { section, strand, briefs, latest, sourceGroups } = view;
 ---
 
-<Base title={pageTitle(strand.title, section.title)} description={strand.description} image={strandImage(paths)} imageAlt={strand.title} theme="theme-professional theme-writing">
+<Base title={pageTitle(strand.title, section.title)} description={strand.description} image={strandImage(paths)} imageAlt={strand.title} theme="theme-professional theme-writing" section={listPath(paths)} menu={menu}>
   <Fragment slot="head"><WritingHead paths={paths} /></Fragment>
-  <WritingNav slot="nav" view={view} paths={paths} current="strand" />
   <div class="writing writing-strand">
     <h1>{strand.title}</h1>
+    <WritingNav view={view} paths={paths} current="strand" />
     <Prose text={strand.intro} />
     <section class="writing-section">
       <h2>How a brief is made</h2>

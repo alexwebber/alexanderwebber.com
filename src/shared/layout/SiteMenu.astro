@@ -1,0 +1,99 @@
+---
+// The site's menu (spec 007; contracts/navigation.md): a navigation region named "Site", in the header
+// of every page after the site name (Base.astro). Its items come from the menu's one definition
+// (src/home/site-menu.ts, through virtual:site-menu or a caller's `menu`).
+//
+// Marks (data-model.md *Current location*; research.md R5): the link to the page being viewed gets
+// aria-current="page"; the link to the page's section (`section`, e.g. /running/ on a run's page) gets
+// aria-current="true"; nothing else is marked, so the home page, the stub and the 404 mark nothing.
+//
+// No script, ever (FR-008). The list never wraps within itself: Base's header row moves it whole under
+// the name when it doesn't fit beside it (R7). Not printed: links are no use on paper (R8).
+//
+// Keep aria-label as the <nav>'s first attribute: tests match `<nav aria-label="Site"` in built pages.
+import type { NavItem } from './nav.ts';
+
+export interface Props {
+  items: readonly NavItem[];
+  /** The menu href of the section this page belongs to, e.g. "/running/"; none on home, stub and 404. */
+  section?: string | undefined;
+}
+
+const { items, section } = Astro.props;
+const path = Astro.url.pathname;
+
+function ariaCurrent(href: string): 'page' | 'true' | undefined {
+  if (path === href) return 'page';
+  return href === section ? 'true' : undefined;
+}
+---
+
+<nav aria-label="Site" class="site-menu">
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} aria-current={ariaCurrent(item.href)}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    /* Never wraps within itself: the header moves the whole menu under the name instead (R7). */
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Tight on phones, so the name and two links share one line at 320 and 360px in every font we test
+     (Base.astro's header row; owner, 17 Dec 2026); today's gap from 48rem. */
+  @media (min-width: 48rem) {
+    ul {
+      gap: var(--space-4);
+    }
+  }
+
+  li {
+    flex: none;
+  }
+
+  /* 24px minimum target size (WCAG 2.2 2.5.8) from the 24px line itself, with no block padding: a
+     taller link made the header taller than the name's own line. */
+  a {
+    display: inline-block;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    line-height: 1.5rem;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a:hover {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+  }
+
+  /* The mark is bold and an underline, never colour alone; both survive forced colours (R8). */
+  a[aria-current] {
+    color: var(--color-text);
+    font-weight: var(--weight-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+  }
+
+  @media print {
+    .site-menu {
+      display: none;
+    }
+  }
+</style>

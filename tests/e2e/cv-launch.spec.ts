@@ -270,10 +270,11 @@ test('the share image: /og/cv.png is built at 1200 x 630 and the page names it',
 // search engines not to index the PDFs, the sitemap leaves /cv/ out and no other page links to it; a
 // rebuild with listed: true (unlisted-off's export) reverses the first three.
 // Spec 006 T030 (SC-006; FR-024): the same setting switches `/` and /og/site.png. Unlisted, `/` is
-// today's stub (its heading and line, no professional theme, no menu) and its card, and no page links
-// /cv/ (the byte-for-byte comparison with main is the PR routine's dist/ check); listed, with made-up
-// approved home text, `/` is the new home page, whose header's "CV" and Read my CV are the only links to
-// /cv/ from another page, and /og/site.png is the new card. Last: it replaces the CV.
+// today's stub (its heading and line, no professional theme; since spec 007 the site menu, Running alone)
+// and its card, and no page links /cv/ (the byte-for-byte comparison with main is the PR routine's dist/
+// check); listed, with made-up approved home text, `/` is the new home page, every page's site menu links
+// /cv/ (spec 007), and so does the home page's Read my CV, and /og/site.png is the new card. Last: it
+// replaces the CV.
 test('FR-004: unlisted, then listed, by the one setting', async () => {
   test.setTimeout(240_000);
   const dist = join(root, 'dist');
@@ -284,7 +285,12 @@ test('FR-004: unlisted, then listed, by the one setting', async () => {
   expect(stub).toContain('<h1>Alexander Webber</h1>');
   expect(stub).toMatch(/<a href="\/running\/">Running<\/a>: training, races and the road to Brighton Marathon 2027\./);
   expect(stub).not.toContain('theme-professional');
-  expect(stub).not.toContain('<nav');
+  // Spec 007 (edge cases *The CV unlisted*, *The stub home page*): the stub gains the site header, whose
+  // menu holds Running alone, nothing marked; still no link to /cv/ (`linking` above).
+  expect(stub.match(/<nav\b/g)).toHaveLength(1);
+  const stubMenu = /<nav aria-label="Site"[^>]*>([\s\S]*?)<\/nav>/.exec(stub)?.[1] ?? '';
+  expect([...stubMenu.matchAll(/<a href="([^"]+)"[^>]*>\s*([^<]*?)\s*<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([['/running/', 'Running']]);
+  expect(stubMenu).not.toContain('aria-current');
   const stubCard = readFileSync(join(dist, 'og/site.png'));
   expect(stubCard.equals(await renderOgPng({ title: 'Alexander Webber', subtitle: 'Running, training and the road to Brighton Marathon 2027.' }))).toBe(true);
 
@@ -297,7 +303,10 @@ test('FR-004: unlisted, then listed, by the one setting', async () => {
   writeHome(root, madeUpHomeText());
   await buildSite(root);
   const listed = unlistedState(dist);
-  expect(listed).toEqual({ noindex: false, pdfHeader: false, imageHeader: false, inSitemap: true, linking: ['index.html'] });
+  // Listed, every page links /cv/: the site menu's "CV" is on every page (spec 007 FR-002).
+  const pages = builtHtmlFiles(dist).filter((f) => !f.startsWith('cv/'));
+  expect(pages).toContain('index.html');
+  expect(listed).toEqual({ noindex: false, pdfHeader: false, imageHeader: false, inSitemap: true, linking: pages });
   expect(existsSync(join(dist, '_headers'))).toBe(false);
   const home = readFileSync(join(dist, 'index.html'), 'utf8');
   const text = madeUpHomeText();
@@ -311,6 +320,6 @@ test('FR-004: unlisted, then listed, by the one setting', async () => {
   expect(card.equals(await renderOgPng(homeCard(hero)))).toBe(true);
   expect(card.equals(stubCard)).toBe(false);
   measured.push(
-    "unlisted switch: listed false: noindex, the PDFs' and share image's X-Robots-Tag in dist/_headers, out of the sitemap, no page links to /cv/, / and /og/site.png the stub's; listed true: none of those (no _headers written), in the sitemap, / the new home page (its header's CV and Read my CV link /cv/), /og/site.png the new card",
+    "unlisted switch: listed false: noindex, the PDFs' and share image's X-Robots-Tag in dist/_headers, out of the sitemap, no page links to /cv/, / and /og/site.png the stub's; listed true: none of those (no _headers written), in the sitemap, every page's site menu links /cv/, / the new home page (its Read my CV links /cv/ too), /og/site.png the new card",
   );
 });
