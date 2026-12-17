@@ -65,6 +65,15 @@ async function renderView(view: JourneyView): Promise<string> {
 }
 
 const main = (html: string) => /<main[\s\S]*<\/main>/.exec(html)![0];
+/** The story's own markup in main: Running's tab row (spec 007 FR-009), which comes straight after the
+ *  heading on this page, checked there once and cut, so the story's assertions meet only the story. */
+const ROW = /<\/header><nav aria-label="Running"><ul class="swipe">[\s\S]*?<\/nav><script data-nav-scroll>[\s\S]*?<\/script>/;
+const story = (html: string) => {
+  const inMain = main(html);
+  expect(inMain.match(/<nav aria-label="Running">/g)).toHaveLength(1);
+  expect(inMain).toMatch(ROW);
+  return inMain.replace(ROW, '</header>');
+};
 const count = (html: string, pattern: RegExp) => html.match(new RegExp(pattern.source, 'g'))?.length ?? 0;
 const chapterHtml = (html: string, id: string) => new RegExp(`<section class="story-chapter" id="${id}"[\\s\\S]*?</section>`).exec(html)![0];
 
@@ -199,7 +208,7 @@ describe('the text is exactly as approved (US2)', () => {
       chapters: [{ ...view.chapters[0]!, paragraphs: [{ kind: 'text', parts: ['Lorem <b>ipsum</b> & dolor'] }], takeaway: 'Sit <i>amet</i> & co' }],
       note: 'Note <script>x</script> & more',
     };
-    const html = main(await renderView(tricky));
+    const html = story(await renderView(tricky));
     expect(html).toContain('<p>Lorem &lt;b&gt;ipsum&lt;/b&gt; &amp; dolor</p>');
     expect(html).toContain('<p>Sit &lt;i&gt;amet&lt;/i&gt; &amp; co</p>');
     expect(html).toContain('<p class="story-note">Note &lt;script&gt;x&lt;/script&gt; &amp; more</p>');
@@ -239,16 +248,16 @@ describe('the page (FR-002, FR-005, FR-007, FR-008, FR-071)', () => {
 
   it('leads with the h1 and the first chapter: no "Last updated", no Garmin line, no script', async () => {
     const html = await render({ chapters: [asChapter(FIGURES)] });
-    expect(main(html)).toMatch(/<\/h1><\/header><div class="story-layout"><div class="story-page"><section class="story-chapter"/);
+    expect(story(html)).toMatch(/<\/h1><\/header><div class="story-layout"><div class="story-page"><section class="story-chapter"/);
     expect(html).not.toMatch(/data-last-updated|Last updated|data-garmin-attribution/);
-    // The menu's inline script (the current page's link scrolled into view) is the only one.
+    // The tab row's inline script (the current page's tab scrolled into view) is the only one.
     expect(html.match(/<script\b[^>]*>/gi)).toEqual(['<script data-nav-scroll>']);
     expect(html).toContain('<title>' + PAGE.title + ' · Running · Alexander Webber</title>');
     expect(html).toContain(`<meta name="description" content="${PAGE.description}">`);
   });
 
   it('with one chapter, shows no list, numbering, "coming soon" or placeholder (US1.7)', async () => {
-    const html = main(await render({ chapters: [asChapter(chapter())] }));
+    const html = story(await render({ chapters: [asChapter(chapter())] }));
     expect(html).not.toMatch(/<details|<ol|<ul|Chapters|Chapter 1|coming soon|placeholder|\{\{/i);
   });
 
@@ -271,13 +280,13 @@ describe('the chapter list and "Back to chapters" (FR-052, SC-010, research.md R
   });
 
   it('shows no list and no back links at three chapters', async () => {
-    const html = main(await render({ chapters: many(3) }));
+    const html = story(await render({ chapters: many(3) }));
     expect(html).not.toMatch(/<details|<ul|<nav|story-chapter-list|story-sidebar|Back to chapters|>Chapters</);
   });
 
   it('at four, puts a closed "Chapters" list between the h1 and the first chapter, names in chapter order, unnumbered', async () => {
     const chapters = many(4);
-    const html = main(await render({ chapters }));
+    const html = story(await render({ chapters }));
     const details = list(html)!;
     expect(details).toBeDefined();
     // Closed by default: no `open` attribute.

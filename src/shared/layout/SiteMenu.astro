@@ -47,14 +47,15 @@ function ariaCurrent(href: string): 'page' | 'true' | undefined {
     display: flex;
     /* Never wraps within itself: the header moves the whole menu under the name instead (R7). */
     flex-wrap: nowrap;
-    gap: var(--space-3);
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* From 22.5rem (360px) today's gap; below it, tighter, so two links share the name's line at 320px. */
-  @media (min-width: 22.5rem) {
+  /* Tight on phones, so the name and two links share one line at 320 and 360px in every font we test
+     (Base.astro's header row; owner, 17 Dec 2026); today's gap from 48rem. */
+  @media (min-width: 48rem) {
     ul {
       gap: var(--space-4);
     }
@@ -64,12 +65,13 @@ function ariaCurrent(href: string): 'page' | 'true' | undefined {
     flex: none;
   }
 
+  /* 24px minimum target size (WCAG 2.2 2.5.8) from the 24px line itself, with no block padding: a
+     taller link made the header taller than the name's own line. */
   a {
     display: inline-block;
-    /* 24px minimum target size (WCAG 2.2 2.5.8) */
     min-width: 1.5rem;
     min-height: 1.5rem;
-    padding-block: var(--space-1);
+    line-height: 1.5rem;
     color: var(--color-text-secondary);
     text-decoration: none;
     white-space: nowrap;

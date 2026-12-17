@@ -1,15 +1,17 @@
 ---
-// The layout every Running page uses (T076): the shared Base shell in Running's warm theme, the
-// section nav built from the route registry (integration.ts), the page heading with Garmin
-// attribution right under it when the page shows Garmin data (T152, title-level placement), and
-// "Last updated" with the stale notice.
+// The layout every Running page uses (T076): the shared Base shell in Running's warm theme (Base marks
+// Running in the site's menu), the page heading with Garmin attribution right under it when the page
+// shows Garmin data (T152, title-level placement), then Running's areas as a row of page tabs (spec 007
+// FR-009: in the page, under the heading block and before "Last updated", never in the site header;
+// built from the route registry, integration.ts), and "Last updated" with the stale notice. A page with
+// neither Garmin line nor "Last updated" (the journey story) has the row straight after its heading.
 //
 // Slots: default = page content; "last-updated" replaces the freshness line (rarely needed).
 // `lastUpdated={false}` leaves the freshness line out altogether, for a page that isn't a data view
 // (the journey story, spec 003 FR-071). A prop rather than an empty slot, because Astro.slots.has
 // reports a conditional slot as filled.
 import Base from '../../../shared/layout/Base.astro';
-import Nav from '../../../shared/layout/Nav.astro';
+import SectionNav from '../../../shared/layout/SectionNav.astro';
 import type { NavItem } from '../../../shared/layout/nav.ts';
 import { runningAreas } from '../integration.ts';
 import { buildFreshness } from '../data/load.ts';
@@ -47,11 +49,11 @@ const attribution = garmin === true ? {} : garmin || undefined;
 ---
 
 <Base title={title} description={description} image={image} imageAlt={imageAlt} theme="theme-running" section="/running/">
-  <Nav slot="nav" label="Running" items={nav} current={current} />
   <header class:list={['page-header', { 'page-header-narrow': narrow }]}>
     <h1>{heading}</h1>
     {attribution && <GarminAttribution {...attribution} />}
   </header>
+  <SectionNav label="Running" items={nav} current={current} />
   {
     freshness && (
       <slot name="last-updated">

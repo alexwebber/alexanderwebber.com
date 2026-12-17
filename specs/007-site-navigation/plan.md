@@ -163,9 +163,15 @@ locally, and hands back in a few lines (what changed, tests run, anything odd). 
   Windows; CI's Linux font (DejaVu Sans) is wider, so the one-line test may fail there. Measure first (group 2's
   first task, with the fonts injected); tighten gaps further (`--space-2`) if needed. If even that fails, shrinking
   the name below 22.5rem is a visible change the mock-up didn't show: ask the owner, don't just do it.
+  **Resolved (owner, 17 Dec, option A after T012's measurement):** in DejaVu Sans the name is 208 px, so even
+  `--space-2` gaps left it 35 px short at 320 px and 21 px short at 360 px (and group 1's header broke the
+  360 x 640 guard on CI's font). Both header gaps are `--space-2` below 48rem and the name is 1rem below
+  22.5rem only; DejaVu then fits at 360 px with 3 px to spare, and tests hold the name's size and the one line.
 - **Donate's 360 x 640 guard** (bottom within 616 px, 24 px to spare) had about 7 px left on CI's font when it
   was set (Donate ended at 609 px, `landing.spec.ts`). The tab row must be no
-  taller than the menu line it replaces; trim its padding, not the guard ("don't loosen it").
+  taller than the menu line it replaces; trim its padding, not the guard ("don't loosen it"). **Resolved (17 Dec):**
+  the tab row has 2 px block padding and a `--space-1` bottom margin, which, with the header's tighter menu links, leaves Donate 3 px higher than before (605.9 px
+  at 360 px in DejaVu Sans, 10 px inside the guard).
 - **Vitest and the virtual module** (R4): the fallback is a plugin in `vitest.config.ts`.
 - **Unscoped "Running" link locators** in existing e2e tests now also match the menu (strict mode); CI's full
   run finds the ones the touched-file runs don't.

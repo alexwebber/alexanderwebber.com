@@ -1,0 +1,153 @@
+---
+// A section's own navigation, as a row of page tabs inside the page (spec 007, was Nav.astro, T073):
+// Running's areas under each Running page's heading, and Writing's two links. It is never in the site
+// header, which holds only the site's menu (SiteMenu.astro). The link to the current page gets
+// aria-current="page"; on a page below an item (e.g. a run under Training) the caller names that item
+// in `current`, which gets aria-current="true". The items are ordinary links to pages, so there is no
+// role="tablist" (spec 007 FR-010).
+//
+// The look (research.md R8): a thin rule under the whole row, edge to edge on a phone; the current tab
+// bold in the text colour with an accent bar drawn as a bottom border, which overlaps the rule. Every
+// mark is a border or bold, so it survives forced colours. Block padding is small (owner, 17 Dec 2026:
+// the header plus this row are no taller than the old header with Running's menu line, so the landing
+// page's Donate stays where it was); the 24px line keeps the 24px target. Focus draws inside the link,
+// so the scrolling list never clips it.
+//
+// On a phone (`swipe`, the default) the links stay on one line that swipes sideways (owner, 2026-11-06:
+// a second menu line pushed Donate below the first screen): the list runs to the screen's edges, fades
+// out at the end to show there's more, and its end padding is as wide as the fade, so the last link
+// shows clearly once scrolled to. Only the list scrolls, never the page. A small inline script scrolls
+// the current page's link into view when it starts off-screen (e.g. Fundraising); without JavaScript
+// the list starts at its beginning. Keyboard focus scrolls a link into view by itself. From 48rem every
+// tab shows. `swipe={false}` (Writing's two links, which always fit) emits no script and never scrolls.
+//
+// Keep aria-label as the <nav>'s only attribute before Astro's: tests match `<nav aria-label="Running"`.
+import type { NavItem } from './nav.ts';
+
+export interface Props {
+  /** Accessible name, e.g. "Running"; tells this nav apart from others on the page. */
+  label: string;
+  items: readonly NavItem[];
+  /** href of the item this page belongs under, when the page isn't itself in the list. */
+  current?: string | undefined;
+  /** One line that swipes sideways on a phone, with its scroll script (default). False: no script. */
+  swipe?: boolean;
+}
+
+const { label, items, current, swipe = true } = Astro.props;
+const path = Astro.url.pathname;
+
+function ariaCurrent(href: string): 'page' | 'true' | undefined {
+  if (path === href) return 'page';
+  return href === current ? 'true' : undefined;
+}
+---
+
+{
+  items.length > 0 && (
+    <>
+      <nav aria-label={label}>
+        <ul class:list={{ swipe }}>
+          {items.map((item) => (
+            <li>
+              <a href={item.href} aria-current={ariaCurrent(item.href)}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {swipe && (
+        <script is:inline data-nav-scroll>
+          (() => {
+            const list = document.currentScript.previousElementSibling.querySelector('ul');
+            const link = list.querySelector('[aria-current]');
+            if (!link || list.scrollWidth <= list.clientWidth) return;
+            const end = list.getBoundingClientRect().right - parseFloat(getComputedStyle(list).paddingRight);
+            const over = link.getBoundingClientRect().right - end;
+            if (over > 0) list.scrollLeft += over;
+          })();
+        </script>
+      )}
+    </>
+  )
+}
+
+<style>
+  nav {
+    margin-bottom: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    /* The links' bottom edge lies over the nav's rule, so the current tab's bar overlaps it; the first
+       link's text lines up with the heading above. */
+    margin: 0 0 -1px calc(-1 * var(--space-1));
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    flex: none;
+  }
+
+  a {
+    display: inline-block;
+    /* 24px minimum target size (WCAG 2.2 2.5.8): the 24px line, plus the padding and the bar. */
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: 0.125rem var(--space-1);
+    border-bottom: 3px solid transparent;
+    color: var(--color-text-secondary);
+    line-height: 1.5rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* Inside the link, so a list that scrolls (and so clips what overflows it) never cuts the ring off. */
+  a:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  a:hover {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+  }
+
+  a[aria-current] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: var(--weight-bold);
+  }
+
+  /* Phones: the rule runs edge to edge; a swiping row is one line that scrolls (see the comment above). */
+  @media (max-width: 47.99rem) {
+    nav {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+
+    ul {
+      margin-inline-start: 0;
+      padding-inline: calc(var(--gutter) - var(--space-1));
+    }
+
+    ul.swipe {
+      --nav-fade: 2.5rem;
+      flex-wrap: nowrap;
+      padding-inline: calc(var(--gutter) - var(--space-1)) var(--nav-fade);
+      overflow-x: auto;
+      /* Focus scrolls a link clear of the gutter and the fade: a link with only a sliver showing at
+         the edge counts as in view otherwise, and keyboard focus would stay there. */
+      scroll-padding-inline: var(--gutter) var(--nav-fade);
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--nav-fade)), transparent);
+    }
+
+    ul.swipe::-webkit-scrollbar {
+      display: none;
+    }
+  }
+</style>

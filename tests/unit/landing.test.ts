@@ -388,13 +388,30 @@ describe('section links with the story area (spec 003 US3)', () => {
     expect(html).toContain(`<p class="story-link" data-story-link><a href="/running/story/">${LINK.label}</a></p>`);
   });
 
-  it('puts "Story" second in the menu, after Overview, either way', async () => {
+  it('puts "Story" second in the tab row, after Overview, either way', async () => {
     for (const section of [SECTION, { ...SECTION, story_link: LINK } as SectionSettings]) {
       use({ section });
       const menu = (await page()).match(/<nav aria-label="Running">[\s\S]*?<\/nav>/)![0];
       expect(hrefs(menu)).toEqual(runningAreas.map((area) => area.href));
       expect(hrefs(menu).slice(0, 2)).toEqual(['/running/', '/running/story/']);
     }
+  });
+
+  // Spec 007 FR-006, FR-009, FR-010: the row is in the page, under the heading and its Garmin line and
+  // before "Last updated", with Overview marked as this page; the banner holds only the site's menu.
+  it('puts the "Running" tab row in main, after the heading block and before "Last updated", not in the banner', async () => {
+    use();
+    const html = await page();
+    const banner = html.match(/<header class="site-header"[^>]*>[\s\S]*?<\/header>/)![0];
+    expect(banner).not.toContain('aria-label="Running"');
+    expect(banner).toMatch(/<nav aria-label="Site"[^>]*>[\s\S]*?href="\/running\/" aria-current="page"/);
+    const main = html.match(/<main[\s\S]*<\/main>/)![0];
+    expect(main.match(/<nav aria-label="Running">/g)).toHaveLength(1);
+    expect(main).toMatch(/<\/h1>(\s*<p class="garmin-attribution"[^>]*>[^<]*<\/p>)?\s*<\/header>\s*<nav aria-label="Running"><ul class="swipe">[\s\S]*?<\/nav>\s*<script data-nav-scroll>[\s\S]*?<\/script>\s*<div class="last-updated"/);
+    const row = main.match(/<nav aria-label="Running">[\s\S]*?<\/nav>/)![0];
+    expect(row).toContain('<a href="/running/" aria-current="page">Overview</a>');
+    expect(row.match(/aria-current/g)).toHaveLength(1);
+    expect(row).not.toMatch(/role="tab/);
   });
 
   it('lists nothing of the story without the area', async () => {
