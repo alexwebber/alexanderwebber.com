@@ -17,12 +17,12 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-09T10:27:50.302107+00:00"
+      "installed_at": "2026-12-17T21:02:49.387818+00:00"
     },
     "house-process": {
-      "version": "0.20.0",
+      "version": "0.27.0",
       "source": "local",
-      "manifest_hash": "sha256:be1fa77f6e8e9c9043837ee8910e81f3f2a613a133981e37e727fa41e311e80a",
+      "manifest_hash": "sha256:9d8381bfc3294ff553c93a1a7e145a4655717571887760685f506d80675b7546",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -45,6 +45,7 @@
           "speckit.house-process.tips-docs",
           "speckit.house-process.tips-git",
           "speckit.house-process.tips-github-actions",
+          "speckit.house-process.tips-json-schema",
           "speckit.house-process.tips-maps",
           "speckit.house-process.tips-owner-content",
           "speckit.house-process.tips-privacy-pipelines",
@@ -60,7 +61,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-09T10:27:53.657600+00:00"
+      "installed_at": "2026-12-17T21:02:51.421830+00:00"
     }
   }
 }

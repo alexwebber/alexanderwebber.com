@@ -42,11 +42,18 @@ still says what the project now does.
      `times` from the phases since, propose building any task done twice or more by hand (with
      `next` set to the work that will need it), and add tasks this harvest's evidence shows were
      repeated.
+     Compare each skill's description with the one in `extension.yml`: they drift apart unnoticed.
    - **What every session loads.** Measure the files `CLAUDE.md` auto-loads (`PROJECT_MEMORY.md`,
-     the constitution). Every session and every subagent pays for them on each run. If they're past
-     about 40 KB, propose moving what's read rarely, usually the decisions log, to its own file
-     read on demand (e.g. `DECISIONS.md`, with a pointer left behind), and trimming *Next session*
-     to status and follow-ups.
+     the constitution). Every session and every subagent pays for them on each request. If they're
+     past about 40 KB, propose moving what's read rarely to a file read on demand, and trimming
+     *Next session* to status and follow-ups. A decisions log still kept in one file (a section
+     here, or a `DECISIONS.md` that every PR appends to) is proposed for `decisions/`, one file per
+     entry, with the old file frozen as an archive (`speckit-house-process-scaffold-memory`).
+   - **What the work cost.** From the decisions files' token costs since the last harvest, and
+     `context-size.mjs --file` on any subagent log still on the machine: subagents past about 250k
+     context, cold starts past about 100k before the first edit, and long waits on local suites.
+     Each is a candidate for the implement brief's reading list, a smaller task group, the
+     small-change path, or moving a suite to CI.
 
    **Then look at what was built**, against software-factory's solutions catalogue (read
    `solutions/README.md` from its `origin/main`):
@@ -55,7 +62,9 @@ still says what the project now does.
      entry in the catalogue's format, with the project that proved it and the versions it used.
      The brief's *Built new* line is the first place to look.
    - **Reuse.** Each entry the work reused (the brief's *The match*) gains this project in its
-     `reused-by`, with the level. When that is a building block's second project, propose
+     `reused-by`, with the level and the source commit the PR body recorded (`resolve-lives.ps1`
+     prints it), and any `lives:` path the work found moved is corrected. When that is a building
+     block's second project, propose
      extracting its code into the factory as its own piece of work (the catalogue's *Extracting*),
      not inside the harvest PR. An entry the project dropped or replaced, with no other project
      still using it, is proposed for deletion.
@@ -107,11 +116,10 @@ still says what the project now does.
      owner picked, in this project's own PR.
    - Global `~/.claude/CLAUDE.md`: show the exact lines and add them only with the owner's
      agreement.
-   - Add a one-line entry to this project's decisions log (in `PROJECT_MEMORY.md`, or the file it
-     points to) noting what was
-     sent upstream (with the PR link), so the next harvest knows where to start.
+   - Add a file to this project's `decisions/` noting what was sent upstream (with the PR link),
+     so the next harvest knows where to start.
    - Remove processed entries from *Upstream candidates*: ones sent upstream, and ones the
-     owner rejected or classified as project-specific (move those to the decisions log if worth
+     owner rejected or classified as project-specific (give those a file in `decisions/` if worth
      keeping). Leave deferred ones in place.
 
 5. Report what was applied and link any PRs.

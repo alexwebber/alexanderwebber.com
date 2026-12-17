@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for Astro: stripped inline whitespace, failed builds emptying or partly rewriting dist/, import.meta.glob outside Vite, astro preview under a coding agent, Node floors in patch releases, date-driven page tests, client scripts, scoped-style bloat, building a site copy, chunk renames and CSS chunking changes in dist/ diffs, Astro.slots.has, script is:inline, and building main beside a branch. Read before changing Astro pages, components, config or builds."
+description: "Agent tips for Astro: stripped inline whitespace, failed builds emptying or partly rewriting dist/, import.meta.glob outside Vite, astro preview under a coding agent, Node floors in patch releases, date-driven page tests, client scripts, scoped-style bloat, building a site copy, chunk renames and CSS chunking changes in dist/ diffs, Astro.slots.has, script is:inline, building main beside a branch, and the Fonts API copying fonts on every build. Read before changing Astro pages, components, config or builds."
 ---
 
 # Agent tips: Astro
@@ -55,3 +55,6 @@ candidates* in the moment, and the lesson harvest adds it here.
   gitignored folder outside `tsconfig`** (e.g. `spikes/<x>/out/`). It finds `node_modules` by
   walking up, and `astro check` doesn't scan the copy. Run the type generator there, then call
   Astro's bin by its relative path.
+- **Astro's Fonts API copies the configured font files into `dist/_astro/fonts/` on every
+  build,** even when no page renders `<Font />`, so a `dist/` comparison shows them added
+  (alexanderwebber.com).

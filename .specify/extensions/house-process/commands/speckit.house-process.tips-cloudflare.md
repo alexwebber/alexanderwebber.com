@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, least-privilege CI deploy tokens, D1 batches in place of transactions, D1 guard rows, remote D1 under wrangler dev, native Temporal, a Worker's frozen clock, wrangler login from an agent, and preview deployments' sign-in and AI key. Read before DNS, Workers, R2 or Cloudflare token work."
+description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, least-privilege CI deploy tokens, D1 batches in place of transactions, D1 guard rows, remote D1 under wrangler dev, native Temporal, a Worker's frozen clock, wrangler login from an agent, preview deployments' sign-in and AI key, _headers not applying to a Worker's responses, the Vitest plugin's new name and D1 per test file, and composite foreign keys per tenant. Read before DNS, Workers, R2 or Cloudflare token work."
 ---
 
 # Agent tips: Cloudflare
@@ -73,3 +73,16 @@ candidates* in the moment, and the lesson harvest adds it here.
   deployed address is a way in for anyone who finds it, so previews use the real sign-in
   provider. A preview calling the AI model on the production key escapes the production spend
   meter, so it uses a separate key (or workspace) with its own hard monthly limit.
+- **`_headers` rules apply only to responses served straight from static assets,** never to ones
+  a Worker makes (`run_worker_first` paths), and take one splat per rule. Read Cloudflare's
+  `_headers` docs that day before relying on them with a Worker (alexanderwebber.com).
+- **`@cloudflare/vitest-pool-workers` is now `@cloudflare/vitest-plugin`.** The old name is
+  deprecated and takes Vitest 4 only, and plans written before October 2026 name it. Under the
+  plugin each test file gets its own D1 storage. A Workers-runtime test can't read files, so lists
+  built from files (migrations, owners, routes) go in as miniflare `bindings` from
+  `vitest.config.ts`. Local D1 takes `pragma_table_info` and `pragma_index_list` as table
+  functions. (2026-12-09, plugin 1.11.1, family-admin.)
+- **Composite foreign keys keep tenants apart in D1 itself.** Keying child rows by
+  `(family_id, parent_id)` against the parent's `(family_id, id)` makes D1 refuse a row that
+  points at another tenant's parent: separation in depth for nothing (family-admin).
+- **A docs page that lists a GraphQL dataset on a plan doesn't say which of its fields are open there** (`httpRequestsAdaptiveGroups` on the free plan, its path field). Plan per-page counts on one test query, not on the docs.

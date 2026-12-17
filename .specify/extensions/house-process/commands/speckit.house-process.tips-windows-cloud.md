@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for Windows and cloud test environments: symlinks and junctions, running bins with node not npx, Playwright's webServer from Git Bash, sharp's file cache, MSYS_NO_PATHCONV paths, removing worktrees and junctions, watchers that outlive the editor, the Node version and shell a local test run needs, ln -s in Git Bash, and cloud sessions (set-up hooks, no pwsh, browser builds, pushing only to their own branch). Read before writing cross-platform scripts or test helpers, or running suites on Windows or in a cloud session."
+description: "Agent tips for Windows and cloud test environments: symlinks and junctions, running bins with node not npx, Playwright's webServer from Git Bash, sharp's file cache, MSYS_NO_PATHCONV paths, removing worktrees and junctions, watchers that outlive the editor, the Node version and shell a local test run needs, ln -s in Git Bash, and cloud sessions (set-up hooks, no pwsh, browser builds, pushing only to their own branch), Vitest failing on a lower-case drive letter or with Git Bash's 'config' error, and npm ci's ENOTEMPTY from an install still running. Read before writing cross-platform scripts or test helpers, or running suites on Windows or in a cloud session."
 ---
 
 # Agent tips: Windows and cloud test environments
@@ -56,3 +56,14 @@ candidates* in the moment, and the lesson harvest adds it here.
   (alexanderwebber.com).
 - **Git Bash's `ln -s` copies a directory instead of linking it,** so don't link `node_modules`
   into a worktree that way: run `npm ci` there, or make a junction (`cmd /c mklink /J`).
+- **Vitest's "failed to find the runner" on every file comes from a lower-case drive letter** in
+  the working directory (`c:\Projects\...`, which Git Bash's `cd /c/...` gives). Run from
+  `C:\Projects\...` (`cd C:/Projects/...` in Git Bash, or PowerShell) (alexanderwebber.com).
+- **From Git Bash, a Node-pool Vitest project failed at load with "Cannot read properties of
+  undefined (reading 'config')"** while the Workers-pool projects ran. PowerShell ran all of
+  them: treat it like "failed to find the runner" above (family-admin).
+- **`npm ci` failing with ENOTEMPTY on a different folder each try means an earlier npm is
+  still running,** and each retry races it. List `node` processes with their command lines
+  (`Get-CimInstance Win32_Process`), wait for that one to exit, then install once. A shared
+  checkout left behind several merges needs `npm ci` before its scripts run (they fail with
+  `ERR_MODULE_NOT_FOUND`) (family-admin).

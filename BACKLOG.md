@@ -1,8 +1,8 @@
 # Backlog
 
 Deferred or future work, tracked here so it doesn't get lost or buried in the decisions log.
-Each item: what it is, and why it's deferred. When something is picked up, move its entry to
-the decisions log in `DECISIONS.md` and remove it from here.
+Each item: what it is, and why it's deferred. When something is picked up, record the decision
+as a file in `decisions/` and remove the item from here.
 
 - **Broader CI: full lint on every change.** Path-filtered PR test jobs were adopted on
   2026-10-04 (see the decisions log). Lint and the remaining full-suite runs are still deferred

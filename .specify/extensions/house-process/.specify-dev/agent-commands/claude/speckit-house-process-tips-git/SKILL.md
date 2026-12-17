@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-git
-description: 'Agent tips for git and GitHub: upstream tracking after branching from origin/main, scanning PR refs, confirming deleted PR description revisions, images in PR bodies, worktree folders left behind, labels before issues, gh pr view on reused branch names, gh repo create --clone, checking main without branch protection, reading a repo''s visibility, and two PRs appending to one log. Read before branching, pushing, raising PRs or issues with gh, or cleaning a repo''s history.'
+description: 'Agent tips for git and GitHub: upstream tracking after branching from origin/main, scanning PR refs, confirming deleted PR description revisions, images in PR bodies, worktree folders left behind, labels before issues, gh pr view on reused branch names, gh repo create --clone, checking main without branch protection, reading a repo''s visibility, two PRs appending to one log, PDFs as binary, LF for generated output, image links in private repositories, PR bodies edited from a source file, and the shared checkout after a merge. Read before branching, pushing, raising PRs or issues with gh, or cleaning a repo''s history.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-git.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -24,9 +24,11 @@ candidates* in the moment, and the lesson harvest adds it here.
   `pullRequest.userContentEdits` lists each revision with `deletedAt`. An owner missed one of
   three on the first pass.
 - **`gh` can't attach images to a PR.** Commit them to a side branch that never merges, link
-  `raw.githubusercontent.com` by commit SHA, and keep the branch after the merge: deleting it
-  breaks the merged PR's images once GitHub drops the commit. Only made-up or public images go
-  there, so keeping it costs nothing.
+  them by commit SHA, and keep the branch after the merge: deleting it breaks the merged PR's
+  images once GitHub drops the commit. Only made-up or public images go there, so keeping it
+  costs nothing. In a public repository link `raw.githubusercontent.com`. In a private one that
+  answers 404 without a token, so link `https://github.com/<owner>/<repo>/blob/<sha>/<file>?raw=true`,
+  which uses the viewer's sign-in (family-admin).
 - **`git worktree add` onto a folder an earlier worktree left behind fails, but still creates
   the branch.** Run `git worktree list` first, and reuse the old folder with `git switch` once its
   branch is verified merged.
@@ -45,5 +47,23 @@ candidates* in the moment, and the lesson harvest adds it here.
   (`gh repo view --json visibility`): a norms file called a repo public from memory, and it was
   private.
 - **Two PRs that both append to one log file** (a decisions log) conflict as soon as the first
-  merges. Rebase the second onto `main` straight after the first merge, or tell the owner the
-  order to merge them in when raising them.
+  merges. Keep such logs one file per entry (the house `decisions/` folder), so nothing is
+  appended. For a log still kept in one file, rebase the second PR onto `main` straight after the
+  first merge, or tell the owner the order to merge them in when raising them.
+  A harvest PR has a third way out: leave the log alone and record the harvest in the heading of the
+  section it concerns (with the PR link), so neither PR touches the same lines.
+- **A repo's first PDF needs `*.pdf binary` in `.gitattributes`.** Git for Windows converts the
+  line endings of a small all-ASCII PDF it guesses is text, which changes its bytes and any hash
+  over them (alexanderwebber.com).
+- **Give a generator's committed output `text eol=lf` by extension when the generator lands.**
+  Output written with LF otherwise shows as modified on every run in a Windows checkout with
+  `core.autocrlf`, with no content change (alexanderwebber.com).
+- **Edit a PR body from its source file, not by round-tripping it.** Pulling the body with
+  `gh pr view --json body` into a file, editing it and sending it back with `gh pr edit
+  --body-file` lost the original text once, unnoticed until a later edit, and a PowerShell splice
+  missed the emoji footer. Keep the body's source in the scratchpad, edit that, and check the
+  body's sections after each `gh pr edit` (family-admin).
+- **After a merge, switch the shared checkout back to `main` and fast-forward it.** Left on
+  the merged branch, it auto-loaded a handoff two PRs old, and only `git fetch` showed it. Streams
+  that run side by side each work in a worktree of their own and never switch the shared checkout
+  (family-admin).

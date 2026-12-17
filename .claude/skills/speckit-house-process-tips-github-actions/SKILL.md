@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-github-actions
-description: 'Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets, a gate without branch protection, path filters on required checks, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch. Read before writing or changing a workflow, a composite action, or CI checks.'
+description: 'Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets by plan, a gate without branch protection, path filters on required checks, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch. Read before writing or changing a workflow, a composite action, or CI checks.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-github-actions.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -35,9 +35,11 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **`bash -e` and retry loops.** In a `run:` step, `x=$(curl ...)` inside a retry loop exits the
   step on the first failure, so the loop never retries. Add `|| true` to command substitutions
   inside retry loops.
-- **Private repos on GitHub Free have no rulesets.** The rulesets endpoints answer 403 "Upgrade
-  to GitHub Pro". Read `branches/<name>`'s `protected` flag instead, and treat the 403 as "none
-  apply".
+- **Read the account's plan before choosing rulesets or branch protection**
+  (`gh api user -q .plan.name`). Private repos on GitHub Free have no rulesets: the endpoints
+  answer 403 "Upgrade to GitHub Pro", so read `branches/<name>`'s `protected` flag instead and
+  treat the 403 as "none apply". A private repo on Pro takes both rulesets and classic branch
+  protection. Set one, not both (family-admin set both, then removed one).
 - **Without branch protection, a required gate blocks deploys but not merges.** On a private
   repo on GitHub Free, make the deploy job `needs:` the gate job in the same workflow, say in
   the PR that a red gate doesn't stop the merge, and check `main`'s run after each merge
@@ -98,3 +100,5 @@ candidates* in the moment, and the lesson harvest adds it here.
   been fetched, so a code-only change looked merged while the pages were unchanged. Where a
   change waits for the next publish, dispatch a run after the merge and check a page for the new
   text (alexanderwebber.com).
+- **A composite action can't read `secrets`.** The calling workflow passes them in as inputs
+  (family-admin).

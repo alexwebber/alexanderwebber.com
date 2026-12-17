@@ -9,8 +9,9 @@ memory (working norms, decisions so far) and the constitution before doing any w
 
 Before reading the handoff in `PROJECT_MEMORY.md`, `git fetch` and fast-forward: a stale checkout
 auto-loads a stale handoff. Each piece of work starts from a one-page brief in `briefs/`, matched
-to software-factory's solutions catalogue first. Deferred/future work lives in `BACKLOG.md`. Record new decisions in `PROJECT_MEMORY.md` as they
-are made.
+to software-factory's solutions catalogue first. Deferred/future work lives in `BACKLOG.md`.
+Record each decision as it's made, as its own file in `decisions/` (its `README.md` says how);
+read them on demand, not all at once.
 
 Before CI, framework, hosting or other technical work, load the matching house-process topic
 skill (`speckit-house-process-tips-<topic>`: shell, secrets, git, github-actions,

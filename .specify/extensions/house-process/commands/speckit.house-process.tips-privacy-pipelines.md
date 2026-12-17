@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for privacy and data pipelines: checks that report position and rule never the value, dry-running aggregate reports, versioned cache keys, shared fixtures across languages, running a new published field through the full gate, versioned raw bundles, approval hashes, scans over prose, first-match scanners, values leaking through error messages, YAML aliases that throw, and keeping a private-terms list out of the repo. Read before writing an ingest stage, a scan or validator, or anything that prints data in CI."
+description: "Agent tips for privacy and data pipelines: checks that report position and rule never the value, dry-running aggregate reports, versioned cache keys, shared fixtures across languages, running a new published field through the full gate, versioned raw bundles, approval hashes, scans over prose, first-match scanners, values leaking through error messages, YAML aliases that throw, keeping a private-terms list out of the repo, scans matching SVG path data, skipped checks saying so, a real private-terms list's shapes, storage errors that keep only the result code, and naming the list a PR's search used. Read before writing an ingest stage, a scan or validator, or anything that prints data in CI."
 ---
 
 # Agent tips: Privacy and data pipelines
@@ -48,3 +48,20 @@ candidates* in the moment, and the lesson harvest adds it here.
   repo can't be committed as its list. Keep the list in a CI secret and in a gitignored local
   file the owner fills in, have the scan fail if neither is present, and report each hit by
   file, line and rule, never by the term.
+- **A phone-number scan over built HTML matched an SVG path's coordinates** ("M12 2.5l2.9 6.1
+  6.6.8…"). Scan and test the whole HTML, not tag-stripped text, and write path data with commas
+  (alexanderwebber.com).
+- **A check that was skipped must say so in its verdict line.** A subagent without the private
+  terms file ran the PR check and was told "Ready: no private terms" (alexanderwebber.com).
+- **Test a private-terms reader on a real list's shapes:** `#` comments, CRLF line endings and
+  phrases all appeared in the first real list. A real list can hit ordinary words in vendored
+  upstream text (Spec Kit's own skills), so the terms rules skip generated paths while the secret
+  rules still read them. A list copied from another project can ban a phrase this one uses
+  generically: check a new list against the repo, reporting by term number only, before wiring it
+  into CI. Scanner tests in temporary repos need the real `.gitignore` (family-admin).
+- **A storage layer's errors keep only the SQLite result code** from D1's message, drop
+  `cause`, and name ids only when they are id-shaped. Prove it with a made-up name planted in
+  failing writes (family-admin).
+- **A PR's *Checks* section says what was scanned and against which list,** or "no list yet".
+  Wording carried over from earlier PRs claimed a private-terms search before any list existed
+  (family-admin).

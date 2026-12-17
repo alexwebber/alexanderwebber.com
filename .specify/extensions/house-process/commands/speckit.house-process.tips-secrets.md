@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for handling secrets: never printing a secrets file's lines, taking secrets from a file, no PowerShell pipes into gh secret set, keeping throwaway probes to what they may print, wrangler secret bulk, and wrangler dev printing --env-file values. Read before reading, checking or setting any token, key or credential."
+description: "Agent tips for handling secrets: never printing a secrets file's lines, taking secrets from a file, no PowerShell pipes into gh secret set, keeping throwaway probes to what they may print, wrangler secret bulk, wrangler dev printing --env-file values, and Cloudflare's token prefixes. Read before reading, checking or setting any token, key or credential."
 ---
 
 # Agent tips: Secrets
@@ -28,3 +28,5 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **`wrangler dev --env-file <file>` prints the values in its bindings table.** A raw log of a
   run held them. Filter the output, never keep a raw `wrangler dev` log, and check the table of
   any other way of passing secrets before relying on it. (2026-12-06, wrangler 4.171.0.)
+- **Cloudflare API tokens now carry prefixes** (`cfut_`, `cfat_`, `cfk_`, `cfoat_`), and older
+  40-character tokens still work, so a secret scan matches both. (2026-12-09, family-admin.)

@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.commit-step.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -21,7 +21,9 @@ running a `/speckit-*` step use it too.
 ## Steps
 
 1. List exactly what the step wrote (e.g. the feature folder, plus `PROJECT_MEMORY.md` only if the
-   brief says you own that edit). Never pass `.`.
+   brief says you own that edit). Never pass `.`. To delete a file, use `rm`, not `git rm`:
+   `git rm` stages it, and the script refuses when anything is already staged. Name the deleted
+   path in `-Paths`.
 2. Run, from the repo root:
 
    ```powershell

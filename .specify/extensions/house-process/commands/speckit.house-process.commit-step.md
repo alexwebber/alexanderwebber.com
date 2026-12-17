@@ -13,7 +13,9 @@ running a `/speckit-*` step use it too.
 ## Steps
 
 1. List exactly what the step wrote (e.g. the feature folder, plus `PROJECT_MEMORY.md` only if the
-   brief says you own that edit). Never pass `.`.
+   brief says you own that edit). Never pass `.`. To delete a file, use `rm`, not `git rm`:
+   `git rm` stages it, and the script refuses when anything is already staged. Name the deleted
+   path in `-Paths`.
 2. Run, from the repo root:
 
    ```powershell

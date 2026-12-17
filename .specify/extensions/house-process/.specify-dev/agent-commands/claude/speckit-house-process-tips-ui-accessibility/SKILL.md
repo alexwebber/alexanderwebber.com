@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-ui-accessibility
-description: 'Agent tips for UI and accessibility: short labels that mustn''t wrap, keyboard-path tests, visually-hidden inputs, round chart dots on a stretched SVG, 320 px overflow from nowrap and hidden labels, stretched grid items, focus in sideways lists, target size under a summary, time ranges, target labels, what only screenshots catch, nowrap axis labels in a chart''s minimum width, and notification opt-ins when the browser shows no prompt. Read before changing page layout, CSS toggles, charts, or keyboard and screen-reader behaviour.'
+description: 'Agent tips for UI and accessibility: short labels that mustn''t wrap, keyboard-path tests, visually-hidden inputs, round chart dots on a stretched SVG, 320 px overflow from nowrap and hidden labels, stretched grid items, focus in sideways lists, target size under a summary, time ranges, target labels, what only screenshots catch, nowrap axis labels in a chart''s minimum width, notification opt-ins when the browser shows no prompt, focus after popstate, SVG strokes, hidden text and Tab stops, details that keep the reader''s place, and a focused skip link''s target size. Read before changing page layout, CSS toggles, charts, or keyboard and screen-reader behaviour.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-ui-accessibility.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -58,3 +58,17 @@ candidates* in the moment, and the lesson harvest adds it here.
   `"default"` or `"denied"` explain how to allow notifications from the address bar's site
   controls (the tune icon, then Permissions, then Notifications). Cover it with an end-to-end
   test that stubs `requestPermission` to return `"default"`.
+- **On back and forward, Chrome focuses the element the URL's fragment names (when it's
+  focusable) after `popstate`,** overriding focus a hash router set. Restore it in a `setTimeout`,
+  and test focus after `goBack()` (alexanderwebber.com).
+- **SVG in Chrome:** a stroked shape's `getBoundingClientRect` leaves out the stroke, so Playwright
+  calls a stroked line "not visible"; text inside a `display: none` group still returns range
+  boxes; and an inline `<svg>` holding links becomes a Tab stop of its own unless it has
+  `tabindex="-1"` (alexanderwebber.com).
+- **A detail opened from a picture must keep the reader's place.** A check that the opened card
+  was "in the viewport" passed while the page jumped 620 px to a card beneath the picture. Also
+  assert that the page doesn't scroll, and that what the detail's buttons change stays in view
+  (alexanderwebber.com).
+- **A focused skip link that overlays the header fails axe's target-size check.** Put it in the
+  flow when focused (family-admin).
+- **Judge a phone mock-up as a reader, one real-size screen at a time, before showing it.** An agent's own check for overlaps passed two dense timeline mock-ups that the owner found unreadable at once. A picture designed for paper doesn't shrink to a phone: for dense records, drill down (categories with a summary strip, then one category over time, then one item) with a pinned trail and the browser's back button.

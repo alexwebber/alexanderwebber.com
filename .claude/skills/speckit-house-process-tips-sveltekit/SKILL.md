@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-sveltekit
-description: 'Agent tips for SvelteKit, mostly on Cloudflare Workers: bindings from cloudflare:workers, no scheduled handler in the adapter, svelte-check''s TypeScript peer range, Kit 3''s config in vite.config.ts, waitUntil without event.platform, the built Worker''s config, and streaming. Read before planning, configuring or building a SvelteKit app.'
+description: 'Agent tips for SvelteKit, mostly on Cloudflare Workers: bindings from cloudflare:workers, no scheduled handler in the adapter, svelte-check''s TypeScript peer range, Kit 3''s config in vite.config.ts, waitUntil without event.platform, the built Worker''s config, streaming, adapter majors that need the cf CLI, Kit 3''s CSRF, service worker and env changes, .dev.vars in the build, and generated wrangler types. Read before planning, configuring or building a SvelteKit app.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-sveltekit.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -45,3 +45,17 @@ relying on it.
 - **Streaming works through the adapter.** A `+server.ts` returning a `ReadableStream` as
   `text/event-stream` arrived chunk by chunk, with no compression, locally, deployed (first
   chunk in about 0.1 s from the UK) and in Chrome on Android. (Proved 2026-12-06.)
+- **Check a new `adapter-cloudflare` major before taking npm's `latest`.** 10.0.0 (2026-12-08)
+  moved the Worker's config to `cloudflare.config.ts`, which only the release-candidate `cf` CLI
+  reads, not Wrangler. Hold the previous major until that CLI is stable, and record the hold with
+  the condition for lifting it (family-admin).
+- **Kit 3 changes to check plans against** (read 2026-12-09 to 12, Kit 3.5): `csrf.checkOrigin`
+  is gone (the origin check is on unless `trustedOrigins` trusts an origin);
+  `serviceWorker.register` takes a conditional object, not a boolean expression; there is no
+  `$env/dynamic/private`, so declare env vars in `src/env.ts` with `defineEnvVars` and read them
+  from `$app/env/private`. A fresh worktree needs `svelte-kit sync` before Vitest, or it fails
+  with "Tsconfig not found $app/tsconfig" (family-admin).
+- **The adapter copies a local `.dev.vars` into `.svelte-kit/cloudflare/worker/`,** so a scan
+  of the build output must skip it unread (family-admin).
+- **Generate `wrangler types` in `check` and gitignore it.** With runtime types it is about
+  655 kB (family-admin).

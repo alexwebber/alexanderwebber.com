@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-upgrade-speckit
-description: 'Upgrade Spec Kit or the house bundle in a project: check the release notes, upgrade the specify CLI, run scripts/upgrade-speckit.ps1 from the project''s main, review the diff, record it and raise a PR. Use when the session-start version check shows a new Spec Kit release, or after a house-process or preset change has merged in software-factory.'
+description: 'Upgrade Spec Kit or the house bundle in a project: check the release notes, upgrade the specify CLI, run scripts/upgrade-speckit.ps1 in a worktree of the project''s main, review the diff, record it and raise a PR. Use when the session-start version check shows a new Spec Kit release, or after a house-process or preset change has merged in software-factory.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.upgrade-speckit.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -26,8 +26,11 @@ A new Spec Kit release is an important update (`.specify/extensions/house-proces
    `extensions/` (the script refuses otherwise).
 3. **Upgrade the CLI** for a Spec Kit release (skip for a house-bundle-only reinstall):
    `uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@vX.Y.Z`.
-4. **Run the script from the project's `main`**, clean and fast-forwarded:
-   `C:\Projects\software-factory\scripts\upgrade-speckit.ps1`. It makes its own
+4. **Run the script in a worktree of its own**, made from `origin/main`
+   (`git worktree add ../<project>-upgrade origin/main`), so streams working side by side in the
+   shared checkout aren't switched under them. A project with one stream can use its clean,
+   fast-forwarded `main` instead. Run `C:\Projects\software-factory\scripts\upgrade-speckit.ps1`
+   there; running it twice is harmless (family-admin). It makes its own
    `chore-speckit-<version>` branch off `origin/main`; a branch made by hand first is left empty.
    It backs up, re-inits, reinstalls extensions then presets then the playbook's extensions,
    restores the backups and compares `extensions.yml` as parsed YAML.

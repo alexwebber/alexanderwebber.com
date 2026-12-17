@@ -1,5 +1,5 @@
 ---
-description: "Close a phase or session: update the Next session block in PROJECT_MEMORY.md, log decisions and token costs, fix the skills that fell short, update the skill-candidates list, capture lessons, then tell the owner it's a good point for a new session. Use when a phase's PR is raised or merged, after context was compacted, or when the conversation has drifted across concerns."
+description: "Close a phase or session: update the Next session block in PROJECT_MEMORY.md, log decisions and token costs, fix the skills that fell short, update the skill-candidates list, capture lessons, then tell the owner it's a good point for a new session. Use when a phase's PR is raised or merged, after context was compacted, when the conversation has drifted across concerns, or when context-size.mjs prints HANDOFF DUE (about 200k tokens)."
 ---
 
 # Hand off to the next session
@@ -8,6 +8,20 @@ Each session covers one phase or concern (the norm *One session per phase; the a
 handoff*). The next session starts with only what `CLAUDE.md` auto-loads, so this is what it
 knows. It also keeps the skills improving, because the end of a phase is when their gaps are
 fresh.
+
+## When
+
+At a phase's boundary (its PR raised or merged), after a compaction, when the conversation has
+drifted across concerns, **or when the context reaches about 200k tokens**, whichever comes
+first. Every request re-reads the whole context, so past that point each small step costs more
+than a fresh session's start. Check it after each piece of work, and before starting a long one:
+
+```sh
+node .specify/extensions/house-process/scripts/node/context-size.mjs
+```
+
+It prints the session's current context from its own log, and `HANDOFF DUE` from 200k. A session
+that sees it finishes the step in hand (a commit, an answer), not the next one, and hands off.
 
 ## Steps
 
@@ -18,8 +32,9 @@ fresh.
    - **Waiting on others** and **at reviews** items carried forward; drop the ones that are done.
      A follow-up tied to a date goes to the project's dated triggers (e.g.
      `process/triggers.yaml`), not here.
-2. **Decisions log**: one entry for the phase, with the owner's choices and the token cost of each
-   subagent step ("implement subagent about 420k tokens").
+2. **Decisions log**: one file in `decisions/` for the phase (its `README.md` says how), with the
+   owner's choices and the token cost of each subagent step ("implement subagent, task group 2,
+   about 140k tokens").
 3. **Skills**, while the work is fresh:
    - For each skill used: did it miss a step, say something wrong, or send the agent the long way
      round? Fix the skill now, in this PR. A lesson about how to do a task updates its skill.
@@ -37,5 +52,5 @@ fresh.
    if it isn't there already.
 5. **Commit** these with the phase's PR, or in a small docs PR if that one has merged.
 6. **Tell the owner** in one line that it's a good point to start a new session, and that typing
-   "continue" picks up from *Next session*. Quick follow-ups (review fixes, PR conflicts) stay in
-   this session.
+   "continue" picks up from *Next session* (a ready-to-paste line). Quick follow-ups (review fixes,
+   PR conflicts) stay in this session, unless the hand-off came from the context size.
