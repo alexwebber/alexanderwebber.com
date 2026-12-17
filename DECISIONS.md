@@ -3677,3 +3677,19 @@ end. Add each new decision as a dated entry at the end, as it's made.
   would do the same). Chosen, as recommended: **lower the underline** below the descenders (`text-underline-offset:
   0.3em`, never skipping ink), over running it through the "g" or leaving it. The header's height is unchanged
   (55 px; 49 px at 320), and `site-menu.spec.ts` holds the rule. Spec 007 is done.
+- **2026-12-17** — **CI's Playwright run split for speed (`chore/throughput-ci`, the house process's CI-time
+  tips, 0.26.0).** Before: one `playwright` job ran all 2,068 tests on 2 workers; over the 18 runs from 9 to 17
+  Dec it took 7m50s to 12m23s, about 9 min typically, of which the tests took 8 min (484 s on 17 Dec's go-live
+  run) and set-up and the build under a minute. Now: `fullyParallel` and 4 workers (the runner's 4 cores), the
+  1,952 page tests in 4 shards of 488 that each build for themselves, and the 116 drills (the 9 files that build
+  scratch copies of the site: `*-launch`, `*-none`, `home-guards`, `stale`) in their own `drills` job alongside
+  them, picked by `PW_SUITE` in `playwright.config.ts` (unset runs everything, as locally). The drills run when
+  a PR changes what the build reads, **`src/` included**, and nightly on `main` (03:30 UTC), where the refresh
+  bot's data lands without a PR. The throughput retrospective had them on the gate's scripts, schemas and data
+  only; but the `-none` drills check that no page links to a section that isn't live, which a `src/` change can
+  break (spec 007's header links, for one), so `src/` is in their filter: the PR asks the owner to confirm.
+  Vitest's filter widens from `data/writing` and `data/home` to all of `data/`, since unit tests read the real
+  data (a data-only CV PR had to run the suites locally). Each shard and the drills upload their JSON report
+  (14 days) for measuring the suite. No ruleset requires a check by name, so the renamed checks block nothing.
+  After, on the PR's own run: the whole Tests run 3m53s; shards 3m41s, 2m35s, 2m10s and 2m6s (the first holds
+  `a11y/cv.spec.ts`, 245 s of test time); the drills 1m44s, 58 passed on the desktop project.

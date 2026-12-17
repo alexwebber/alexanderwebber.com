@@ -6,10 +6,21 @@
 # starts Vitest (the feed test reads the real files) and Playwright, as data/cv/ does for the CV.
 # The home page's words (spec 006, data/home/, schemas/home/) start both too: its text is checked by
 # validate-data and the home page's tests while the stub is still served. src/home/ is under src/.
+# Any data/ change starts Vitest, since unit tests read the real data (a data-only CV PR had to run
+# the suites locally because CI skipped them).
+#
+# Playwright is split in two (playwright.config.ts, PW_SUITE): the page tests in 4 shards, and the
+# drills, which build scratch copies of the site, in their own job alongside them. The drills run
+# when a PR changes what the build reads (src/ included: the "-none" drills check that no page links
+# to a section that isn't live), and every night on main, where the refresh bot's data lands without
+# a PR.
 name: Tests
 
 on:
   pull_request:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,6 +37,7 @@ jobs:
       pytest: ${{ steps.filter.outputs.pytest }}
       vitest: ${{ steps.filter.outputs.vitest }}
       playwright: ${{ steps.filter.outputs.playwright }}
+      drills: ${{ steps.filter.outputs.drills }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,14 +48,21 @@ jobs:
         id: filter
         env:
           BASE_REF: ${{ github.base_ref }}
+          EVENT: ${{ github.event_name }}
         run: |
+          # The nightly and hand-started runs on main run the drills only.
+          if [ "$EVENT" != pull_request ]; then
+            printf '%s\n' pytest=false vitest=false playwright=false drills=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           changed=$(git diff --name-only "origin/$BASE_REF...HEAD")
           printf '%s\n' "$changed"
           match() { printf '%s\n' "$changed" | grep -qE "$1" && echo true || echo false; }
           {
             echo "pytest=$(match '^(ingest|schemas)/')"
-            echo "vitest=$(match '^((src|schemas|scripts|tests/unit|tests/contract|tests/helpers|tests/fixtures|data/writing|data/home|\.github/workflows)/|vitest\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$)')"
+            echo "vitest=$(match '^((src|schemas|scripts|tests/unit|tests/contract|tests/helpers|tests/fixtures|data|\.github/workflows)/|vitest\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$)')"
             echo "playwright=$(match '^((src|public|data/(running/owner|cv|writing|home)|schemas/home|tests/e2e|tests/a11y|tests/fixtures|tests/helpers)/|scripts/(check-links|import-cv|compare-cv)\.ts$|playwright\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$)')"
+            echo "drills=$(match '^((src|scripts|schemas|data|tests/helpers|tests/fixtures)/|tests/e2e/([a-z]+-launch|[a-z]+-none|home-guards|stale)\.spec\.ts$|playwright\.config\.ts$|astro\.config\.mjs$|package(-lock)?\.json$|\.github/workflows/tests\.yml$)')"
           } >> "$GITHUB_OUTPUT"
 
   pytest:
@@ -82,11 +101,18 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # The page tests, in 4 shards on 4 workers each (playwright.config.ts). Each shard builds for itself:
+  # the build takes about 20 s, less than handing dist/ over as an artifact would.
   playwright:
     needs: changes
     if: needs.changes.outputs.playwright == 'true'
+    name: playwright (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,5 +133,47 @@ jobs:
       - run: npm run build
         env:
           SHELL_PREVIEW: '1'
-      # Playwright + axe against astro preview (playwright.config.ts starts it).
-      - run: npm run e2e
+      # Playwright + axe against astro preview (playwright.config.ts starts it). The JSON report gives
+      # each test's time, for measuring the suite.
+      - run: npx playwright test --shard=${{ matrix.shard }}/4 --reporter=dot,json
+        env:
+          PW_SUITE: pages
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-pages-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-pages-${{ matrix.shard }}
+          path: playwright-pages-${{ matrix.shard }}.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # The drills: each builds a scratch copy of the site and runs the gate on it, so they serve their
+  # own copies and need no build or preview here.
+  drills:
+    needs: changes
+    if: needs.changes.outputs.drills == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+        timeout-minutes: 5
+      - run: npx playwright test --reporter=dot,json
+        env:
+          PW_SUITE: drills
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-drills.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-drills
+          path: playwright-drills.json
+          retention-days: 14
+          if-no-files-found: ignore
