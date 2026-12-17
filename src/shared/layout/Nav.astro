@@ -10,11 +10,7 @@
 // current page's link into view when it starts off-screen (e.g. Fundraising); without JavaScript
 // the list starts at its beginning. Keyboard focus scrolls a link into view by itself. Wider
 // screens keep the wrapping row.
-export interface NavItem {
-  label: string;
-  /** Site path with a trailing slash. */
-  href: string;
-}
+import type { NavItem } from './nav.ts';
 
 export interface Props {
   /** Accessible name, e.g. "Running"; tells this nav apart from others on the page. */

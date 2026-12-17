@@ -10,6 +10,7 @@
 // reports a conditional slot as filled.
 import Base from '../../../shared/layout/Base.astro';
 import Nav from '../../../shared/layout/Nav.astro';
+import type { NavItem } from '../../../shared/layout/nav.ts';
 import { runningAreas } from '../integration.ts';
 import { buildFreshness } from '../data/load.ts';
 import GarminAttribution from '../components/GarminAttribution.astro';
@@ -38,14 +39,14 @@ export interface Props {
 
 const { heading, description, image, imageAlt, garmin = false, current, lastUpdated = true, narrow = false } = Astro.props;
 const title = Astro.props.title ?? `${heading} · Running · Alexander Webber`;
-const nav = runningAreas
+const nav: NavItem[] = runningAreas
   .filter((area) => area.inNav !== false)
   .map((area) => ({ label: area.label, href: area.href }));
 const freshness = lastUpdated ? await buildFreshness() : undefined;
 const attribution = garmin === true ? {} : garmin || undefined;
 ---
 
-<Base title={title} description={description} image={image} imageAlt={imageAlt} theme="theme-running">
+<Base title={title} description={description} image={image} imageAlt={imageAlt} theme="theme-running" section="/running/">
   <Nav slot="nav" label="Running" items={nav} current={current} />
   <header class:list={['page-header', { 'page-header-narrow': narrow }]}>
     <h1>{heading}</h1>

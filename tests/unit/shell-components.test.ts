@@ -13,6 +13,9 @@ import ProgressBar from '../../src/shared/charts/ProgressBar.astro';
 import RangeToggle from '../../src/shared/charts/RangeToggle.astro';
 import Base from '../../src/shared/layout/Base.astro';
 import Nav from '../../src/shared/layout/Nav.astro';
+import SiteMenu from '../../src/shared/layout/SiteMenu.astro';
+import type { NavItem } from '../../src/shared/layout/nav.ts';
+import { siteMenu as builtMenu } from 'virtual:site-menu';
 import GarminAttribution from '../../src/sections/running/components/GarminAttribution.astro';
 import LastUpdated from '../../src/sections/running/components/LastUpdated.astro';
 import SectionLayout from '../../src/sections/running/components/SectionLayout.astro';
@@ -230,6 +233,73 @@ describe('Base and Meta', () => {
 
   it('refuses a page without a title or description', async () => {
     await expect(render(Base, { ...meta, description: ' ' })).rejects.toThrow(/title and a description/);
+  });
+
+  // Spec 007 FR-001, T010: one banner on every page, holding the name and the site's menu, and nothing else.
+  const banners = (html: string) => [...html.matchAll(/<header class="site-header"[^>]*>([\s\S]*?)<\/header>/g)].map((m) => m[1]!);
+  const hrefs = (html: string) => [...html.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+
+  it("renders exactly one banner, holding the name and the build's site menu and no other nav (spec 007)", async () => {
+    const html = await render(Base, meta, { default: '<p>content</p>' }, '/running/goals/');
+    const header = banners(html);
+    expect(header).toHaveLength(1);
+    expect(header[0]).toMatch(/<a class="site-name" href="\/">Alexander Webber<\/a>/);
+    expect(header[0]!.match(/<nav\b/g)).toHaveLength(1);
+    expect(header[0]).toContain('<nav aria-label="Site"');
+    expect(hrefs(header[0]!.slice(header[0]!.indexOf('<nav')))).toEqual(builtMenu.map((item) => item.href));
+    expect(html.match(/<nav\b/g)).toHaveLength(1);
+  });
+
+  it('takes a menu prop over the build menu, for previews and tests', async () => {
+    const menu: NavItem[] = [
+      { label: 'Running', href: '/running/' },
+      { label: 'Writing', href: '/writing/' },
+    ];
+    const html = await render(Base, { ...meta, menu }, { default: '<p>content</p>' }, '/');
+    const header = banners(html)[0]!;
+    expect(hrefs(header.slice(header.indexOf('<nav')))).toEqual(['/running/', '/writing/']);
+    expect(header).toMatch(/<a href="\/writing\/">\s*Writing\s*<\/a>/);
+  });
+
+  it('marks the section it is given in the menu', async () => {
+    const html = await render(Base, { ...meta, menu: [{ label: 'Running', href: '/running/' }], section: '/running/' }, { default: '<p>content</p>' }, '/running/goals/');
+    expect(banners(html)[0]).toMatch(/href="\/running\/" aria-current="true"/);
+  });
+});
+
+describe('SiteMenu (spec 007)', () => {
+  const items = [
+    { label: 'CV', href: '/cv/' },
+    { label: 'Running', href: '/running/' },
+  ];
+
+  it('is a "Site" nav, named first, with a list of links', async () => {
+    const html = await render(SiteMenu, { items }, {}, '/');
+    expect(html).toMatch(/^<nav aria-label="Site"/);
+    expect(html.match(/<li>/g)).toHaveLength(2);
+    expect(html).toMatch(/<a href="\/cv\/">\s*CV\s*<\/a>/);
+  });
+
+  it('marks the page itself "page", its section "true", and nothing else', async () => {
+    const onCv = await render(SiteMenu, { items, section: '/cv/' }, {}, '/cv/');
+    expect(onCv).toMatch(/href="\/cv\/" aria-current="page"/);
+    expect(onCv).not.toMatch(/href="\/running\/" aria-current/);
+    const onLanding = await render(SiteMenu, { items, section: '/running/' }, {}, '/running/');
+    expect(onLanding).toMatch(/href="\/running\/" aria-current="page"/);
+    const onRun = await render(SiteMenu, { items, section: '/running/' }, {}, '/running/runs/2026-10-17-k3f7/');
+    expect(onRun).toMatch(/href="\/running\/" aria-current="true"/);
+    expect(onRun).not.toMatch(/href="\/cv\/" aria-current/);
+    for (const path of ['/', '/no-such-page/']) expect(await render(SiteMenu, { items }, {}, path)).not.toContain('aria-current');
+  });
+
+  it('marks nothing for a section that is not in the menu (the CV unlisted)', async () => {
+    const html = await render(SiteMenu, { items: [{ label: 'Running', href: '/running/' }], section: '/cv/' }, {}, '/cv/');
+    expect(html).not.toContain('aria-current');
+  });
+
+  it('ships no script (FR-008)', async () => {
+    const html = await render(SiteMenu, { items, section: '/running/' }, {}, '/running/goals/');
+    expect(html).not.toMatch(/<script\b/i);
   });
 });
 
