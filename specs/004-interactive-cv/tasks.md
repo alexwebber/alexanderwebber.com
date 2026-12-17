@@ -511,7 +511,7 @@ after launch.
 *Next session* block (written by T106 and T116), and raises each at a review the owner is already
 doing, never as a chore.
 
-- [ ] T118 (owner, guided by the agent) **Going fully public**, when the owner says so: one PR setting `listed: true` through the career record's export and `import-cv` (the setting isn't hashed, `data-model.md` `Page.listed`, but every CV change comes through the import), adding "CV" to the site's top-level navigation and a link from the home page (contracts/routes.md *Unlisted*), with the PR routine and the unlisted test's `listed: true` half as the proof; after the merge, the live checks of T116 reversed (indexable, in the sitemap, PDFs without `X-Robots-Tag`)
+- [X] T118 (owner, guided by the agent) **Going fully public**, when the owner says so: one PR setting `listed: true` through the career record's export and `import-cv` (the setting isn't hashed, `data-model.md` `Page.listed`, but every CV change comes through the import), adding "CV" to the site's top-level navigation and a link from the home page (contracts/routes.md *Unlisted*), with the PR routine and the unlisted test's `listed: true` half as the proof; after the merge, the live checks of T116 reversed (indexable, in the sitemap, PDFs without `X-Robots-Tag`)
 - [ ] T119 [US4] **A new approved version of either PDF, or changed text** (FR-020, FR-021): whenever the owner approves one in the career record, re-run T108's export, T109's check against the sharing rules (and T107 if the rules changed since `page.sharing_rules_confirmed`), T110 to T116, and extend `VOICE.md` from his edits. The link stays the same; the download's date updates
 
 ---
