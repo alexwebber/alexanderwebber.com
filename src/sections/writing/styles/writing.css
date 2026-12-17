@@ -58,28 +58,12 @@
   text-transform: uppercase;
 }
 
-/* --- The section's navigation (Base's nav slot) ---------------------------------------------- */
-
-.theme-writing .writing-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.theme-writing .writing-nav a {
-  display: inline-block;
-  padding-block: var(--space-1);
-}
-
-/* The current page, as the shared Nav marks it: text colour, bold, a thick accent underline. */
-.theme-writing .writing-nav a[aria-current] {
-  color: var(--color-text);
-  font-weight: var(--weight-bold);
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
+/* The section's navigation is the shared tab row (SectionNav.astro, through WritingNav), styled by
+   its own component like Running's (spec 007 FR-012). Running's row is followed by the small "Last
+   updated" line and kept tight for Donate's first screen; here prose follows, so it gets a paragraph's
+   space below its rule. */
+.theme-writing .writing nav[aria-label='Writing'] {
+  margin-bottom: var(--space-4);
 }
 
 /* --- A brief ---------------------------------------------------------------------------------- */

@@ -5,7 +5,7 @@
 import type { GetStaticPaths } from 'astro';
 import WritingList from '../../../src/sections/writing/components/WritingList.astro';
 import { loadWriting } from '../../../src/sections/writing/data/writing.ts';
-import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from './store.ts';
+import { PREVIEW_STATES, previewMenu, previewPaths, previewStore, type PreviewState } from './store.ts';
 
 export const getStaticPaths = (() => PREVIEW_STATES.map((state) => ({ params: { state }, props: { state } }))) satisfies GetStaticPaths;
 
@@ -18,4 +18,4 @@ const view = loadWriting(previewStore(state));
 if (!view) throw new Error(`writing preview ${state}: no Writing`);
 ---
 
-<WritingList view={view} paths={previewPaths(state)} />
+<WritingList view={view} paths={previewPaths(state)} menu={previewMenu(state)} />

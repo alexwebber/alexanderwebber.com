@@ -261,6 +261,12 @@ describe('Base and Meta', () => {
     expect(header).toMatch(/<a href="\/writing\/">\s*Writing\s*<\/a>/);
   });
 
+  it('has no header slot: content sent to "nav" renders nowhere (spec 007 T024)', async () => {
+    const html = await render(Base, meta, { default: '<p>content</p>', nav: '<nav aria-label="Elsewhere"><a href="/x/">X</a></nav>' }, '/');
+    expect(html).not.toContain('Elsewhere');
+    expect(html.match(/<nav\b/g)).toHaveLength(1);
+  });
+
   it('marks the section it is given in the menu', async () => {
     const html = await render(Base, { ...meta, menu: [{ label: 'Running', href: '/running/' }], section: '/running/' }, { default: '<p>content</p>' }, '/running/goals/');
     expect(banners(html)[0]).toMatch(/href="\/running\/" aria-current="true"/);

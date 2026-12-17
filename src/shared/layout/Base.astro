@@ -8,9 +8,11 @@
 // the menu marks it (research.md R5). The name and menu share one line when they fit; otherwise the menu
 // moves whole under the name (R7).
 //
-// Slots: default = the page content inside <main>; "nav" = navigation in the header (beside the
-// site name; spec 007 T024 removes it once Running's and Writing's rows are in their pages); "footer" =
-// extra footer lines; "head" = extra <head> elements.
+// The header holds nothing else: a section's own navigation is a row of tabs inside its pages
+// (SectionNav.astro; spec 007 FR-006), so there is no header slot.
+//
+// Slots: default = the page content inside <main>; "footer" = extra footer lines; "head" = extra
+// <head> elements.
 import { siteMenu } from 'virtual:site-menu';
 import Meta, { type Props as MetaProps } from './Meta.astro';
 import Footer from './Footer.astro';
@@ -46,7 +48,6 @@ const { theme, menu = siteMenu, section, ...meta } = Astro.props;
       <div class="wrap">
         <a class="site-name" href="/">Alexander Webber</a>
         <SiteMenu items={menu} section={section} />
-        <slot name="nav" />
       </div>
     </header>
     <main id="main" tabindex="-1">

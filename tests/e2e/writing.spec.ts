@@ -7,6 +7,9 @@
 //   the note; previous, next and *All briefs* navigate;
 // - the intro: the followed sources by kind, then every brief;
 // - every page points to the feed, has no script element and makes no request outside its origin;
+// - the site's menu marks Writing ("page" on the list, "true" on the intro and a brief), and Writing's two
+//   links are a row in `main`, never the banner (spec 007 FR-003, FR-012; the preview's menu is
+//   Writing-live, store.ts's previewMenu);
 // - at 320, 375, 768, 1024 and 1440 px, no sideways scroll and no overlapping boxes, in every state.
 import { expect, test, type Page } from '@playwright/test';
 import { loadWriting, type WritingView } from '../../src/sections/writing/data/writing.ts';
@@ -102,6 +105,35 @@ for (const state of PREVIEW_STATES) {
     expect(outside).toEqual([]);
   });
 
+  test(`${state}: the site's menu marks Writing, and Writing's two links are a row in the page, not the header (spec 007 FR-003, FR-012)`, async ({ page }) => {
+    const newest = briefPath(paths, v.briefs[0]!.brief.id);
+    // data-model.md's page-type table: the menu's Writing mark, then the row's marks (the list, the intro).
+    const expected: [string, string, [string | null, string | null]][] = [
+      [listPath(paths), 'page', ['page', null]],
+      [strandPath(paths), 'true', [null, 'page']],
+      [newest, 'true', [null, 'true']],
+    ];
+    for (const [path, menuMark, rowMarks] of expected) {
+      await open(page, path);
+      const banner = page.getByRole('banner');
+      await expect(banner.getByRole('navigation')).toHaveCount(1);
+      const menu = banner.getByRole('navigation', { name: 'Site', exact: true });
+      await expect(menu.getByRole('link', { name: 'Writing', exact: true }), path).toHaveAttribute('aria-current', menuMark);
+      await expect(menu.getByRole('link', { name: 'Writing', exact: true })).toHaveAttribute('href', listPath(paths));
+      await expect(menu.locator('[aria-current]'), path).toHaveCount(1);
+      const row = page.getByRole('main').getByRole('navigation', { name: 'Writing', exact: true });
+      await expect(row, path).toHaveCount(1);
+      await expect(page.getByRole('navigation', { name: 'Writing', exact: true })).toHaveCount(1);
+      const links = row.getByRole('link');
+      await expect(links).toHaveText([v.section.title, v.strand.title]);
+      for (const [n, mark] of rowMarks.entries()) {
+        if (mark) await expect(links.nth(n), path).toHaveAttribute('aria-current', mark);
+        else await expect(links.nth(n), path).not.toHaveAttribute('aria-current');
+      }
+      expect(await page.locator('script').count(), path).toBe(0);
+    }
+  });
+
   test(`${state}: no sideways scroll and no overlapping boxes at ${WIDTHS.join(', ')} px`, async ({ page }) => {
     test.skip(test.info().project.name !== 'desktop', 'the widths are set here, so one project covers them');
     for (const width of WIDTHS) {
@@ -119,7 +151,11 @@ for (const state of PREVIEW_STATES) {
             for (let i = 1; i < kids.length; i++) if (kids[i]!.top < kids[i - 1]!.bottom - 1 && kids[i]!.left < kids[i - 1]!.right - 1 && kids[i - 1]!.left < kids[i]!.right - 1) found.push(`${parent.className} child ${i}`);
           }
           const column = document.querySelector('main .writing')!.getBoundingClientRect();
+          // Writing's tab row draws its rule edge to edge on a phone (spec 007 research.md R8): the nav and
+          // its list reach past the column by design; its links must not.
+          const bleed = new Set(document.querySelectorAll('main nav[aria-label="Writing"], main nav[aria-label="Writing"] > ul'));
           for (const el of document.querySelectorAll('main .writing *')) {
+            if (bleed.has(el)) continue;
             const r = el.getBoundingClientRect();
             if (r.width > 0 && r.right > column.right + 1) found.push(`${el.tagName.toLowerCase()} past the column`);
           }
