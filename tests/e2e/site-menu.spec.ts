@@ -226,3 +226,18 @@ test.describe('on a phone', () => {
     testInfo.annotations.push({ type: 'measured', description: seen.join('; ') });
   });
 });
+
+// The mark's underline is one line below the descenders: broken around Running's "g", it left a tail that
+// read as "Running," (owner's live review, 17 Dec 2026). A descender reaches about 0.24em in the fonts we
+// test, so the line starts at least 0.25em below the baseline and never skips ink.
+test('the menu\'s underline runs unbroken below the descenders (owner, 17 Dec 2026)', async ({ page }) => {
+  for (const path of ['/running/', '/cv/']) {
+    await open(page, path);
+    const mark = await siteNav(page).locator('a[aria-current]').evaluate((a) => {
+      const style = getComputedStyle(a);
+      return { skipInk: style.textDecorationSkipInk, offset: parseFloat(style.textUnderlineOffset), size: parseFloat(style.fontSize) };
+    });
+    expect(mark.skipInk, path).toBe('none');
+    expect(mark.offset / mark.size, path).toBeGreaterThanOrEqual(0.25);
+  }
+});

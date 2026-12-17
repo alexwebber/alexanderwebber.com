@@ -3662,6 +3662,21 @@ end. Add each new decision as a dated entry at the end, as it's made.
   **T029:** 294 files each side; 245 pages changed, none in text outside the header and rows; 0 computed-style
   differences in `main` and the footer (12 pages, 360 and 1280, light and dark); no script added (home's one
   inline script is gone).
+- **2026-12-17** — **#209 merged and live; his review of the live navigation passed (T032 to T035).** Merged
+  17:43 UTC, his approval of the screenshots and the phone preview (T032). `/after-merge 209`: no boxes, its 11
+  checks green, Gate and deploy green; `/`, `/cv/`, `/running/`, `/running/fundraising/`, a run, `/running/races/`
+  and `/running/story/` 200 (T033; no race page or story chapter is built live, so their indexes were checked).
+  **T034, live on alexanderwebber.com** at 360 x 640, 320 x 568 and 1280 x 800, in Windows' fonts: one banner
+  on every page and the 404; CV and Running on the name's line, the right one marked (none on `/` and the 404);
+  Running's row of seven tabs with the right tab current and in view (a run marks Training); no sideways
+  scroll; Donate on the first screen at 360 x 640 (Overview 579 px, Fundraising 543 px) and on a desktop. At 320 x
+  568, not one of the spec's sizes, Overview's Donate ends at 599 px, below the screen, as it did on `main`.
+  **T035, his verdict (question round, phone and desktop, the recommended option):** "Yes, it works": one header
+  and page tabs, CV and Running always one tap away. **One fault found in the live check, his pick to fix it:**
+  the mark's underline skipped the descender of Running's "g", leaving a tail that read as "Running," (Writing
+  would do the same). Chosen, as recommended: **lower the underline** below the descenders (`text-underline-offset:
+  0.3em`, never skipping ink), over running it through the "g" or leaving it. The header's height is unchanged
+  (55 px; 49 px at 320), and `site-menu.spec.ts` holds the rule. Spec 007 is done.
 - **2026-12-17** — **CI's Playwright run split for speed (`chore/throughput-ci`, the house process's CI-time
   tips, 0.26.0).** Before: one `playwright` job ran all 2,068 tests on 2 workers; over the 18 runs from 9 to 17
   Dec it took 7m50s to 12m23s, about 9 min typically, of which the tests took 8 min (484 s on 17 Dec's go-live
