@@ -17,10 +17,8 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
   sight beneath the picture) are fixed and live (#189, 10 Dec: every bar named; the card in a dialog
   over the picture). He passed the live desktop on 12 Dec. T119 ran on 13 Dec: the visual PDF (the second
-  download) and two re-approved items went to the still unlisted page. **Go-live (T118) is the PR from
-  `006-go-live`** (17 Dec, his day; with spec 006's T053 and his LinkedIn profile): the export with
-  `listed: true` and a LinkedIn link in both PDFs' headers, imported by T119's steps. After his merge, spec
-  006's T054 and T055 (below), then T118 ticked. T119 stays open for each later approved change. The CV page's
+  download) and two re-approved items went to the still unlisted page. **The CV is public** (T118 done: #203,
+  17 Dec, with spec 006's go-live; his live review passed). T119 stays open for each later approved change. The CV page's
   LinkedIn link and the home page's LinkedIn button need `page.linkedin` in an export; the 17 Dec one
   carries the address in the PDFs only. He chose to go live without them (17 Dec): the career record adds the
   field and re-exports in the LinkedIn-profile session, then a small T119 import PR from the main session (no
@@ -40,12 +38,12 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   with spec 004's T118. Nothing a visitor sees changes before slice 4. **Slice 1** merged (#198, 14 Dec; the
   `PRIVATE_TERMS` secret is set). **Slice 2** (the page in previews) merged (#199, 16 Dec; the site name stays
   in the header, as recommended). **Slice 3 (the words)** merged (#200, 16 Dec; his phone review passed, T052),
-  with the drills' fix (#201). **The photo (T056)** merged (#202, 16 Dec). **Slice 4, go-live (T053), is the
-  PR from `006-go-live`** (17 Dec, his day), with spec 004's T118. After his merge:
-  `/after-merge <pr> --live=/=<a phrase of the approved hero> --live=/cv/`, then T054's live checks (the page
-  on a phone and a desktop, **Read my CV** to `/cv/`, `/og/site.png` the new card, `/cv/` in the sitemap,
-  indexable, the PDFs without `X-Robots-Tag`), then T055's guided review with him on a phone and a desktop:
-  his verdict in `DECISIONS.md`, and spec 004's T118 ticked.
+  with the drills' fix (#201). **The photo (T056)** merged (#202, 16 Dec). **Live since 17 Dec** (#203; T054's
+  checks and his T055 review passed). Open: the standing follow-ups (T057 to T059). **Next (from HQ's
+  *homepage* stream): the site-wide navigation**, his one concern at the review: CV and Running vanish from the
+  header once a visitor leaves `/`. He picked option **A** to mock up (`DECISIONS.md`, 17 Dec): one header on
+  every page, Running's links as page tabs under its title. Mock it up on the real pages first, then spec it
+  (a new spec; spec 006 left it out of scope). BACKLOG.md's Running menu item goes with it.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session

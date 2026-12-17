@@ -316,8 +316,8 @@ his phone (FR-017, FR-019, SC-009).
 **Needs the owner**: yes: the day is his, and his LinkedIn profile goes live with it.
 
 - [X] T053 [US5] (owner, guided by the agent) On the day he chooses: spec 004's T118 as one PR, `listed: true` (and the LinkedIn address, once given) through the career record's export and `import-cv`; this spec's "CV" item and **Read my CV** are its navigation and home-page link (FR-024; T118 builds neither again). The full gate passes locally, and the switch test (T030) passes over the real data
-- [ ] T054 [US5] After the merge, `/after-merge <pr> --live=/=<a phrase of the approved hero> --live=/cv/`; then check live: the new page on a phone and a desktop, **Read my CV** reaches `/cv/`, `/og/site.png` is the new card, the sitemap lists `/cv/`, and spec 004's T116 checks reversed (indexable, PDFs without `X-Robots-Tag`)
-- [ ] T055 [US5] (owner, guided by the agent) The guided review on the live site (SC-009): he finds the CV, Running, Donate and (once live) Writing each in one tap; record his verdict in `DECISIONS.md` and tick spec 004's T118
+- [X] T054 [US5] After the merge, `/after-merge <pr> --live=/=<a phrase of the approved hero> --live=/cv/`; then check live: the new page on a phone and a desktop, **Read my CV** reaches `/cv/`, `/og/site.png` is the new card, the sitemap lists `/cv/`, and spec 004's T116 checks reversed (indexable, PDFs without `X-Robots-Tag`)
+- [X] T055 [US5] (owner, guided by the agent) The guided review on the live site (SC-009): he finds the CV, Running, Donate and (once live) Writing each in one tap; record his verdict in `DECISIONS.md` and tick spec 004's T118
 
 ---
 

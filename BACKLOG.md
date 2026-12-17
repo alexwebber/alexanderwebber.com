@@ -23,7 +23,8 @@ the decisions log in `DECISIONS.md` and remove it from here.
   second line at 360 px on every Running page, about 36 px taller, and the landing card's Donate
   clears a 360 x 780 first screen by only 3 px. The owner accepted this for now. The menu is shared
   code (`src/shared`), so look at it when CV & Blog add a site-wide nav, which changes it anyway
-  (for example, a single scrolling row).
+  (for example, a single scrolling row). That nav is next (owner, 17 Dec: option A, one header on every page
+  and Running's links as page tabs; `DECISIONS.md`).
 - **Running gear (shoe rotation).** The owner rotates shoes for different kinds of run and
   thinks per-shoe mileage and which shoe each run used could be interesting. intervals.icu syncs
   Garmin gear, so the adapter could carry it. It's a new published category, so it needs the

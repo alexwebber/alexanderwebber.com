@@ -3562,3 +3562,21 @@ end. Add each new decision as a dated entry at the end, as it's made.
     projects, axe, Lighthouse, screenshots) and on explaining the `dist/` differences, which CI's own checks
     would largely have covered. The owner raised the cost (17 Dec); a lighter lane for data-only and switch PRs
     is for HQ's throughput review.
+- **2026-12-17** — **Go-live is live: #203 merged and checked (spec 006 T054, T055; spec 004 T118 done).**
+  Merged 08:48 UTC. `/after-merge 203 --live=/=Engineering leader --live=/cv/ --live=/running/`: no boxes, its 10
+  checks green, `main`'s Gate with the deploy green
+  ([run 50013838216](https://github.com/alexwebber/alexanderwebber.com/actions/runs/50013838216)); `/` answers 200
+  with the hero, `/cv/` and `/running/` 200. **T054's live checks:** `/` links **Read my CV** to `/cv/`; `/cv/` has
+  no `noindex` and is in `sitemap-0.xml`; both PDFs answer 200 with no `X-Robots-Tag`, and `/_headers` is 404;
+  `/og/site.png` is the new card (his name and headline), looked at. **T055, his review on the live site (phone
+  and desktop, in-chat question round):** passed. Phone: "I mean it looks good, the annoying usability concern is
+  that the CV and Running header links on the home page disappear once you click through to the CV and the
+  Running site, not sure what the best way to solve this is nicely, as the Running site obviously has it's own
+  header links and 2 levels of header links would be unsightly as well." Desktop: "Looks good,but same concern as
+  highlighted on Phone." That is the site-wide navigation spec 006 left out of scope (spec.md, *Assumptions*).
+  **His pick for it (same round, from three):** mock up **A, one header and page tabs**: the same header on every
+  page (the name, CV, Running, the current one marked), and on Running pages its seven links as a tab row inside
+  the page under its title, so it reads as one header and page tabs rather than two headers. Not chosen: B, a
+  section switcher in the site name ("Alexander Webber / Running", the other sections a tap further), and C, a
+  Menu button holding every link (everything hidden, worse for a recruiter skimming on a desktop). The CV's
+  LinkedIn link and the home page's LinkedIn button follow with the career record's next export (entry above).
