@@ -55,8 +55,11 @@ triggers no workflow.
    Publishing again adds to the same side branch with a new SHA; use the newest table.
 5. **In the PR body**, under *How to view it*: what each shot shows, what the owner should look at
    (the phase's *How to view it* names it), and that previews use made-up data. The table's heading
-   says which it is from the paths (`-preview/` paths are made-up data, others the real pages). A
-   local build's real pages show the data as of the last pull, so say so if they show a stale notice.
+   names the data from the paths alone: any `-preview/` path counts as made-up data, other paths as
+   the real pages. That is wrong for a preview over the real data (`/home-preview/real/`), so correct
+   the heading in the PR body by hand and say which shots show the real data. The script doesn't yet
+   take the heading from the preview's state. A local build's real pages show the data as of the
+   last pull, so say so if they show a stale notice.
 
 ## Rules
 

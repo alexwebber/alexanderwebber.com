@@ -87,7 +87,11 @@ schema, its fixtures, the store and validation in one PR. Copy the nearest prece
   section's names in `tests/contract/schemas.test.ts`, `SECTIONS` in `scripts/validate-data.ts`,
   `copySite` in `tests/helpers/scratch-site.ts`, the path filters in `.github/workflows/tests.yml`, an
   `eol=lf` line in `.gitattributes` that also reaches any preview's `data/`, and the section's own
-  redaction pattern in `scripts/scan-privacy.ts` (spec 005 slice 1a did each by hand).
+  redaction pattern in `scripts/scan-privacy.ts` (spec 005 slice 1a did each by hand). A section that
+  holds owner photos also adds its folder to `OWNER_PHOTO_DIRS` in `scripts/scan-images.ts`, or its
+  photos are checked only as ordinary images: the owner-photo rules are no metadata, `.jpg`, `.webp`
+  or `.avif` only, and a long edge of at most `MAX_LONG_EDGE` (2,400 px). Spec 006 T056 added
+  `data/home/`.
 - **`x-error` replaces the message of every rule that fails in its subschema**, so one message must
   cover the pattern, minimum and maximum together; code can prefix a length (`has 701 characters: …`)
   without quoting the value.
