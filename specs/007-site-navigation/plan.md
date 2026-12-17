@@ -129,7 +129,9 @@ BACKLOG.md                               # "The Running menu wraps on a phone" r
 
 Updated tests: `tests/unit/shell-components.test.ts`, `tests/unit/landing.test.ts`,
 `tests/unit/writing/page.test.ts`, `tests/e2e/menu.spec.ts`, `tests/e2e/landing.spec.ts`, `tests/e2e/home.spec.ts`,
-`tests/e2e/writing.spec.ts`, `tests/a11y/shell.spec.ts` (research.md R9).
+`tests/e2e/writing.spec.ts`, `tests/a11y/shell.spec.ts` (research.md R9); found while writing the tasks:
+`tests/unit/story-page.test.ts` (its assertions on `main` meet the tab row) and `tests/e2e/cv-launch.spec.ts` (the
+unlisted stub asserted no `<nav>`; it now has the "Site" menu).
 
 **Structure Decision**: the existing single Astro project; shared layout gains the menu component, the home
 area (composition root) gains the menu's definition, and each section's layout passes its section and places
@@ -161,7 +163,8 @@ locally, and hands back in a few lines (what changed, tests run, anything odd). 
   Windows; CI's Linux font (DejaVu Sans) is wider, so the one-line test may fail there. Measure first (group 2's
   first task, with the fonts injected); tighten gaps further (`--space-2`) if needed. If even that fails, shrinking
   the name below 22.5rem is a visible change the mock-up didn't show: ask the owner, don't just do it.
-- **Donate's 360 x 640 guard** had about 7 px to spare on CI's font when it was set (`landing.spec.ts`). The tab row must be no
+- **Donate's 360 x 640 guard** (bottom within 616 px, 24 px to spare) had about 7 px left on CI's font when it
+  was set (Donate ended at 609 px, `landing.spec.ts`). The tab row must be no
   taller than the menu line it replaces; trim its padding, not the guard ("don't loosen it").
 - **Vitest and the virtual module** (R4): the fallback is a plugin in `vitest.config.ts`.
 - **Unscoped "Running" link locators** in existing e2e tests now also match the menu (strict mode); CI's full
