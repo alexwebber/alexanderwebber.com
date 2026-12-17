@@ -42,3 +42,7 @@
   times: 2
   home: project
   next: the next T119 export (a `compare-cv --changes` or `import-cv --dry-run` report of changed items by kind)
+- task: Explaining a dist/ diff by kind (main's build kept, each changed page classed as markup changed or CSS rules only reordered, then computed styles of both builds compared property by property with fonts blocked)
+  times: 2
+  home: project
+  next: the next PR whose dist/ comparison lists pages it didn't mean to change (a pr-ready --explain-dist)
