@@ -10,6 +10,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import sharp from 'sharp';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const runsDir = join(ROOT, 'data/running/published/runs');
@@ -28,7 +29,7 @@ async function open(page: Page, path: string) {
 }
 
 test.describe('the real races page', () => {
-  test('has its title, share image and nav entry, with upcoming races, the PB table and the history in that order', async ({ page }) => {
+  test('has its title, share image and nav entry, with upcoming races, the PB table and the history in that order', PHONE_ONLY, async ({ page }) => {
     await page.goto('/running/races/');
     await expect(page).toHaveTitle('Races · Running · Alexander Webber');
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
@@ -45,14 +46,14 @@ test.describe('the real races page', () => {
     expect(await page.locator('script[src*="RaceMap"], [data-race-map]').count()).toBe(0);
   });
 
-  test('links to the races page from the landing page and the section nav', async ({ page }) => {
+  test('links to the races page from the landing page and the section nav', PHONE_ONLY, async ({ page }) => {
     await page.goto('/running/');
     await expect(page.locator('[data-section-links] a[href="/running/races/"]')).toHaveCount(1);
   });
 });
 
 test.describe('races over synthetic data (race preview)', () => {
-  test('US4.1: every race once, newest first, recorded and hand-entered together', async ({ page }) => {
+  test('US4.1: every race once, newest first, recorded and hand-entered together', PHONE_ONLY, async ({ page }) => {
     await open(page, PREVIEW);
     const rows = page.locator('[data-race-history] li');
     await expect(rows).toHaveCount(6);
@@ -69,7 +70,7 @@ test.describe('races over synthetic data (race preview)', () => {
     await expect(rows.nth(0).getByRole('link')).toHaveAttribute('href', '/race-preview/harbour-10k-2026/');
   });
 
-  test('US4.2, US4.7: the PB table shows race bests with their race, faster any-run efforts, and the new PB', async ({ page }) => {
+  test('US4.2, US4.7: the PB table shows race bests with their race, faster any-run efforts, and the new PB', PHONE_ONLY, async ({ page }) => {
     await open(page, PREVIEW);
     const row = (d: number) => page.locator(`[data-pb-table] tr[data-pb-distance="${d}"]`);
     await expect(row(5000).locator('[data-pb-race]')).toHaveText(/21:30\s*Race · 5\.0 km, 14 Mar 2026 \(watch time\)/);
@@ -84,7 +85,7 @@ test.describe('races over synthetic data (race preview)', () => {
     await expect(page.locator('[data-race-slug="riverside-half-2026"] [data-pb-badge]')).toHaveText('PB');
   });
 
-  test('US4.6: upcoming races show date, distance, days remaining and target, focus race first; completed ones have left', async ({ page }) => {
+  test('US4.6: upcoming races show date, distance, days remaining and target, focus race first; completed ones have left', PHONE_ONLY, async ({ page }) => {
     await open(page, PREVIEW);
     const races = page.locator('[data-upcoming-race]');
     expect(await races.evaluateAll((els) => els.map((el) => el.getAttribute('data-upcoming-race')))).toEqual(['seaside-2027', 'hilltop-10k']);
@@ -93,7 +94,7 @@ test.describe('races over synthetic data (race preview)', () => {
     await expect(races.nth(0).getByRole('link', { name: 'Seaside Marathon' })).toHaveAttribute('href', 'https://example.org/seaside');
   });
 
-  test('US4.3, US4.4: a race page shows the official result, the route and the full run detail', async ({ page }) => {
+  test('US4.3, US4.4: a race page shows the official result, the route and the full run detail', PHONE_ONLY, async ({ page }) => {
     await open(page, HALF);
     await expect(page).toHaveTitle('Riverside Half Marathon, 17 May 2026 · Races · Alexander Webber');
     await expect(page.locator('[data-fact="time"]')).toHaveText(/Official time\s*1:41:07 \(watch: 1:41:15\)/);
@@ -108,7 +109,7 @@ test.describe('races over synthetic data (race preview)', () => {
     expect((await page.request.get(new URL(image!).pathname)).status()).toBe(200);
   });
 
-  test('US4.5: the gallery shows three photos with their descriptions as alt text and lazy loading', async ({ page }) => {
+  test('US4.5: the gallery shows three photos with their descriptions as alt text and lazy loading', PHONE_ONLY, async ({ page }) => {
     await open(page, HALF);
     const images = page.locator('[data-photo-gallery] img');
     await expect(images).toHaveCount(3);
@@ -126,7 +127,7 @@ test.describe('races over synthetic data (race preview)', () => {
     }
   });
 
-  test('US4.5: no image in dist/ carries any metadata', async () => {
+  test('US4.5: no image in dist/ carries any metadata', PHONE_ONLY, async () => {
     const dir = join(ROOT, 'dist/_astro');
     const images = readdirSync(dir).filter((f) => /\.(jpe?g|webp|avif|png)$/i.test(f));
     expect(images.length).toBeGreaterThanOrEqual(18); // 3 photos x 3 formats x 2 widths
@@ -136,7 +137,7 @@ test.describe('races over synthetic data (race preview)', () => {
     }
   });
 
-  test('the static map works without JS, and the map button only appears with JS', async ({ browser }) => {
+  test('the static map works without JS, and the map button only appears with JS', PHONE_ONLY, async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(HALF);
@@ -176,7 +177,7 @@ test.describe('races over synthetic data (race preview)', () => {
     await expect(page.locator('[data-race-map] svg[role="img"]')).toBeVisible();
   });
 
-  test('FR-058: a treadmill race is labelled and has no map; a hand-entered race has no map or run detail', async ({ page }) => {
+  test('FR-058: a treadmill race is labelled and has no map; a hand-entered race has no map or run detail', PHONE_ONLY, async ({ page }) => {
     await open(page, '/race-preview/indoor-5k-2026/');
     await expect(page.locator('.run-labels [data-treadmill]')).toHaveCount(1);
     await expect(page.locator('[data-race-map]')).toHaveCount(0);
@@ -185,7 +186,7 @@ test.describe('races over synthetic data (race preview)', () => {
     await expect(page.locator('[data-race-result]')).toContainText('Entered by hand');
   });
 
-  test('Garmin attribution sits under the heading and at each Garmin view (T152)', async ({ page }) => {
+  test('Garmin attribution sits under the heading and at each Garmin view (T152)', PHONE_ONLY, async ({ page }) => {
     await open(page, HALF);
     await expect(page.locator('h1 + [data-garmin-attribution]')).toHaveText('Source: Garmin Venu X1');
     await expect(page.locator('#race-map-title + [data-garmin-attribution]')).toHaveText('Source: Garmin Venu X1');

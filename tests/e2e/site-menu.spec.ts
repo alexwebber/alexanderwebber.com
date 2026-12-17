@@ -16,6 +16,7 @@
 // 1920 px, light and dark.
 import { expect, test, type Page } from '@playwright/test';
 import { open, PAGE_TYPES, type PageType } from '../helpers/page-types.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const banner = (page: Page) => page.getByRole('banner');
 const siteNav = (page: Page) => banner(page).getByRole('navigation', { name: 'Site', exact: true });
@@ -77,7 +78,7 @@ async function addThirdLink(page: Page): Promise<void> {
 
 for (const type of PAGE_TYPES) {
   test.describe(type.name, () => {
-    test('one banner: the name and the menu from the data, marked as the page-type table says; at most one section row, in main; every nav named apart (SC-002, SC-003, FR-015)', async ({ page }) => {
+    test('one banner: the name and the menu from the data, marked as the page-type table says; at most one section row, in main; every nav named apart (SC-002, SC-003, FR-015)', PHONE_ONLY, async ({ page }) => {
       const paths = await type.paths(page);
       expect(paths.length, 'a page of this type is built').toBeGreaterThan(0);
       for (const path of paths) {
@@ -106,7 +107,7 @@ for (const type of PAGE_TYPES) {
       }
     });
 
-    test('CV and Running are each one tap away, through the menu (SC-001)', async ({ page }) => {
+    test('CV and Running are each one tap away, through the menu (SC-001)', PHONE_ONLY, async ({ page }) => {
       for (const path of await type.paths(page)) {
         for (const label of ['CV', 'Running']) {
           const item = type.menu.find((i) => i.label === label);

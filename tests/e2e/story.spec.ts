@@ -12,6 +12,7 @@ import { journeyChapterIds } from '../../src/sections/running/data/store/files.t
 import { parseProse, parseWhen } from '../../src/sections/running/domain/journey.ts';
 import { PREVIEW_STATES as STATES, type PreviewState as State } from '../fixtures/story-preview/store.ts';
 import { approvedText, inlineFigure as inline, readJourney, storyText, type JourneyFiles } from '../helpers/story-text.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 /** The chapter list and back links show from four chapters on (FR-052): long, figures and four-chapters. */
 const LIST_AT = 4;
@@ -42,7 +43,7 @@ for (const state of STATES) {
   const data = fixture(state);
   const listed = data.chapters.length >= LIST_AT;
 
-  test(`${state}: chapters are oldest first, each with its parts in order (US1.1, FR-002)`, async ({ page }) => {
+  test(`${state}: chapters are oldest first, each with its parts in order (US1.1, FR-002)`, PHONE_ONLY, async ({ page }) => {
     await open(page, state);
     const ids = await chapterIds(page);
     expect(ids.toSorted()).toEqual(data.chapters.map((c) => c.id).toSorted());
@@ -74,7 +75,7 @@ for (const state of STATES) {
     }
   });
 
-  test(`${state}: every word is exactly as approved (US2.2, SC-003)`, async ({ page }) => {
+  test(`${state}: every word is exactly as approved (US2.2, SC-003)`, PHONE_ONLY, async ({ page }) => {
     const response = await open(page, state);
     const shown = storyText(await response.text());
     expect(shown).toEqual(expected(data, await chapterIds(page)));
@@ -85,7 +86,7 @@ for (const state of STATES) {
     }
   });
 
-  test(`${state}: the menu is the real Running menu, with "Story" only once the real data has a chapter`, async ({ page }) => {
+  test(`${state}: the menu is the real Running menu, with "Story" only once the real data has a chapter`, PHONE_ONLY, async ({ page }) => {
     await open(page, state);
     // A preview never adds the item: it follows the repo's own chapters (none until spec 003's content PR).
     const item = page.getByRole('navigation', { name: 'Running', exact: true }).getByRole('link', { name: 'Story', exact: true });
@@ -170,7 +171,7 @@ for (const state of STATES) {
   test.describe(`${state}, with JavaScript off`, () => {
     test.use({ javaScriptEnabled: false });
 
-    test('shows the same text, and the page has no script (FR-071)', async ({ page, browser, baseURL }) => {
+    test('shows the same text, and the page has no script (FR-071)', PHONE_ONLY, async ({ page, browser, baseURL }) => {
       await open(page, state);
       const withoutJs = await story(page).innerText();
       // The menu's inline script (scrolling the current page's link into view) is the only one.
@@ -210,7 +211,7 @@ for (const state of ['one-chapter', 'long', 'four-chapters'] as const) {
   });
 }
 
-test('figures: an inline figure carries its source in brackets right after it (owner decision 1, FR-014)', async ({ page }) => {
+test('figures: an inline figure carries its source in brackets right after it (owner decision 1, FR-014)', PHONE_ONLY, async ({ page }) => {
   await open(page, 'figures');
   const data = fixture('figures');
   const inlineFigures = data.chapters.flatMap((c) => (c.figures ?? []).filter((f) => !c.prose.includes(`\n\n{{${f.id}}}\n`) && !c.prose.startsWith(`{{${f.id}}}`)));
@@ -257,7 +258,7 @@ test('figures: a chapter with no figures reads complete, with no empty space for
   expect(parts).toEqual(['h2', 'p.story-when', ...parseProse(plain.prose).paragraphs.map(() => 'p'), 'div.story-takeaway', 'p.story-back']);
 });
 
-test('no-closing: the note follows the latest chapter directly (FR-007)', async ({ page }) => {
+test('no-closing: the note follows the latest chapter directly (FR-007)', PHONE_ONLY, async ({ page }) => {
   await open(page, 'no-closing');
   await expect(story(page).locator('.story-closing')).toHaveCount(0);
   const previous = await story(page)
@@ -266,14 +267,14 @@ test('no-closing: the note follows the latest chapter directly (FR-007)', async 
   expect(previous).toBe((await chapterIds(page)).at(-1));
 });
 
-test('three-chapters: the closing section follows the latest chapter, then the note, once (FR-007, FR-008)', async ({ page }) => {
+test('three-chapters: the closing section follows the latest chapter, then the note, once (FR-007, FR-008)', PHONE_ONLY, async ({ page }) => {
   await open(page, 'three-chapters');
   const order = await story(page).evaluate((el) => [...el.children].map((child) => child.className));
   expect(order).toEqual(['story-chapter', 'story-chapter', 'story-chapter', 'story-closing', 'story-note']);
   await expect(page.getByRole('region', { name: fixture('three-chapters').closing!.heading, exact: true })).toBeVisible();
 });
 
-test('same-day: two chapters on one day go by their order (FR-002)', async ({ page }) => {
+test('same-day: two chapters on one day go by their order (FR-002)', PHONE_ONLY, async ({ page }) => {
   await open(page, 'same-day');
   const byOrder = fixture('same-day')
     .chapters.toSorted((a, b) => a.order! - b.order!)
@@ -281,7 +282,7 @@ test('same-day: two chapters on one day go by their order (FR-002)', async ({ pa
   expect(await chapterIds(page)).toEqual(byOrder);
 });
 
-test('each chapter is a region named by its heading, with its ID as its anchor (FR-051)', async ({ page }) => {
+test('each chapter is a region named by its heading, with its ID as its anchor (FR-051)', PHONE_ONLY, async ({ page }) => {
   await open(page, 'three-chapters');
   for (const chapter of fixture('three-chapters').chapters) {
     await expect(page.getByRole('region', { name: chapter.name, exact: true })).toHaveAttribute('id', chapter.id);
@@ -447,7 +448,7 @@ for (const state of ['photos', 'long'] as const) {
   const data = fixture(state);
   const withPhotos = data.chapters.filter((c) => (c.photos ?? []).length > 0);
 
-  test(`${state}: each photo shows its caption and carries its alt text, in its own chapter (FR-063)`, async ({ page }) => {
+  test(`${state}: each photo shows its caption and carries its alt text, in its own chapter (FR-063)`, PHONE_ONLY, async ({ page }) => {
     expect(withPhotos.length).toBeGreaterThan(1);
     await open(page, state);
     await expect(story(page).locator('figure.story-photo')).toHaveCount(withPhotos.flatMap((c) => c.photos!).length);
@@ -490,7 +491,7 @@ for (const state of ['photos', 'long'] as const) {
     expect(await page.evaluate(() => (window as unknown as { shifts: number }).shifts)).toBe(0);
   });
 
-  test(`${state}: a photo that fails to load keeps its alt text and caption, and the chapter still reads`, async ({ page }) => {
+  test(`${state}: a photo that fails to load keeps its alt text and caption, and the chapter still reads`, PHONE_ONLY, async ({ page }) => {
     await page.route(/\/_astro\/.+\.(avif|webp|jpe?g)$/, (route) => route.abort());
     await open(page, state);
     for (const chapter of withPhotos) {

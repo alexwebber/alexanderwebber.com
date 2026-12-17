@@ -9,6 +9,7 @@ import { visibleItems } from '../../src/home/lists.ts';
 import { siteMenu } from '../../src/home/site-menu.ts';
 import { today as londonToday } from '../../src/shared/format/dates.ts';
 import { PREVIEW_STATES, PREVIEW_TODAY, REAL_STATE, STATE_SOURCES, previewHome, realHome, type PreviewState } from '../fixtures/home-preview/store.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const path = (state: PreviewState) => `/home-preview/${state}/`;
 
@@ -28,7 +29,7 @@ const words = (s: string) => s.replace(/\s+/g, ' ').trim();
 // --- The hero (T029; US1) ----------------------------------------------------------------------------
 
 for (const state of PREVIEW_STATES) {
-  test(`${state}: one h1, the name; the headline and pitch are the CV's, word for word (SC-004)`, async ({ page }) => {
+  test(`${state}: one h1, the name; the headline and pitch are the CV's, word for word (SC-004)`, PHONE_ONLY, async ({ page }) => {
     const { hero: h, text } = previewHome(state);
     await open(page, state);
     await expect(page.locator('h1')).toHaveCount(1);
@@ -45,7 +46,7 @@ for (const state of PREVIEW_STATES) {
 }
 
 for (const state of ['typical', 'no-linkedin', 'long'] as const) {
-  test(`${state}: the hero equals /cv-preview/${STATE_SOURCES[state].cv}/'s headline and pitch (SC-004)`, async ({ page }) => {
+  test(`${state}: the hero equals /cv-preview/${STATE_SOURCES[state].cv}/'s headline and pitch (SC-004)`, PHONE_ONLY, async ({ page }) => {
     await page.goto(`/cv-preview/${STATE_SOURCES[state].cv}/`);
     const headline = await page.locator('.cv-headline').innerText();
     const pitch = await page.locator('.cv-block-pitch p[data-cv-field^="paragraphs."]').allInnerTexts();
@@ -87,7 +88,7 @@ test.describe('the first screen (SC-001; research.md R11)', () => {
 // --- The header (FR-004, FR-005; owner decision 2; spec 007: the site's menu, built by siteMenu) ---------
 
 for (const state of ['typical', 'writing-not-live', 'writing-live'] as const) {
-  test(`${state}: the header keeps the site name, then the menu: CV, Running${STATE_SOURCES[state].writing ? ', Writing' : ''}`, async ({ page }) => {
+  test(`${state}: the header keeps the site name, then the menu: CV, Running${STATE_SOURCES[state].writing ? ', Writing' : ''}`, PHONE_ONLY, async ({ page }) => {
     const { hero: h, writing } = previewHome(state);
     await open(page, state);
     await expect(page.getByRole('banner')).toHaveCount(1);
@@ -155,7 +156,7 @@ const DOORS: Record<PreviewState, DoorExpectation> = {
 };
 
 for (const state of PREVIEW_STATES) {
-  test(`${state}: Running's door shows what its data has, and nothing for what it lacks`, async ({ page }) => {
+  test(`${state}: Running's door shows what its data has, and nothing for what it lacks`, PHONE_ONLY, async ({ page }) => {
     const e = DOORS[state];
     const { text } = previewHome(state);
     await open(page, state);
@@ -186,7 +187,7 @@ for (const state of PREVIEW_STATES) {
 // --- Writing (T038; US3; FR-013) ------------------------------------------------------------------------
 
 for (const state of PREVIEW_STATES) {
-  test(`${state}: Writing's door and link only while Writing is live`, async ({ page }) => {
+  test(`${state}: Writing's door and link only while Writing is live`, PHONE_ONLY, async ({ page }) => {
     const { text, writing } = previewHome(state);
     await open(page, state);
     const links = page.locator('a[href^="/writing/"]');
@@ -219,7 +220,7 @@ test('the doors: Running alone takes the full width; with Writing, side by side 
 // --- The lists (T042; US4; FR-014, FR-015) --------------------------------------------------------------
 
 for (const state of PREVIEW_STATES) {
-  test(`${state}: the lists show the items still current on the build day, linked only as given`, async ({ page }) => {
+  test(`${state}: the lists show the items still current on the build day, linked only as given`, PHONE_ONLY, async ({ page }) => {
     const { text, writing } = previewHome(state);
     await open(page, state);
     for (const name of ['building', 'coming'] as const) {
@@ -240,7 +241,7 @@ for (const state of PREVIEW_STATES) {
   });
 }
 
-test("ended items are gone: the race's after race day, Writing's once Writing is live", async ({ page }) => {
+test("ended items are gone: the race's after race day, Writing's once Writing is live", PHONE_ONLY, async ({ page }) => {
   await open(page, 'after-race');
   await expect(page.locator('[data-home-item="race"]')).toHaveCount(0);
   await open(page, 'writing-not-live');
@@ -281,7 +282,7 @@ for (const state of PREVIEW_STATES) {
   });
 
   // The menu's inline script went with spec 007: the site menu has none (its FR-008).
-  test(`${state}: no script, and no request leaves the site (SC-007, FR-023; spec 007 FR-008)`, async ({ page, baseURL }) => {
+  test(`${state}: no script, and no request leaves the site (SC-007, FR-023; spec 007 FR-008)`, PHONE_ONLY, async ({ page, baseURL }) => {
     const outside: string[] = [];
     page.on('request', (request) => {
       if (!request.url().startsWith(baseURL!) && !request.url().startsWith('data:')) outside.push(request.url());
@@ -298,7 +299,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const state of ['typical', 'finished', 'stale'] as const) {
-    test(`${state}: the page is whole`, async ({ page }) => {
+    test(`${state}: the page is whole`, PHONE_ONLY, async ({ page }) => {
       const { hero: h, text } = previewHome(state);
       await open(page, state);
       await expect(page.locator('h1')).toHaveText(h.name);
@@ -318,7 +319,7 @@ test.describe('without JavaScript', () => {
 test.describe('real: the page over the repository data', () => {
   const REAL = `/home-preview/${REAL_STATE}/`;
 
-  test('every approved word shows as approved, with the real CV hero and the lists still current', async ({ page }) => {
+  test('every approved word shows as approved, with the real CV hero and the lists still current', PHONE_ONLY, async ({ page }) => {
     const { hero: h, text, writing } = realHome();
     const today = londonToday(new Date());
     const response = await page.goto(REAL);

@@ -8,6 +8,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadCv } from '../../src/sections/cv/data/cv.ts';
 import { PREVIEW_STATES, previewStore } from '../fixtures/cv-preview/store.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 async function open(page: Page, state: string) {
   const response = await page.goto(`/cv-preview/${state}/`);
@@ -93,7 +94,7 @@ for (const scripts of [false, true]) {
   test.describe(`requests with scripts ${scripts ? 'on' : 'off'}`, () => {
     test.use({ javaScriptEnabled: scripts });
 
-    test('typical: the page asks nothing of any other origin', async ({ page, baseURL }) => {
+    test('typical: the page asks nothing of any other origin', PHONE_ONLY, async ({ page, baseURL }) => {
       const origin = new URL(baseURL!).origin;
       const elsewhere: string[] = [];
       page.on('request', (request) => {

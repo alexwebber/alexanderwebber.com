@@ -16,6 +16,7 @@ import { loadWriting, type WritingView } from '../../src/sections/writing/data/w
 import { dayText, weekText } from '../../src/sections/writing/domain/weeks.ts';
 import { allBriefsPath, briefPath, feedPath, listPath, strandPath } from '../../src/sections/writing/paths.ts';
 import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from '../fixtures/writing-preview/store.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const WIDTHS = [320, 375, 768, 1024, 1440];
 const view = (state: PreviewState): WritingView => loadWriting(previewStore(state))!;
@@ -39,7 +40,7 @@ for (const state of PREVIEW_STATES) {
   const v = view(state);
   const paths = previewPaths(state);
 
-  test(`${state}: the list shows every piece newest first with kind, date, title and summary, and links the intro (US1.1)`, async ({ page }) => {
+  test(`${state}: the list shows every piece newest first with kind, date, title and summary, and links the intro (US1.1)`, PHONE_ONLY, async ({ page }) => {
     await open(page, listPath(paths));
     await expect(page.getByRole('heading', { level: 1, name: v.section.title, exact: true })).toBeVisible();
     await expect(writing(page).locator('.writing-strand-link').getByRole('link', { name: v.strand.title, exact: true })).toHaveAttribute('href', strandPath(paths));
@@ -55,7 +56,7 @@ for (const state of PREVIEW_STATES) {
     }
   });
 
-  test(`${state}: the intro says what the strand is and how a brief is made, lists the sources by kind, then every brief (US1.5)`, async ({ page }) => {
+  test(`${state}: the intro says what the strand is and how a brief is made, lists the sources by kind, then every brief (US1.5)`, PHONE_ONLY, async ({ page }) => {
     await open(page, strandPath(paths));
     await expect(page.getByRole('heading', { level: 1, name: v.strand.title, exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'How a brief is made', exact: true })).toBeVisible();
@@ -68,7 +69,7 @@ for (const state of PREVIEW_STATES) {
     await expect(briefs).toHaveText(v.briefs.map((b) => b.brief.title));
   });
 
-  test(`${state}: each brief shows its week, its items with their sources, the take and the note (US1.2)`, async ({ page }) => {
+  test(`${state}: each brief shows its week, its items with their sources, the take and the note (US1.2)`, PHONE_ONLY, async ({ page }) => {
     for (const { brief } of v.briefs) {
       await open(page, briefPath(paths, brief.id));
       await expect(page.getByRole('heading', { level: 1, name: brief.title, exact: true })).toBeVisible();
@@ -89,7 +90,7 @@ for (const state of PREVIEW_STATES) {
     }
   });
 
-  test(`${state}: every page points to the feed, has no script and asks nothing of another origin (US3.3, FR-006)`, async ({ page, baseURL }) => {
+  test(`${state}: every page points to the feed, has no script and asks nothing of another origin (US3.3, FR-006)`, PHONE_ONLY, async ({ page, baseURL }) => {
     const outside: string[] = [];
     page.on('request', (request) => {
       if (new URL(request.url()).origin !== new URL(baseURL!).origin) outside.push(request.url());
@@ -105,7 +106,7 @@ for (const state of PREVIEW_STATES) {
     expect(outside).toEqual([]);
   });
 
-  test(`${state}: the site's menu marks Writing, and Writing's two links are a row in the page, not the header (spec 007 FR-003, FR-012)`, async ({ page }) => {
+  test(`${state}: the site's menu marks Writing, and Writing's two links are a row in the page, not the header (spec 007 FR-003, FR-012)`, PHONE_ONLY, async ({ page }) => {
     const newest = briefPath(paths, v.briefs[0]!.brief.id);
     // data-model.md's page-type table: the menu's Writing mark, then the row's marks (the list, the intro).
     const expected: [string, string, [string | null, string | null]][] = [
@@ -166,7 +167,7 @@ for (const state of PREVIEW_STATES) {
   });
 }
 
-test('typical: previous, next and All briefs navigate (US1.4, FR-015)', async ({ page }) => {
+test('typical: previous, next and All briefs navigate (US1.4, FR-015)', PHONE_ONLY, async ({ page }) => {
   const v = view('typical');
   const paths = previewPaths('typical');
   const [newest, second] = v.briefs;
