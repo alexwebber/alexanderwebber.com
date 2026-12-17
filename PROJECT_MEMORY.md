@@ -39,7 +39,11 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   `PRIVATE_TERMS` secret is set). **Slice 2** (the page in previews) merged (#199, 16 Dec; the site name stays
   in the header, as recommended). **Slice 3 (the words)** merged (#200, 16 Dec; his phone review passed, T052),
   with the drills' fix (#201). **The photo (T056)** merged (#202, 16 Dec). **Live since 17 Dec** (#203; T054's
-  checks and his T055 review passed). Open: the standing follow-ups (T057 to T059). **Next (from HQ's
+  checks and his T055 review passed). Open: the standing follow-ups. **T057** belongs to the session that
+  publishes Writing's first piece: in that PR's after-merge, check live that `/` shows Writing's door, the
+  header shows "Writing" (its underline below the "g", as Running's), and *What's coming*'s Writing item is
+  gone, then tick T057. **T058** (race day) is in `process/triggers.yaml` for 4 Apr 2027. **T059**: whenever a
+  term is added to the private-terms file, `gh secret set PRIVATE_TERMS` again the same session. **Next (from HQ's
   *homepage* stream): the site-wide navigation**, his one concern at the review: CV and Running vanish from the
   header once a visitor leaves `/`. He picked option **A** (`DECISIONS.md`, 17 Dec): one header on every
   page, Running's links as page tabs under its title. Mocked up on the real pages and approved as shown the
@@ -47,8 +51,8 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   live at merge, no switch; spec 007 moves Writing's two links into the page. **The build PR** (branch
   `007-site-nav-build`, 17 Dec) holds all four task groups (T003–T030) and the screenshots (T031); his name is
   1rem below 22.5rem (his pick after T012's measurement). **Live since 17 Dec** (#209); the live checks and
-  his review passed (T033–T035), and the header's underline was lowered below the descenders after it.
-  Spec 007 is done.
+  his review passed (T033–T035), and the header's underline was lowered below the descenders after it
+  (#210, live 17 Dec). Spec 007 is done.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session

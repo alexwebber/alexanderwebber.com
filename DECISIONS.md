@@ -3693,3 +3693,9 @@ end. Add each new decision as a dated entry at the end, as it's made.
   (14 days) for measuring the suite. No ruleset requires a check by name, so the renamed checks block nothing.
   After, on the PR's own run: the whole Tests run 3m53s; shards 3m41s, 2m35s, 2m10s and 2m6s (the first holds
   `a11y/cv.spec.ts`, 245 s of test time); the drills 1m44s, 58 passed on the desktop project.
+- **2026-12-17** — **#210 merged and live: the header's underline sits below the descenders.** Merged 18:39
+  UTC. `/after-merge 210`: no boxes, its 11 checks green, Gate and deploy green (run 50128601357, 18:40 UTC);
+  `/running/` and `/cv/` 200. Seen live at 360 x 780 and 1280 x 800, in Windows' fonts: one line under the
+  whole of "Running", below the "g", with no tail after it; CV's line at the same depth. Spec 006's standing
+  follow-ups get their triggers: T058 (race day) in `process/triggers.yaml` for 4 Apr 2027, and T057 named in
+  `PROJECT_MEMORY.md` as part of the after-merge of Writing's first piece.
