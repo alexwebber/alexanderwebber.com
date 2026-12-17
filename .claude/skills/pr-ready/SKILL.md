@@ -15,7 +15,7 @@ description: The PR routine's checks for the current branch in this project — 
    data (docs, process, ingest-only), and `--reuse-dist` if `dist/` is already a deploy build of
    this commit.
    **`--suites` only for what CI can't cover:** a suite the change needs that `tests.yml`'s path
-   filters skip (Vitest doesn't run in CI for a `data/`-only change), or a red PR check to reproduce
+   filters skip (rarer since 17 Dec, when Vitest's filter took in all of `data/`), or a red PR check to reproduce
    here before fixing it. It runs the PR routine's suites for what the branch changed (`npm test`,
    `astro check`, pytest, a preview build with both Playwright projects, the gate's commands; about
    ten minutes with Playwright), and `--suites=all` runs every one.

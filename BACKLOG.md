@@ -99,8 +99,9 @@ the decisions log in `DECISIONS.md` and remove it from here.
   - **Tests not worth their time:** the same check repeated at every width and state (the CV's
     landscape tests run at 1024, 1440 and 1920 px for two previews), accessibility sweeps repeated
     in both colour schemes, and tests that unit tests already cover.
-  - **Parallelism:** `playwright.config.ts` sets no `workers`, `fullyParallel` or sharding, so it runs
-    on Playwright's defaults. Try `fullyParallel`, more workers, and shards across CI jobs.
+  - **Parallelism:** done on 17 Dec (`chore/throughput-ci`, DECISIONS.md): `fullyParallel`, 4 workers,
+    4 shards of the page tests, and the drills in their own job. Next, by the same throughput work:
+    data, links and text tests on the phone project only (`chore/throughput-tests`).
   - **Running less per PR:** scope the specs a PR runs to the sections it changes, with the full run
     nightly or on `main`. This overlaps *Lighter checks for text-only changes* and *Check layouts
     against real data nightly* above, so weigh them together.
