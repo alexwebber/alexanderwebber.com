@@ -99,8 +99,9 @@ function ariaCurrent(href: string): 'page' | 'true' | undefined {
     /* 24px minimum target size (WCAG 2.2 2.5.8): the 24px line, plus the padding and the bar. */
     min-width: 1.5rem;
     min-height: 1.5rem;
-    padding: 0.125rem var(--space-1);
-    border-bottom: 3px solid transparent;
+    /* The current tab's 3px bar is a border; the others keep its room as padding rather than a
+       transparent border, which forced colours would draw as a bar under every tab. */
+    padding: 0.125rem var(--space-1) calc(0.125rem + 3px);
     color: var(--color-text-secondary);
     line-height: 1.5rem;
     text-decoration: none;
@@ -118,7 +119,8 @@ function ariaCurrent(href: string): 'page' | 'true' | undefined {
   }
 
   a[aria-current] {
-    border-bottom-color: var(--color-accent);
+    padding-bottom: 0.125rem;
+    border-bottom: 3px solid var(--color-accent);
     color: var(--color-text);
     font-weight: var(--weight-bold);
   }

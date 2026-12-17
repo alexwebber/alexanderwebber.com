@@ -151,11 +151,10 @@ for (const state of PREVIEW_STATES) {
             for (let i = 1; i < kids.length; i++) if (kids[i]!.top < kids[i - 1]!.bottom - 1 && kids[i]!.left < kids[i - 1]!.right - 1 && kids[i - 1]!.left < kids[i]!.right - 1) found.push(`${parent.className} child ${i}`);
           }
           const column = document.querySelector('main .writing')!.getBoundingClientRect();
-          // Writing's tab row draws its rule edge to edge on a phone (spec 007 research.md R8): the nav and
-          // its list reach past the column by design; its links must not.
-          const bleed = new Set(document.querySelectorAll('main nav[aria-label="Writing"], main nav[aria-label="Writing"] > ul'));
+          // Writing's tab row keeps its rule inside the column at every width (spec 007, writing.css), so
+          // nothing in it is excused. Its list starts a little left of the column (the first link's text
+          // lines up with the heading), never right of it.
           for (const el of document.querySelectorAll('main .writing *')) {
-            if (bleed.has(el)) continue;
             const r = el.getBoundingClientRect();
             if (r.width > 0 && r.right > column.right + 1) found.push(`${el.tagName.toLowerCase()} past the column`);
           }

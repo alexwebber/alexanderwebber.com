@@ -66,6 +66,21 @@
   margin-bottom: var(--space-4);
 }
 
+/* Writing's row doesn't swipe, so its rule spans the text column at every width, as the list's own
+   rules do, rather than running to the screen's edges as Running's swiping row does on a phone: from
+   about 620 to 768 px the 66ch column is narrower than the page, and an edge-to-edge rule reached the
+   left edge but stopped short of the right. */
+@media (max-width: 47.99rem) {
+  .theme-writing .writing nav[aria-label='Writing'] {
+    margin-inline: 0;
+  }
+
+  .theme-writing .writing nav[aria-label='Writing'] > ul {
+    margin-inline-start: calc(-1 * var(--space-1));
+    padding-inline: 0;
+  }
+}
+
 /* --- A brief ---------------------------------------------------------------------------------- */
 
 .theme-writing .writing-brief-head {
