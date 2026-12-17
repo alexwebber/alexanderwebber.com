@@ -3617,3 +3617,20 @@ end. Add each new decision as a dated entry at the end, as it's made.
   for one line, with Donate's first screen still checked. Not chosen: a shorter name on phones, or leaving it
   to spec 005. `/speckit-specify` ran as a subagent (about 118k tokens, 3 min): `specs/007-site-navigation/`,
   checklist 16 of 16, no clarifications open. It supersedes spec 006's FR-005 and its out-of-scope note.
+- **2026-12-17** — **#206 merged and checked.** Merged 11:01 UTC. `/after-merge 206`: no boxes, its 10 checks
+  green, `main`'s Gate with the deploy green
+  ([run 50037576427](https://github.com/alexwebber/alexanderwebber.com/actions/runs/50037576427)); `/` and
+  `/running/` 200 (docs only).
+- **2026-12-17** — **Spec 007's plan and tasks: the owner's three picks (in-chat question round, each the
+  recommended option).** (1) **Live at merge**, no switch: the change adds no text to approve, so he reviews the
+  build PR's screenshots and a local preview on his phone before merging, and the merge puts it live. Not
+  chosen: a switch and a second PR, as spec 006 did. (2) **Spec 007 moves Writing's two links** into the page,
+  on `main` (slice 1a is there, not live), so Writing goes live already right; `005-writing-slice1b` touches
+  none of the shared files. Not chosen: leaving it to the Writing workstream. (3) **One build PR**, built in the
+  plan's four task groups by implement subagents, each with a short hand-back (the throughput retrospective's
+  practice). Not chosen: two build PRs, which would show two levels of header links in between. The tab row's
+  look is the mock-up's, which he approved as shown. `/speckit-plan` and `/speckit-tasks` with
+  `/speckit-analyze` ran as subagents with briefs naming only what to read (about 148k and 129k tokens, 7 and 5
+  min); analyze's two high findings (tests the plan missed: `cv-launch.spec.ts`'s no-nav stub,
+  `story-page.test.ts`'s start of `<main>`) are fixed in the tasks. To be seen in the build's screenshots, not
+  decided now: with Writing live, the menu takes its own line on phones under about 400 px, by the spec's rule.
