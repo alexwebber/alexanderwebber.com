@@ -6,12 +6,12 @@ downloads:
     title: The CV on paper (two pages)
     approved:
       date: 2026-12-17
-      source: 0268a5c7f8d1f792ec516bd88e3c0f6ca332c825
-      sha256: 89b16ebff7a7a16f35add211ffd5fc9071a94b3329c75752734b73587e756b78
+      source: b7a68e4c296aeed161973ac2b5e4d54e6718c1f6
+      sha256: f6f71025b1b9e26261d51773bfe62e589b68af461d34b054ecc0fd09074f7c02
   - kind: visual
     file: alexander-webber-cv-visual.pdf
     title: The CV as a timeline (one page)
     approved:
       date: 2026-12-17
-      source: 0268a5c7f8d1f792ec516bd88e3c0f6ca332c825
-      sha256: 9f538f0c7f94faf990d46bb8c4ec0dc8022ef8f85ef784de844e4bbc990b27b8
+      source: b7a68e4c296aeed161973ac2b5e4d54e6718c1f6
+      sha256: 714ebe850be4ec567c42db5d629cde3db3b49952da91e5bb428c50050c689985

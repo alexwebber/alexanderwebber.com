@@ -3580,3 +3580,22 @@ end. Add each new decision as a dated entry at the end, as it's made.
   section switcher in the site name ("Alexander Webber / Running", the other sections a tap further), and C, a
   Menu button holding every link (everything hidden, worse for a recruiter skimming on a desktop). The CV's
   LinkedIn link and the home page's LinkedIn button follow with the career record's next export (entry above).
+- **2026-12-17** — **#204 merged and checked.** The go-live's records (T054, T055, T118). `/after-merge 204
+  --live=/ --live=/cv/ --live=/running/`: no boxes, its 10 checks green, `main`'s Gate with the deploy green
+  ([run 50016901829](https://github.com/alexwebber/alexanderwebber.com/actions/runs/50016901829)); `/`, `/cv/`
+  and `/running/` 200.
+- **2026-12-17** — **The LinkedIn address imported (spec 004 T119, for spec 006's button), and `import-cv`'s
+  changes report built first.** `process/skill-candidates.yaml` asked for a report of what a CV export changes,
+  by shape only, before the next T119 export (done by hand twice, for T109's sharing check). Built into
+  `import-cv` rather than a separate `compare-cv --changes`, since the import already holds both sides: each
+  item added, removed, re-approved or changed (field names only), and for a PDF whose bytes differ, its text
+  lines changed, or its metadata fields when the text is the same. Built in the main session, as is the import
+  (the owner's pick on cost, 17 Dec): a process change, not a spec task. **The export** (career #23's branch,
+  `b7a68e4`, on its `main` since career #23 merged at 09:23): against `data/cv/`, `page: linkedin added` and both PDFs
+  re-rendered with the same text (`CreationDate`, `ModDate` only), which career #23's description, comparing
+  exports by JSON, didn't show. The YAML diff is that line, the page's approval (17 Dec) and each item's
+  `source`. **T109's check:** the one new field is the profile address, a contact link the sharing rules
+  (confirmed 8 Dec) already allow. **Checks (T110 to T113):** `compare-cv` no differences; `/pr-ready`: no
+  private terms, the touched files' tests passed (3 files), and `dist/` against `main` changes only `/`, `/cv/`
+  and the two PDFs; `/` has the **LinkedIn** button and `/cv/`'s contact block **LinkedIn profile**, both to
+  `https://www.linkedin.com/in/a-webber`. The suites and the gate are left to the PR's checks.

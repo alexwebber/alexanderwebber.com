@@ -15,14 +15,16 @@
 //    approved: {date: approved_on, source, sha256}, and copies the PDFs into data/cv/downloads/,
 //    replacing older versions at the same names (FR-020) and removing any the export no longer lists.
 //    Then re-reads what it wrote through the store and fails if anything doesn't load.
-// 4. Prints counts per kind and the files written. On refusal, exits 1 with one line per refusal:
-//    file, kind, id and reason, never the text (contracts/content-files.md *Messages*).
+// 4. Prints counts per kind, what changes against the data/cv/ already there (changesAgainst: each
+//    item added, removed, re-approved or changed, by field name), and the files written. On refusal,
+//    exits 1 with one line per refusal: file, kind, id and reason, never the text
+//    (contracts/content-files.md *Messages*).
 //
 // --dry-run stops after the checks and writes nothing. --root (default: this repository) lets the
 // preview generator and drills write into another folder; the schemas are always this repository's.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { stringify } from 'yaml';
+import { parse, stringify } from 'yaml';
 import {
   BLOCKS_FILE,
   cvSchemas,
@@ -41,6 +43,7 @@ import {
   type CvDownloadFile,
 } from '../src/sections/cv/data/store/files.ts';
 import { itemSha256, type CvKind } from '../src/sections/cv/domain/hashes.ts';
+import { readPdf } from '../src/sections/cv/pdf.ts';
 import { crossItemIssues, pdfIssues } from '../src/sections/cv/validate.ts';
 import type { CvExport } from '../src/sections/cv/data/store/index.ts';
 import { isMain } from './lib/walk.ts';
@@ -186,7 +189,8 @@ export async function importCv(options: ImportOptions): Promise<ImportResult> {
     ...TIMELINE_LISTS.map(([list]) => `${list === 'next' ? 'next items' : list} ${exp.timeline[list].length}`),
     `downloads ${exp.downloads.length}`,
   ].join(', ');
-  if (options.dryRun) return { ok: true, lines: [`import-cv: dry run, nothing written: ${counts}`] };
+  const changes = await changesAgainst(root, files, pdfs);
+  if (options.dryRun) return { ok: true, lines: [`import-cv: dry run, nothing written: ${counts}`, ...changes] };
 
   // 4. Write, then read it all back through the store.
   const written: string[] = [];
@@ -210,7 +214,92 @@ export async function importCv(options: ImportOptions): Promise<ImportResult> {
   if (errors.length > 0 || !check.data) {
     return { ok: false, lines: ['import-cv: what was written does not load; data/cv/ needs restoring from git', ...errors.map((i) => line({ file: i.file, entry: i.entry, field: i.field, message: i.message }))] };
   }
-  return { ok: true, lines: [`import-cv: ${counts}`, ...written.map((f) => `wrote ${relative(root, join(root, f)).split(sep).join('/')}`)] };
+  return { ok: true, lines: [`import-cv: ${counts}`, ...changes, ...written.map((f) => `wrote ${relative(root, join(root, f)).split(sep).join('/')}`)] };
+}
+
+type Item = Record<string, unknown>;
+const FILE_LISTS: Record<string, [string, CvKind][]> = {
+  [BLOCKS_FILE]: [['blocks', 'block']],
+  [TIMELINE_FILE]: TIMELINE_LISTS,
+  [DOWNLOADS_FILE]: [['downloads', 'download']],
+};
+
+/**
+ * What the import changes in data/cv/ at `root`, item by item, for the content PR and the sharing
+ * check (T109, T119): each item added, removed, re-approved (only its date moved) or changed, with
+ * the names of the fields that differ, and for a download whose PDF differs, how: the number of
+ * text lines changed, or the metadata fields when the text is the same. Kinds, ids, field names and
+ * counts only, never text. Empty on a first import (no page.yaml yet).
+ */
+export async function changesAgainst(root: string, files: Record<string, unknown>, pdfs: Map<string, Uint8Array>): Promise<string[]> {
+  if (!existsSync(join(root, PAGE_FILE))) return [];
+  const read = (file: string): unknown => {
+    try {
+      return parse(readFileSync(join(root, file), 'utf8'));
+    } catch {
+      return undefined;
+    }
+  };
+  const out: string[] = [];
+  const date = (item: Item) => (item.approved as { date?: string } | undefined)?.date;
+  const compare = async (kind: CvKind, before: Item | undefined, after: Item | undefined) => {
+    const name = itemName(kind, after ?? before);
+    if (!before) return out.push(`  ${name}: added`);
+    if (!after) return out.push(`  ${name}: removed`);
+    const keys = [...new Set([...Object.keys(after), ...Object.keys(before)])].filter((k) => k !== 'approved');
+    const fields = keys
+      .filter((k) => stable(before[k]) !== stable(after[k]))
+      .map((k) => (!(k in before) ? `${k} added` : !(k in after) ? `${k} removed` : k));
+    if (kind === 'download') {
+      const pdf = await pdfChange(join(root, DOWNLOADS_DIR, String(before.file)), pdfs.get(String(after.file)));
+      if (pdf) fields.push(pdf);
+    }
+    if (fields.length > 0) out.push(`  ${name}: ${fields.join(', ')}`);
+    else if (date(before) !== date(after)) out.push(`  ${name}: re-approved`);
+  };
+  await compare('page', read(PAGE_FILE) as Item | undefined, files[PAGE_FILE] as Item);
+  for (const [file, lists] of Object.entries(FILE_LISTS)) {
+    const old = read(file);
+    for (const [list, kind] of lists) {
+      const id = (item: Item) => itemName(kind, item);
+      const befores = new Map(((at(old, list) ?? []) as Item[]).map((item) => [id(item), item]));
+      const afters = (at(files[file], list) ?? []) as Item[];
+      for (const item of afters) await compare(kind, befores.get(id(item)), item);
+      const kept = new Set(afters.map(id));
+      for (const item of befores.values()) if (!kept.has(id(item))) await compare(kind, item, undefined);
+    }
+  }
+  return [`changes against data/cv/: ${out.length === 0 ? 'none' : `${out.length}`}`, ...out];
+}
+
+/** How a download's PDF differs from the one at `oldPath`, in counts and field names, or undefined when the bytes are the same. */
+async function pdfChange(oldPath: string, bytes: Uint8Array | undefined): Promise<string | undefined> {
+  const before = existsSync(oldPath) ? new Uint8Array(readFileSync(oldPath)) : undefined;
+  if (!before || !bytes) return before === bytes ? undefined : 'the PDF';
+  if (before.length === bytes.length && before.every((b, i) => b === bytes[i])) return undefined;
+  const [a, b] = await Promise.all([readPdf(before), readPdf(bytes)]);
+  if (!a || !b) return 'the PDF';
+  if (a.text !== b.text) {
+    const count = (lines: string[]) => lines.reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>());
+    const old = count(a.text.split('\n'));
+    let changed = 0;
+    for (const l of b.text.split('\n')) {
+      if ((old.get(l) ?? 0) > 0) old.set(l, old.get(l)! - 1);
+      else changed++;
+    }
+    return `the PDF's text (${changed} of ${b.text.split('\n').length} lines new or changed)`;
+  }
+  const am = new Map(a.meta);
+  const bm = new Map(b.meta);
+  const keys = [...new Set([...am.keys(), ...bm.keys()])].filter((k) => am.get(k) !== bm.get(k));
+  return keys.length > 0 ? `the PDF's metadata (${keys.join(', ')}; text the same)` : 'the PDF (text and metadata the same)';
+}
+
+/** JSON with object keys sorted, so a YAML file read back compares equal to what would be written. */
+function stable(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
+  if (value !== null && typeof value === 'object') return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${stable((value as Item)[k])}`).join(',')}}`;
+  return JSON.stringify(value) ?? 'undefined';
 }
 
 /** page.yaml in the order of data-model.md, with the two settings before the approval. */
