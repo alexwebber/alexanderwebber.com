@@ -75,6 +75,14 @@ screenshots run against it (`page-tests`, `pr-screenshots`).
 - A state over the repository's real data (the home page's `real`, for the owner's review) stays out
   of the made-up state list, since tests over that list pin the fixtures; its tests take their
   expectations from the data and use the build day, not a pinned today (spec 006 slice 3).
+- **A look chosen before its approval.** When the owner picks between looks (a crop, a shape) of
+  content that must be approved before it builds, the real preview refuses the unapproved state. To
+  shoot it, approve it temporarily without committing: run the approve step
+  (`node scripts/approve-story.ts --home` for the home page), make a `SHELL_PREVIEW=1` build and shoot it
+  (`pr-screenshots` steps 1 to 3, no `--publish`: the text isn't approved yet). Then restore the data file
+  (`git restore data/home/page.yaml`) and show him the shots in the question round. Approve for real
+  only after his explicit yes. A task that puts such a choice before the approval names this step
+  (spec 006 T056: the photo's crop and shape).
 - A deeper fixture layout (`<section>-preview/<state>/data/`) escapes the `tests/fixtures/*/data/**`
   rule in `.gitattributes`: add a line that reaches it (spec 005 slice 1a).
 
