@@ -3539,6 +3539,10 @@ end. Add each new decision as a dated entry at the end, as it's made.
     `noindex` and is in the sitemap, and no `_headers` is written. T030's both-ways test passes in the suite.
   - **No LinkedIn button yet.** The export carries the address only inside the PDFs, not as `page.linkedin`,
     so the home page's LinkedIn button and the CV's contact link stay hidden until an export carries it.
+    **The owner's pick (17 Dec, in-chat question round, as recommended): go live now**, and add the button
+    afterwards: the career record adds the field and re-exports in the session that sets up his LinkedIn profile,
+    then a small T119 import PR, run in the main session without a subagent, so the button arrives once the
+    profile it links to is updated. Not chosen: holding go-live for a career PR and a re-import first.
   - **`dist/` against `main`** (286 files): 38 identical. Changed as intended: `index.html` (the new page),
     `og/site.png`, `cv/index.html` (no `noindex`, the downloads' sizes and dates), both PDFs and
     `sitemap-0.xml` (`/cv/`); added the headshot's six image files; removed `_headers` (it held only the
@@ -3548,8 +3552,13 @@ end. Add each new decision as a dated entry at the end, as it's made.
     Computed styles of every element on ten such pages at 360 and 1280 px, light and dark, fonts blocked, are
     the same in both builds.
   - **Checks**: the gate on the deploy build passed; private terms 0 matches; `npm test` 2,256 passed;
-    Playwright desktop 823 passed, phone 880 passed (two health axe tests timed out in the full run on a busy
-    laptop and passed alone); axe on the real `/` and `/cv/` clean in light, dark and light forced colours, with
+    Playwright desktop 823 passed, phone 878 passed (the two health axe tests that timed out in the full run on
+    a busy laptop passed alone); axe on the real `/` and `/cv/` clean in light, dark and light forced colours, with
     no sideways scroll at 320 px and no request leaving the site. In dark forced colours axe-core 4.14.1 reports
     **Read my CV** at 1.33:1, reading the authored colour; the button is drawn yellow on black. Lighthouse
     (mobile): `/` 100 and 100, LCP 0.91 s, 7.1 KB; `/cv/` 100 and 100, LCP 1.21 s, 52.2 KB.
+  - **Cost**: the implement subagent about **245k tokens** (128 tool calls, 41 min), more than slice 3's 215k for
+    a mostly data change: most of it went on the full local suites (`pr-ready --suites`, both Playwright
+    projects, axe, Lighthouse, screenshots) and on explaining the `dist/` differences, which CI's own checks
+    would largely have covered. The owner raised the cost (17 Dec); a lighter lane for data-only and switch PRs
+    is for HQ's throughput review.

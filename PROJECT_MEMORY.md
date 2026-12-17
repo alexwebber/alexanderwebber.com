@@ -22,7 +22,9 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   `listed: true` and a LinkedIn link in both PDFs' headers, imported by T119's steps. After his merge, spec
   006's T054 and T055 (below), then T118 ticked. T119 stays open for each later approved change. The CV page's
   LinkedIn link and the home page's LinkedIn button need `page.linkedin` in an export; the 17 Dec one
-  carries the address in the PDFs only.
+  carries the address in the PDFs only. He chose to go live without them (17 Dec): the career record adds the
+  field and re-exports in the LinkedIn-profile session, then a small T119 import PR from the main session (no
+  subagent; CI runs the full suites) brings the button.
   - **Sharing rules re-confirmed on:** 2026-12-08 (T107; passed to `import-cv` as `--rules-checked`).
     The whole set was approved in the career record (T108); the sharing check (T109) sent two cards back
     for a fresh approval, given on 9 Dec, before the import.
