@@ -17,16 +17,18 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
   sight beneath the picture) are fixed and live (#189, 10 Dec: every bar named; the card in a dialog
   over the picture). He passed the live desktop on 12 Dec. T119 ran on 13 Dec: the visual PDF (the second
-  download) and two re-approved items went to the still unlisted page. Still open: T118 (going fully public),
-  on one day with spec 006's home page and his LinkedIn profile (owner, 12 Dec), with one more export carrying
-  the LinkedIn address; and T119 for each later approved change.
+  download) and two re-approved items went to the still unlisted page. **Go-live (T118) is the PR from
+  `006-go-live`** (17 Dec, his day; with spec 006's T053 and his LinkedIn profile): the export with
+  `listed: true` and a LinkedIn link in both PDFs' headers, imported by T119's steps. After his merge, spec
+  006's T054 and T055 (below), then T118 ticked. T119 stays open for each later approved change. The CV page's
+  LinkedIn link and the home page's LinkedIn button need `page.linkedin` in an export; the 17 Dec one
+  carries the address in the PDFs only.
   - **Sharing rules re-confirmed on:** 2026-12-08 (T107; passed to `import-cv` as `--rules-checked`).
     The whole set was approved in the career record (T108); the sharing check (T109) sent two cards back
     for a fresh approval, given on 9 Dec, before the import.
   - **The export's location:** `C:\temp\cv-export\`, outside every repository, written by the career
     record's own script. Only the files `import-cv` writes to `data/cv/` enter this repo.
-  - **Each newly approved PDF or text change** comes the same way as slice 7 (T119). The page stays
-    unlisted until he says otherwise (T118).
+  - **Each newly approved PDF or text change** comes the same way as slice 7 (T119).
   - Use counts (US6) are built outside this repo. The CV's paper forms are done in the private career
     repo; nothing comes here before the owner approves that exact text.
 - **Spec 006, the home page (2026-12-14):** spec (#192) and plan (#194) merged;
@@ -36,9 +38,12 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   with spec 004's T118. Nothing a visitor sees changes before slice 4. **Slice 1** merged (#198, 14 Dec; the
   `PRIVATE_TERMS` secret is set). **Slice 2** (the page in previews) merged (#199, 16 Dec; the site name stays
   in the header, as recommended). **Slice 3 (the words)** merged (#200, 16 Dec; his phone review passed, T052),
-  with the drills' fix (#201). **The photo (T056)** is its own PR from `006-home-photo`: the circle with the
-  tighter crop and its alt text, approved 16 Dec. Next: his merge and `/after-merge <pr>`; then slice 4
-  (T053–T055) on his go-live day, with spec 004's T118.
+  with the drills' fix (#201). **The photo (T056)** merged (#202, 16 Dec). **Slice 4, go-live (T053), is the
+  PR from `006-go-live`** (17 Dec, his day), with spec 004's T118. After his merge:
+  `/after-merge <pr> --live=/=<a phrase of the approved hero> --live=/cv/`, then T054's live checks (the page
+  on a phone and a desktop, **Read my CV** to `/cv/`, `/og/site.png` the new card, `/cv/` in the sitemap,
+  indexable, the PDFs without `X-Robots-Tag`), then T055's guided review with him on a phone and a desktop:
+  his verdict in `DECISIONS.md`, and spec 004's T118 ticked.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
@@ -257,6 +262,17 @@ which took every entry up to then:
   the private-terms list: a made-up list set for the file, the real file pointed away), or it passes only
   where that input happens to exist: three drills passed on the laptop, which has the list, and failed in
   CI, which doesn't (spec 006, 16 Dec).
+- A go-live that waits on a value arriving through an export needs the export's shape checked for that field
+  before the build: the 17 Dec CV export carried the LinkedIn address in both PDFs but not as `page.linkedin`,
+  an optional field, so the import, the gate and every suite passed with the home page's LinkedIn button
+  absent (spec 006, 17 Dec).
+- A computed-style comparison must compare property by property: `getComputedStyle` lists custom properties
+  (`--x`) in stylesheet order, so joining its list into one string called every element changed when only the
+  CSS rules' order had moved; and pair elements without `style`, `link` and `script`, or one extra inline
+  style block shifts every pairing after it (spec 006, 17 Dec).
+- axe-core 4.14.1 reports `color-contrast` on a button under dark scheme plus forced colours from the authored
+  colour (1.33:1) while Chromium draws it yellow on black; check the drawn pixels before treating it as real
+  (spec 006, 17 Dec).
 
 ## Open questions
 

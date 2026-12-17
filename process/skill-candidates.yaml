@@ -38,3 +38,7 @@
 - task: Owner document drafted from a private SSOT (Word built by a docx-js script, PDF through Word COM, pages rendered with PyMuPDF and looked at, open choices highlighted, each fact's verb checked against the SSOT)
   times: 1
   home: playbook
+- task: What a CV export changes, by shape only, for T109's sharing check (import into a scratch root, item hashes compared by kind, each PDF's text lines compared and the change measured, fields the PR needs looked for in the export; counts only, no text)
+  times: 2
+  home: project
+  next: the next T119 export (a `compare-cv --changes` or `import-cv --dry-run` report of changed items by kind)
