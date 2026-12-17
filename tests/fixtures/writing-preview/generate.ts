@@ -18,15 +18,20 @@
 //   long names and addresses.
 // - short: one one-item brief (its single warning: fewer than three items) with a correction.
 //
-//   node tests/fixtures/writing-preview/generate.ts
+//   node tests/fixtures/writing-preview/generate.ts [--out=<folder>]
+//
+// --out writes the states under another folder instead of this one: the unit test that checks this
+// script reproduces the committed files generates into a temporary folder, so it never rewrites the
+// tree other test files are reading at the same time.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { stringify } from 'yaml';
 import { PREVIEW_STATES, type PreviewState } from './store.ts';
 
 type Value = Record<string, any>;
 
-const HERE = import.meta.dirname;
+const OUT_ARG = process.argv.slice(2).find((a) => a.startsWith('--out='));
+const HERE = OUT_ARG ? resolve(OUT_ARG.slice('--out='.length)) : import.meta.dirname;
 
 /** A fixed-seed generator (an LCG), one per state, so a state's words don't depend on another's. */
 function picker(seed: number) {

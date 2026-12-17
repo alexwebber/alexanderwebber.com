@@ -5,8 +5,9 @@
 // the build hook's check and check-links, and the word in no message, warning or output line
 // (contracts/content-files.md *Messages*; privacy-pipelines tips).
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { checkLinks } from '../../../scripts/check-links.ts';
 import { WritingStore } from '../../../src/sections/writing/data/store/index.ts';
@@ -274,12 +275,19 @@ describe('the previews', () => {
     expect(warnings).toEqual(state === 'short' ? [`${BRIEF}  field items: ${MESSAGES.fewItems(1)}`] : []);
   });
 
+  // Generated into a temporary folder: rewriting the committed tree raced the other files that read it
+  // (og.test.ts, feed.test.ts, page.test.ts), which failed with ENOENT mid-rewrite.
   it('generate.ts reproduces the committed files', () => {
-    const files = (root: string) => readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.yaml')).map((e) => join(e.parentPath, e.name));
-    const before = new Map(PREVIEW_STATES.flatMap((s) => files(previewRoot(s))).map((f) => [f, readFileSync(f, 'utf8').replace(/\r\n/g, '\n')]));
-    execFileSync(process.execPath, ['tests/fixtures/writing-preview/generate.ts'], { cwd: REPO_ROOT });
-    const after = new Map(PREVIEW_STATES.flatMap((s) => files(previewRoot(s))).map((f) => [f, readFileSync(f, 'utf8')]));
-    expect([...after.keys()].toSorted()).toEqual([...before.keys()].toSorted());
-    for (const [file, text] of after) expect(text, file).toBe(before.get(file));
+    const out = mkdtempSync(join(tmpdir(), 'writing-preview-'));
+    try {
+      const files = (root: string) => new Map(readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.yaml')).map((e) => join(e.parentPath, e.name)).map((f) => [relative(root, f), readFileSync(f, 'utf8').replace(/\r\n/g, '\n')]));
+      const committed = new Map(PREVIEW_STATES.flatMap((s) => [...files(previewRoot(s))].map(([f, text]) => [join(s, f), text] as const)));
+      execFileSync(process.execPath, ['tests/fixtures/writing-preview/generate.ts', `--out=${out}`], { cwd: REPO_ROOT });
+      const generated = files(out);
+      expect([...generated.keys()].toSorted()).toEqual([...committed.keys()].toSorted());
+      for (const [file, text] of generated) expect(text, file).toBe(committed.get(file));
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
   });
 });
