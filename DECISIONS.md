@@ -3599,3 +3599,21 @@ end. Add each new decision as a dated entry at the end, as it's made.
   private terms, the touched files' tests passed (3 files), and `dist/` against `main` changes only `/`, `/cv/`
   and the two PDFs; `/` has the **LinkedIn** button and `/cv/`'s contact block **LinkedIn profile**, both to
   `https://www.linkedin.com/in/a-webber`. The suites and the gate are left to the PR's checks.
+- **2026-12-17** — **#205 merged and checked.** Merged 09:59 UTC. `/after-merge 205 --live=/=LinkedIn
+  --live=/cv/=LinkedIn profile`: no boxes, its 10 checks green, `main`'s Gate with the deploy green
+  ([run 50026358274](https://github.com/alexwebber/alexanderwebber.com/actions/runs/50026358274)); `/` and
+  `/cv/` 200 with the text. Checked in the live HTML: `/`'s **LinkedIn** button and `/cv/`'s **LinkedIn
+  profile** link both go to `https://www.linkedin.com/in/a-webber`.
+- **2026-12-17** — **The site-wide navigation: option A mocked up on the real pages, then specified (spec
+  007).** The mock-up was a throwaway edit to `Base.astro`, `Nav.astro`, `SectionLayout.astro` and the home
+  page, built and shot with `screenshots.ts` (`/`, `/cv/`, `/running/`, Goals, Races, Fundraising, phone and
+  desktop, and `/running/` and `/cv/` at 320 px; the side branch `007-site-nav-mockup-screens`), then reverted.
+  The one header held the name on the left and CV and Running on the right, the current section underlined;
+  Running's seven links became a tab row under each page's title. At 320 px the two links first wrapped under
+  the name in Running's wider font (not in the CV's); a tighter gap below 22.5rem kept one line, and Donate
+  stayed on a 320 x 780 and a 360 x 780 first screen. **The owner's answers (in-chat question round, each the
+  recommended option):** yes, spec it as shown; the tab row under the page title, not above it (above reads as
+  a second menu); and when Writing adds a third link, the menu drops to its own line only on phones too narrow
+  for one line, with Donate's first screen still checked. Not chosen: a shorter name on phones, or leaving it
+  to spec 005. `/speckit-specify` ran as a subagent (about 118k tokens, 3 min): `specs/007-site-navigation/`,
+  checklist 16 of 16, no clarifications open. It supersedes spec 006's FR-005 and its out-of-scope note.

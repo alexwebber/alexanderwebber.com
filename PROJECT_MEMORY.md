@@ -41,9 +41,11 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   with the drills' fix (#201). **The photo (T056)** merged (#202, 16 Dec). **Live since 17 Dec** (#203; T054's
   checks and his T055 review passed). Open: the standing follow-ups (T057 to T059). **Next (from HQ's
   *homepage* stream): the site-wide navigation**, his one concern at the review: CV and Running vanish from the
-  header once a visitor leaves `/`. He picked option **A** to mock up (`DECISIONS.md`, 17 Dec): one header on
-  every page, Running's links as page tabs under its title. Mock it up on the real pages first, then spec it
-  (a new spec; spec 006 left it out of scope). BACKLOG.md's Running menu item goes with it.
+  header once a visitor leaves `/`. He picked option **A** (`DECISIONS.md`, 17 Dec): one header on every
+  page, Running's links as page tabs under its title. Mocked up on the real pages and approved as shown the
+  same day; **spec 007** (`specs/007-site-navigation/`) is written. Next: `/speckit-plan`, then tasks. The
+  Writing workstream (spec 005) shares `Base.astro` and `Nav.astro` and must hear of it before the plan
+  merges (spec 007, *Assumptions*). BACKLOG.md's Running menu item goes with it.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
