@@ -19,12 +19,6 @@ the decisions log in `DECISIONS.md` and remove it from here.
   intervals.icu, a weigh-in deleted), every refresh stops at `validate-data` (or `check-links`)
   until the chapter is edited and re-approved, drilled on a scratch copy. Worth doing before more
   owner text cites bot records.
-- **The Running menu wraps on a phone** (2026-11-01). With a sixth item, "Fundraising" sits on a
-  second line at 360 px on every Running page, about 36 px taller, and the landing card's Donate
-  clears a 360 x 780 first screen by only 3 px. The owner accepted this for now. The menu is shared
-  code (`src/shared`), so look at it when CV & Blog add a site-wide nav, which changes it anyway
-  (for example, a single scrolling row). That nav is next (owner, 17 Dec: option A, one header on every page
-  and Running's links as page tabs; `DECISIONS.md`). Spec 007 resolves this item (its *Assumptions*).
 - **Running gear (shoe rotation).** The owner rotates shoes for different kinds of run and
   thinks per-shoe mileage and which shoe each run used could be interesting. intervals.icu syncs
   Garmin gear, so the adapter could carry it. It's a new published category, so it needs the

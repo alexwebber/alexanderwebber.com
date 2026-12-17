@@ -3,8 +3,13 @@
 // and the freshness script's three outcomes. /shell-preview/ exists only in a build made with
 // SHELL_PREVIEW=1 (astro.config.mjs; tests.yml builds that way). Its data is all synthetic,
 // including a fixed build-time freshness, so results don't depend on what the repo has published.
+//
+// The site's header and section rows (spec 007 T028; SC-008, FR-007, FR-015; research.md R8): axe over
+// every page type (tests/helpers/page-types.ts) in light and dark; the current tab's bar and the menu's
+// underline still drawn in forced colours, and only on the current ones; the "Site" menu not printed.
 import { expect, test, type Page } from '@playwright/test';
 import { axe, fullSweep, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { open as openType, PAGE_TYPES } from '../helpers/page-types.ts';
 
 const PREVIEW = '/shell-preview/';
 
@@ -45,8 +50,69 @@ test('an address with no page gets the site\'s own "page not found" page, which 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.getByRole('main').getByRole('link', { name: "Alexander Webber's home page" })).toHaveAttribute('href', '/');
-  await expect(page.getByRole('main').getByRole('link', { name: 'Running' })).toHaveAttribute('href', '/running/');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Running', exact: true })).toHaveAttribute('href', '/running/');
   await expectNoAxeViolations(page);
+});
+
+// --- The site's header and section rows (spec 007) --------------------------------------------------
+// axe's rules don't change with the viewport, so these sweeps run in the phone project only.
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`${colorScheme} mode, the header and rows`, () => {
+    test.use({ colorScheme });
+
+    for (const type of PAGE_TYPES) {
+      test(`${type.name} passes axe (SC-008)`, async ({ page }) => {
+        test.skip(!fullSweep(), 'swept in the phone project');
+        test.setTimeout(120_000);
+        for (const path of await type.paths(page)) {
+          await openType(page, path, type.status);
+          expect(await axe(page), path).toEqual([]);
+        }
+      });
+    }
+  });
+}
+
+const siteNav = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: 'Site', exact: true });
+
+test("in forced colours the current tab's bar and the menu's underline are drawn, and only on the current ones (FR-007, R8)", async ({ page }) => {
+  test.skip(!fullSweep(), 'viewport-independent: the phone project');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await openType(page, '/running/goals/');
+  const row = page.getByRole('main').getByRole('navigation', { name: 'Running', exact: true });
+  const bars = await row.getByRole('link').evaluateAll((links) =>
+    links.map((a) => {
+      const style = getComputedStyle(a);
+      return { current: a.hasAttribute('aria-current'), style: style.borderBottomStyle, width: parseFloat(style.borderBottomWidth), color: style.borderBottomColor, background: getComputedStyle(a.closest('main')!).backgroundColor };
+    }),
+  );
+  const drawn = (bar: (typeof bars)[number]) => bar.style !== 'none' && bar.width >= 2 && bar.color !== 'rgba(0, 0, 0, 0)' && bar.color !== bar.background;
+  expect(bars.filter((bar) => bar.current).map(drawn)).toEqual([true]);
+  expect(bars.filter((bar) => !bar.current).filter(drawn), 'a bar under a tab that is not current').toEqual([]);
+
+  const lines = await siteNav(page).getByRole('link').evaluateAll((links) =>
+    links.map((a) => {
+      const style = getComputedStyle(a);
+      return { current: a.hasAttribute('aria-current'), line: style.textDecorationLine, color: style.textDecorationColor, thickness: style.textDecorationThickness };
+    }),
+  );
+  const underlined = (l: (typeof lines)[number]) => l.line.includes('underline') && l.color !== 'rgba(0, 0, 0, 0)';
+  expect(lines.filter((l) => l.current).map(underlined)).toEqual([true]);
+  expect(lines.filter((l) => l.current)[0]!.thickness).toBe('2px');
+  expect(lines.filter((l) => !l.current).filter(underlined)).toEqual([]);
+});
+
+test('printed, no page carries the site\'s menu, the CV above all (R8)', async ({ page }) => {
+  test.skip(!fullSweep(), 'viewport-independent: the phone project');
+  await page.emulateMedia({ media: 'print' });
+  for (const path of ['/cv/', '/', '/running/']) {
+    await openType(page, path);
+    // By CSS, not role: a role query skips hidden elements, so it would pass with no menu at all.
+    const menu = page.locator('header.site-header nav[aria-label="Site"]');
+    await expect(menu, path).toHaveCount(1);
+    await expect(menu, path).toBeHidden();
+  }
 });
 
 test('no sideways scrolling at 320px', async ({ page }) => {

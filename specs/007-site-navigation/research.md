@@ -115,12 +115,18 @@ rejected.
   mock-up's widths (name about 174 px, two links about 95 px, Writing about 73 px more) that happens below
   about 400 px, so at 360 px too, not only at 320 px as the spec's example says; the rule is FR-005's own
   ("whenever they fit"), and plan.md tells the owner.
+  - **Owner, 17 Dec (option A, after group 2's T012 measurement):** CI's font (DejaVu Sans) made the name
+    208 px against 175 px on Windows, so `--space-3` and even `--space-2` gaps below 22.5rem didn't fit at
+    320 px, nor today's gaps at 360 px. Both header gaps are `--space-2` below 48rem (today's from 48rem), and
+    the name is 1rem below 22.5rem only (unchanged from 360 px). The menu's links lose their block padding
+    (the 24 px line is the target), so the header is no taller than the name's line.
   - **Donate**: the header loses its second line on phones (Running's menu) and the page gains the tab row, so
     the budget is that the one-line header plus the tab row are no taller than today's header with its menu
     line. `landing.spec.ts`'s guard (360 x 640, 24 px to spare, "don't loosen it") stays as it is; a new test
     holds Donate within 360 x 780 and 320 x 780 with two links and with a third link added to the menu in the
     page (the testing tips' "measure with X shown and hidden"), and asserts the third link moves Donate by at
-    most the menu's own line.
+    most the menu's own line. The tab row's block padding is 2 px with a `--space-1` bottom margin (owner, 17 Dec),
+    which, with the menu links' padding gone, leaves Donate 3 px higher than before; `--space-2` would have cost about 12 px.
 - **Rationale**: a natural wrap degrades safely on any font (no overflow, ever); only the spacing is tuned.
 - **Alternatives considered**: a media query that forces the menu to its own line below 22.5rem (wrong for two
   links, which fit); shrinking the name on small phones (a visible change the mock-up didn't show; held back as

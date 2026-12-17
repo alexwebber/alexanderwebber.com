@@ -17,6 +17,10 @@
 // validate-data checks the file on every PR.
 //
 // Messages name the file, list, item and field, never the text or the term.
+//
+// The site's menu (spec 007, research.md R4): the same config step reads the CV's `listed` and Writing's
+// `live` and provides the build's menu to every page as the virtual module `virtual:site-menu`
+// (site-menu.ts), which Base.astro renders in the header.
 import type { AstroIntegration } from 'astro';
 import { findPrivateTerms, NO_LIST, NO_LIST_WARNING, privateTermsRequired, readPrivateTerms } from '../shared/privacy/private-terms.ts';
 import { DataValidationError, type DataIssue } from '../shared/storage/index.ts';
@@ -24,6 +28,7 @@ import { cvHomeSettings } from '../sections/cv/home/settings.ts';
 import { writingHome } from '../sections/writing/home/state.ts';
 import { checkHomeText, HOLDS_PRIVATE_TERM, LOOKING_FOR_WORK, saysLookingForWork } from './guards/job-seeking.ts';
 import { checkLinks, publishedPaths } from './guards/links.ts';
+import { siteMenuPlugin } from './site-menu.ts';
 import { loadHomeText, PAGE_FILE } from './text.ts';
 
 export const NO_TEXT = "is missing: the CV is listed, and the new home page can't render without its words";
@@ -70,8 +75,11 @@ export default function home(): AstroIntegration {
   return {
     name: 'alexanderwebber:home',
     hooks: {
-      'astro:config:setup': ({ injectRoute }) => {
-        for (const route of homeRoutes(cvHomeSettings().listed)) injectRoute(route);
+      'astro:config:setup': ({ injectRoute, updateConfig }) => {
+        const cvListed = cvHomeSettings().listed;
+        for (const route of homeRoutes(cvListed)) injectRoute(route);
+        // The site's menu on every page (spec 007 T005; research.md R4): Base imports virtual:site-menu.
+        updateConfig({ vite: { plugins: [siteMenuPlugin({ cvListed, writingLive: writingHome().live })] } });
       },
       'astro:build:start': ({ logger }) => {
         checkHomeBuild(process.cwd(), (message) => logger.warn(message));

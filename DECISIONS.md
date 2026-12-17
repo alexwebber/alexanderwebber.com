@@ -3634,6 +3634,34 @@ end. Add each new decision as a dated entry at the end, as it's made.
   min); analyze's two high findings (tests the plan missed: `cv-launch.spec.ts`'s no-nav stub,
   `story-page.test.ts`'s start of `<main>`) are fixed in the tasks. To be seen in the build's screenshots, not
   decided now: with Writing live, the menu takes its own line on phones under about 400 px, by the spec's rule.
+- **2026-12-17** — **#207 merged and checked; spec 007 built (T002 to T030) in four implement subagents, and the
+  owner's pick on the name.** #207 merged 11:29 UTC. `/after-merge 207`: no boxes, its 10 checks green, `main`'s
+  Gate with the deploy green ([run 50042510077](https://github.com/alexwebber/alexanderwebber.com/actions/runs/50042510077));
+  `/` and `/running/` 200 (docs only). **The build:** one subagent per group, each briefed from `tasks.md`'s
+  *Rules for every group* and reviewed by the main session before the next: group 1, the site menu (about 183k
+  tokens, 7 min); group 2, Running's tab row (about 259k over two runs, 14 min); group 3, Writing's row (about
+  222k, 9 min); group 4, the site-wide checks, `dist/` against `main` and the screenshots (about 20 min). **T012
+  stopped group 2, as the rules said:** in CI's font (DejaVu Sans, injected; it reproduced CI's recorded Donate
+  figure to 0.1 px) the bold name is about 33 px wider than in Segoe UI or Roboto, so the name and two links
+  wrapped at 320 px even with `--space-2` gaps, and at 360 px too, which put Donate 25 px past the 360 x 640
+  guard on group 1's commit (group 1 hadn't run `landing.spec.ts`). The Windows mock-up couldn't show it.
+  **The owner's answer (in-chat question round, the recommended option):** "Tighter gaps, smaller name <360",
+  put to him as: "On every phone, the gaps between the name and the links shrink from 12–16 px to 8 px. Only on
+  phones narrower than 360 px (old and small models, e.g. the first iPhone SE), your name drops from 20 px to 16
+  px. At 360 px and wider the name keeps its size. Fits in every font we test, Donate stays exactly where it is
+  today, and CI's checks stay as strict as they are. The catch: at 360 px in CI's font there are only 3 px to
+  spare." Not chosen: keep the name and test layout in Roboto; let the menu wrap and loosen the guard. Built: the
+  header's gaps `--space-2` below 48rem, the name 1rem below 22.5rem, the tab row 2 px block padding with a
+  `--space-1` margin; `menu.spec.ts` holds the one-line and name-size checks. Final figures in DejaVu: 6.6 px
+  spare at 320, 3.4 at 360; Donate's bottom at 360 x 640 605.9 px (was 608.9 on `main`). **Found on the way:**
+  with three links the menu shares the name's line on Writing's pages down to about 360 px (Inter Tight is
+  narrower), and on Running's pages drops below about 375 px in Segoe UI, earlier in DejaVu; the tests hold the
+  rule (one line exactly when it fits), not a width. The forced-colours check found every Running tab drawing a
+  bar (Chromium draws transparent borders in the system colour): the room is padding now, the bar only on the
+  current tab. Writing's row, which doesn't swipe, keeps its rule in the text column rather than edge to edge.
+  **T029:** 294 files each side; 245 pages changed, none in text outside the header and rows; 0 computed-style
+  differences in `main` and the footer (12 pages, 360 and 1280, light and dark); no script added (home's one
+  inline script is gone).
 - **2026-12-17** — **CI's Playwright run split for speed (`chore/throughput-ci`, the house process's CI-time
   tips, 0.26.0).** Before: one `playwright` job ran all 2,068 tests on 2 workers; over the 18 runs from 9 to 17
   Dec it took 7m50s to 12m23s, about 9 min typically, of which the tests took 8 min (484 s on 17 Dec's go-live

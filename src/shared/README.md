@@ -30,7 +30,8 @@ here imports a section, or if one section imports another. This is the graduatio
     column.
   - `Meta.astro` takes a required title and description, and adds the canonical URL plus Open
     Graph and Twitter tags.
-  - `Nav.astro` and `Footer.astro` complete the shell.
+  - `SiteMenu.astro` (the site's menu, in Base's header) and `Footer.astro` complete the shell;
+    `SectionNav.astro` is a section's own row of page tabs, inside the page (spec 007).
 - **`charts/`**: build-time charts with no client JS.
   - **Components:** `LineChart`, `BarChart`, `ProgressBar`, then `ChartFigure` (caption, key
     message, source slot and a data table in `<details>`) and `RangeToggle` (CSS-only 3 months /

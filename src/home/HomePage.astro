@@ -8,23 +8,23 @@
 // data: the CV's hero (homeHero()), the approved text (loadHomeText()), Writing's state
 // (writingHome()), a Running store, the build day and time, and the photo when there is one.
 //
-// - The menu ("Site"): "CV" while the CV is listed, "Running", and "Writing" while Writing is live, the
-//   sections' own names (FR-004). Base keeps the site name before it, as on every page (owner decision
-//   2, to confirm in slice 2's PR).
+// - The menu ("Site"): the site's menu on every page (spec 007), built here by siteMenu() over this
+//   page's own flags (the hero's `listed`, Writing's `live`), so each preview shows its own state's menu.
+//   Base renders it after the site name, as on every page.
 // - Running's door is Running's own component, full width while Writing isn't live; from 48rem the
 //   two doors sit side by side.
 // - Writing's door: the approved heading, Writing's own one-line description (WRITING_LINE, never a
 //   copy: owner decision 5) and the approved link label.
-// - No script beyond Nav's inline one (FR-023, owner decision 7).
+// - No script (FR-023, owner decision 7; spec 007 FR-008: the site menu has none).
 import type { ImageMetadata } from 'astro';
 import { Font } from 'astro:assets';
 import Base from '../shared/layout/Base.astro';
-import Nav, { type NavItem } from '../shared/layout/Nav.astro';
 import type { HomeHero } from '../sections/cv/home/hero.ts';
 import RunningDoor, { type Props as RunningDoorProps } from '../sections/running/home/RunningDoor.astro';
 import type { WritingHome } from '../sections/writing/home/state.ts';
 import Hero from './Hero.astro';
 import Lists from './Lists.astro';
+import { siteMenu } from './site-menu.ts';
 import type { HomeText } from './text.ts';
 import '../shared/design/professional.css';
 
@@ -45,19 +45,15 @@ export interface Props {
 
 const { hero, text, writing, running, today, now, photo, image = '/og/site.png' } = Astro.props;
 
-const nav: NavItem[] = [
-  ...(hero.listed ? [{ label: 'CV', href: '/cv/' }] : []),
-  { label: 'Running', href: '/running/' },
-  ...(writing.live ? [{ label: 'Writing', href: writing.href }] : []),
-];
+// The site's menu over this page's own flags, so each preview shows its state's menu (spec 007 T009).
+const menu = siteMenu({ cvListed: hero.listed, writingLive: writing.live });
 ---
 
-<Base title={text.title} description={text.description} image={image} imageAlt={text.share_alt} theme="theme-professional">
+<Base title={text.title} description={text.description} image={image} imageAlt={text.share_alt} theme="theme-professional" menu={menu}>
   <Fragment slot="head">
     <Font cssVariable="--font-cv-display" preload />
     <Font cssVariable="--font-cv-text" />
   </Fragment>
-  <Nav slot="nav" label="Site" items={nav} />
   <Hero hero={hero} labels={text.hero} photo={photo} />
   <div class:list={['home-doors', { 'home-doors-two': writing.live }]} data-home-doors>
     <RunningDoor heading={text.running.heading} linkLabel={text.running.link_label} today={today} now={now} store={running} />
