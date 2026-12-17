@@ -116,6 +116,40 @@ describe('importCv', () => {
     expect(new CvStore(repo.root).load()!.downloads.map((d) => d.kind)).toEqual(['plain']);
   });
 
+  it('says what a later import changes, item by item, by field name only', async () => {
+    const first = smallExport();
+    expect((await run(writeExport(join(exportsDir, 'one'), first, smallPdfs()))).ok).toBe(true);
+    const same = await run(writeExport(join(exportsDir, 'same'), smallExport(), smallPdfs()), { dryRun: true });
+    expect(same.lines.slice(1)).toEqual(['changes against data/cv/: none']);
+
+    const next = smallExport();
+    delete (next.page as { linkedin?: string }).linkedin;
+    next.page.approved_on = '2026-12-02';
+    next.blocks[0]!.approved_on = '2026-12-02';
+    next.timeline.changes[2]!.card = 'A made-up card, rewritten.';
+    next.timeline.next = [];
+    const pdfs = {
+      'pdfs/alexander-webber-cv.pdf': minimalPdf({ text: 'A newer made-up plain CV', title: 'A made-up CV' }),
+      'pdfs/alexander-webber-cv-visual.pdf': minimalPdf({ text: 'A made-up visual CV', title: 'A retitled made-up visual CV' }),
+    };
+    const expected = [
+      'changes against data/cv/: 6',
+      '  page: linkedin removed',
+      '  block pitch: re-approved',
+      '  change change-c: card',
+      '  next item next-a: removed',
+      "  download plain: the PDF's text (1 of 1 lines new or changed)",
+      "  download visual: the PDF's metadata (Title; text the same)",
+    ];
+    const from = writeExport(join(exportsDir, 'two'), next, pdfs);
+    const dry = await run(from, { dryRun: true });
+    expect(dry.lines.slice(1)).toEqual(expected);
+    const real = await run(from);
+    expect(real.ok).toBe(true);
+    expect(real.lines.slice(1, expected.length + 1)).toEqual(expected);
+    expect(real.lines.join('\n')).not.toContain('A made-up card, rewritten.');
+  });
+
   it('prints counts and file names only, never text', async () => {
     const lines = (await run(typical)).lines.join('\n');
     const exp = JSON.parse(readFileSync(typical, 'utf8')) as CvExport;
