@@ -8,9 +8,9 @@ description: "19 years from start-up to listed platform: the changes I led in pl
 email_user: alex
 email_domain: alexanderwebber.com
 as_of: 2026-11
-listed: false
+listed: true
 sharing_rules_confirmed: 2026-12-08
 approved:
   date: 2026-12-03
-  source: 7d14fbb7733682d7aa54ad718eb7f1142159ef60
+  source: 0268a5c7f8d1f792ec516bd88e3c0f6ca332c825
   sha256: 7a369682d22f78243a56434f77104d6f49261d283eb86de2f80011f81398b54c

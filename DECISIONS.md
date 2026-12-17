@@ -3514,3 +3514,51 @@ end. Add each new decision as a dated entry at the end, as it's made.
   `/home-preview/real/` (phone and desktop) over a temporary local approval, since the real preview refuses
   unapproved text; then his explicit yes to the whole text with the photo, and `approve-story --home`. The hero's
   CSS is unchanged (it was already a circle). Nothing a visitor sees changes until go-live (slice 4).
+- **2026-12-16** — **#202 merged and live-checked** (spec 006 T056, the home page's photo): merged 19:54 UTC.
+  `/after-merge 202`: no boxes, its 11 checks green, `main`'s Gate green with the deploy
+  ([run 49890249608](https://github.com/alexwebber/alexanderwebber.com/actions/runs/49890249608)); `/`,
+  `/running/` and `/cv/` answer 200, and `/` is still the stub.
+- **2026-12-14** — **#195 live** (spec 004 T119: the visual CV as the second download and two re-approved items,
+  merged 13 Dec; recorded on 17 Dec): every check green, `main`'s Gate and deploy green, and checked live on
+  14 Dec.
+- **2026-12-16** — **Go-live is Thu 17 Dec, all of it that day** (owner, in an in-chat question round): the new
+  home page, `/cv/` listed and his LinkedIn profile together (his 12 Dec rule). He picked the earliest option over
+  the recommended Sat 19 Dec, and chose to do the whole of it on the day rather than prepare the PR beforehand:
+  "I have nothing else scheduled to do tomorrow apart from some weights and a run".
+- **2026-12-17** — **Go-live's import (spec 006 T053, spec 004 T118 by T119's steps).** The career record's
+  export of 17 Dec sets `listed: true` and adds a LinkedIn link at the end of both PDFs' header line.
+  - **The sharing check (T109)** covered the 2 changed items, the two downloads: in each PDF's text one line
+    changed, by the link's word alone, which points to his own profile; every other line is the same. The other
+    151 items keep their hashes, approval dates and text; the files differ only in `listed`, each item's source
+    commit and the two downloads' dates. Rules confirmed on 2026-12-08, the export's own date.
+  - **`import-cv --dry-run`, then for real** (`--rules-checked=2026-12-08`; already LF, so nothing to normalise):
+    page 1, blocks 6, themes 5, threads 13, roles 8, changes 52, next items 3, downloads 2. `compare-cv`: no
+    differences. `VOICE.md` unchanged: a link added isn't a wording edit.
+  - **The switch over the real data**: on the deploy build `/` is the new page (header "CV" and **Read my CV**
+    to `/cv/`, the only page linking it), `/og/site.png` is the card drawn from the CV's hero, `/cv/` has no
+    `noindex` and is in the sitemap, and no `_headers` is written. T030's both-ways test passes in the suite.
+  - **No LinkedIn button yet.** The export carries the address only inside the PDFs, not as `page.linkedin`,
+    so the home page's LinkedIn button and the CV's contact link stay hidden until an export carries it.
+    **The owner's pick (17 Dec, in-chat question round, as recommended): go live now**, and add the button
+    afterwards: the career record adds the field and re-exports in the session that sets up his LinkedIn profile,
+    then a small T119 import PR, run in the main session without a subagent, so the button arrives once the
+    profile it links to is updated. Not chosen: holding go-live for a career PR and a re-import first.
+  - **`dist/` against `main`** (286 files): 38 identical. Changed as intended: `index.html` (the new page),
+    `og/site.png`, `cv/index.html` (no `noindex`, the downloads' sizes and dates), both PDFs and
+    `sitemap-0.xml` (`/cv/`); added the headshot's six image files; removed `_headers` (it held only the
+    unlisted rules). Moved without effect: the other 242 pages (Running, its runs and story, 404) have the
+    same markup and the same CSS rules, reordered between their inline style blocks, and `cv.<hash>.css` and a
+    new `index.<hash>.css` split the same rules, because the home page now shares Running's door components.
+    Computed styles of every element on ten such pages at 360 and 1280 px, light and dark, fonts blocked, are
+    the same in both builds.
+  - **Checks**: the gate on the deploy build passed; private terms 0 matches; `npm test` 2,256 passed;
+    Playwright desktop 823 passed, phone 878 passed (the two health axe tests that timed out in the full run on
+    a busy laptop passed alone); axe on the real `/` and `/cv/` clean in light, dark and light forced colours, with
+    no sideways scroll at 320 px and no request leaving the site. In dark forced colours axe-core 4.14.1 reports
+    **Read my CV** at 1.33:1, reading the authored colour; the button is drawn yellow on black. Lighthouse
+    (mobile): `/` 100 and 100, LCP 0.91 s, 7.1 KB; `/cv/` 100 and 100, LCP 1.21 s, 52.2 KB.
+  - **Cost**: the implement subagent about **245k tokens** (128 tool calls, 41 min), more than slice 3's 215k for
+    a mostly data change: most of it went on the full local suites (`pr-ready --suites`, both Playwright
+    projects, axe, Lighthouse, screenshots) and on explaining the `dist/` differences, which CI's own checks
+    would largely have covered. The owner raised the cost (17 Dec); a lighter lane for data-only and switch PRs
+    is for HQ's throughput review.
