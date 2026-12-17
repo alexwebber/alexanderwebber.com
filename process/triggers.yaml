@@ -6,6 +6,11 @@
 #   - due: YYYY-MM-DD   # first day it's due
 #     task: what to do, and where the details are
 
+- due: 2027-04-04
+  task: >-
+    006 T058: on race day (4 Apr) check live that the home page's race door reads "Race day", and
+    the day after (5 Apr) "Result coming soon", and that the race item has left *What's coming*.
+    Tick T058 and record it in DECISIONS.md. A post-race panel is a later change, not spec 006's.
 - due: 2027-04-05
   task: >-
     002 T120 (quickstart.md §13): check the card's and page's change of form after Brighton on the
