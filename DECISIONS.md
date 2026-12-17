@@ -3648,3 +3648,5 @@ end. Add each new decision as a dated entry at the end, as it's made.
   Vitest's filter widens from `data/writing` and `data/home` to all of `data/`, since unit tests read the real
   data (a data-only CV PR had to run the suites locally). Each shard and the drills upload their JSON report
   (14 days) for measuring the suite. No ruleset requires a check by name, so the renamed checks block nothing.
+  After, on the PR's own run: the whole Tests run 3m53s; shards 3m41s, 2m35s, 2m10s and 2m6s (the first holds
+  `a11y/cv.spec.ts`, 245 s of test time); the drills 1m44s, 58 passed on the desktop project.
