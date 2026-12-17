@@ -66,7 +66,9 @@ function ariaCurrent(href: string): 'page' | 'true' | undefined {
   }
 
   /* 24px minimum target size (WCAG 2.2 2.5.8) from the 24px line itself, with no block padding: a
-     taller link made the header taller than the name's own line. */
+     taller link made the header taller than the name's own line. The underline (hover and the mark)
+     sits below the descenders and never breaks around them: broken at Running's "g", it left a tail
+     that read as "Running," (owner's live review, 17 Dec 2026). */
   a {
     display: inline-block;
     min-width: 1.5rem;
@@ -74,6 +76,8 @@ function ariaCurrent(href: string): 'page' | 'true' | undefined {
     line-height: 1.5rem;
     color: var(--color-text-secondary);
     text-decoration: none;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.3em;
     white-space: nowrap;
   }
 

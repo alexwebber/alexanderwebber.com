@@ -46,9 +46,9 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   same day; **spec 007** (`specs/007-site-navigation/`) is written (#206), and its plan and tasks (17 Dec):
   live at merge, no switch; spec 007 moves Writing's two links into the page. **The build PR** (branch
   `007-site-nav-build`, 17 Dec) holds all four task groups (T003–T030) and the screenshots (T031); his name is
-  1rem below 22.5rem (his pick after T012's measurement). Next: his review before merging (T032: the
-  screenshots, then a local preview on his phone), then the after-merge and live checks (T033–T034) and the
-  next session's guided review (T035).
+  1rem below 22.5rem (his pick after T012's measurement). **Live since 17 Dec** (#209); the live checks and
+  his review passed (T033–T035), and the header's underline was lowered below the descenders after it.
+  Spec 007 is done.
 - **Parallel workstreams (owner, 2026-11-14):** several workstreams run side by side, coordinated
   from the private repo `alexwebber/hq` (`C:\Projects\hq`, set up 2026-11-14), not this site. This
   repo is one stream among several (HQ's *maintenance* and, later, the CV page and blog). A session
