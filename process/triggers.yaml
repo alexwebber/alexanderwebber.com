@@ -6,6 +6,12 @@
 #   - due: YYYY-MM-DD   # first day it's due
 #     task: what to do, and where the details are
 
+- due: 2027-01-18
+  task: >-
+    Refresh tests/shard-timings.json, which splits CI's page tests into shards of equal time: download
+    the page reports of the latest PR run that ran all four shards (gh run download <id>), run
+    `node scripts/process/shards.ts timings <the four playwright-pages-*.json>`, and raise it with
+    the run's shard times before and after in the PR. Then move this entry a month on, in that PR.
 - due: 2027-04-04
   task: >-
     006 T058: on race day (4 Apr) check live that the home page's race door reads "Race day", and
