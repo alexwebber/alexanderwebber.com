@@ -6,7 +6,7 @@
 # the rest. A general skill goes to software-factory (home: playbook), a project one to .claude/skills/.
 #
 #   - task: what is repeated, in a few words
-#     times: how often so far (count from specs/*/tasks.md, DECISIONS.md and the PR list)
+#     times: how often so far (count from specs/*/tasks.md, decisions/, DECISIONS.md and the PR list)
 #     home: project | playbook
 #     next: the work that next needs it (optional)
 
@@ -19,7 +19,7 @@
 - task: Security alert triage (Dependabot, CodeQL, overrides with a reason)
   times: 3
   home: project
-- task: Dependency research (current release, maintenance, a comparison in DECISIONS.md)
+- task: Dependency research (current release, maintenance, a comparison in decisions/)
   times: 4
   home: playbook
 - task: First-screen measurement and layout mock-ups (CSS and DOM injected into the built site, measured under Segoe UI, Roboto and DejaVu Sans, a side-by-side image for the owner)

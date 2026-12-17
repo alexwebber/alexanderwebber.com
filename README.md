@@ -208,7 +208,8 @@ standards in [software-factory](https://github.com/alexwebber/software-factory).
   [tasks](specs/001-running-section/tasks.md),
   [quickstart](specs/001-running-section/quickstart.md) and the
   [maintainability review](specs/001-running-section/maintainability-review.md) that followed it.
-- **Decisions and lessons are written down as they happen**, in [DECISIONS.md](DECISIONS.md) and
+- **Decisions and lessons are written down as they happen**, one file per decision in
+  [decisions/](decisions/) (the archive to 17 Dec 2026 in [DECISIONS.md](DECISIONS.md)) and in
   [PROJECT_MEMORY.md](PROJECT_MEMORY.md), and the general ones go back into the playbook. Nearly
   90 lessons went upstream in three harvests
   ([#10](https://github.com/alexwebber/software-factory/pull/10),

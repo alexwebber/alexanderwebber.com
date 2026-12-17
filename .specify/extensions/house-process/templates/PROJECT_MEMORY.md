@@ -41,6 +41,18 @@ Update this as decisions get made — treat it as the source of truth alongside
   updates *Next session* above and tells the owner it's a good point to start a new session. The
   owner then opens one in the project folder and types "continue". Quick follow-ups (PR
   conflicts, small review fixes, an in-progress question round) stay in the current session.
+- **Hand off at about 200k context.** Every request re-reads the whole context, so a session's
+  cost grows with its requests × its size. After each piece of work the agent runs
+  `node .specify/extensions/house-process/scripts/node/context-size.mjs`; when it prints
+  `HANDOFF DUE`, the agent finishes the step in hand, writes the hand-off
+  (`/speckit-house-process-handoff`) and gives the owner a ready-to-paste line for a fresh
+  session.
+- **Small pieces of work, nothing waited on.** A slice with real code goes to one fresh subagent
+  per task group of about 5 to 8 tasks, each brief naming exactly what to read
+  (`/speckit-house-process-implement-brief`). Data imports, switches and data-only PRs are the
+  *small-change path*: done in the main session, no subagent. Locally, the tests of the files a
+  change touches; CI runs the rest. A long run goes in the background and is checked once, not
+  polled.
 - **Pull requests, not direct commits to `main`.** All changes go on a branch and are raised as
   a PR for the owner to review and merge. Coding agents don't push to `main` or merge their own
   PRs unless explicitly asked. Anything the owner needs to confirm goes in the PR body as a
@@ -62,8 +74,9 @@ Update this as decisions get made — treat it as the source of truth alongside
   Agent tool to a subagent that follows the actual `.claude/skills/speckit-*/SKILL.md`, not
   simulated inline by the main conversation. Subagents can't converse with the owner, so the
   main conversation runs the question rounds first and passes the gathered answers in.
-  Exception: interactive house-process commands that need the owner's picks partway through
-  (e.g. harvest-lessons) run in the main conversation, following their SKILL.md.
+  Exceptions: interactive house-process commands that need the owner's picks partway through
+  (e.g. harvest-lessons) run in the main conversation, following their SKILL.md; so does the
+  small-change path below.
 - **Model selection, evolved by canaries.** Starting assumption: routine work (spikes,
   implementation, well-scoped specify/tasks/implement runs) stays on the session's default
   model. Architecturally consequential steps (e.g. `/speckit-specify` or `/speckit-plan` on
@@ -103,11 +116,9 @@ Update this as decisions get made — treat it as the source of truth alongside
 
 ## Decisions log
 
-<!-- Every session and subagent loads this file. When the log passes about 30 KB, move it to its
-     own file read on demand (e.g. DECISIONS.md), leave a pointer here, and update CLAUDE.md's
-     "Record new decisions in ..." line to match. The harvest command checks this. -->
-
-- **[DATE]** — [What was decided, and why. Add one entry per decision as they happen.]
+One file per decision in [`decisions/`](decisions/), read on demand, never loaded by every
+session: its `README.md` says how to write one. Nothing is appended to a shared file, so two PRs
+never conflict over the log.
 
 ## Upstream candidates
 
@@ -119,5 +130,5 @@ Update this as decisions get made — treat it as the source of truth alongside
 
 ## Open questions
 
-- [Anything still undecided or deferred. Move resolved items to the decisions log above.]
+- [Anything still undecided or deferred. A resolved item becomes a file in `decisions/`.]
 - See `BACKLOG.md` for deferred/future work items.

@@ -18,11 +18,11 @@ const git = (...args: string[]) => run('git', args, ROOT).trim();
 
 /** Core npm packages whose new releases we adopt (PROJECT_MEMORY.md working norms). */
 const CORE_NPM = ['astro', '@astrojs/check', 'wrangler', 'satori', 'maplibre-gl', 'typescript'];
-/** Deliberate holds (DECISIONS.md): shown with the reason instead of a "!". Remove one when it ends. */
+/** Deliberate holds (decisions/, earlier ones in DECISIONS.md): shown with the reason instead of a "!". Remove one when it ends. */
 const HOLDS: Record<string, string> = {
   typescript: 'deliberate pin: astro check refuses TypeScript 7.0; revisit when 7.1 is stable (DECISIONS.md 2026-11-29)',
 };
-/** Merged PRs whose unticked boxes the owner answered elsewhere (DECISIONS.md): shown as settled, not a "!". */
+/** Merged PRs whose unticked boxes the owner answered elsewhere (decisions/, earlier ones in DECISIONS.md): shown as settled, not a "!". */
 const SETTLED: Record<number, string> = {
   101: 'photos box answered in a comment, 2026-11-01',
   125: 'list look kept as is, owner at session start, 2026-11-06',
@@ -31,6 +31,7 @@ const SETTLED: Record<number, string> = {
   135: 'answered at the live check: the menu wrapped on Linux, fixed in #136 (2026-11-07)',
   136: 'answered at the live check: larger desktop text instead (owner, 2026-11-07)',
   164: 'all three kept as recommended, owner at session start, 2026-11-28',
+  208: 'drills on src/ changes kept as recommended, owner after the merge, 2026-12-17',
 };
 /** main's commits from before PRs began (2026-09), allowed by the main check. */
 const BOOTSTRAP_COMMITS = new Set(['cefdf9547b22d08c01530116f671e02701c5a171', 'ae630dcdb8f2d794c626343daba90364c48d8721']);

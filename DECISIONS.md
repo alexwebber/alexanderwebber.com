@@ -3,7 +3,11 @@
 Every decision made on alexanderwebber.com, oldest first, with the reason behind it. It moved out of
 `PROJECT_MEMORY.md` on 2026-11-05, so sessions and subagents no longer load all of it by default.
 Read it on demand: search it (`grep -n`) for the topic at hand, or read the recent entries at the
-end. Add each new decision as a dated entry at the end, as it's made.
+end.
+
+**Frozen on 2026-12-17.** New decisions are one file each in [`decisions/`](decisions/) (its
+`README.md` says how), so no PR appends here and none conflict over a shared log. This file stays
+as the archive of everything decided before then: nothing is added to it or changed in it.
 
 
 - **2026-10-03** — Repo created: `github.com/alexwebber/alexanderwebber.com`, private for now

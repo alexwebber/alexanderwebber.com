@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-background-agents
-description: 'Agent tips for background agents (scheduled or event-fired cloud runs nobody is present for): what a cloud session loads, the owner''s rights a run holds, the procedure read from main, a log line per run, notifications of the owner''s own activity, markers on process comments, standing jobs, the lesson harvest through a pick issue, claims, and webhook triggers. Read before designing, changing or reviewing a scheduled or background agent.'
+description: 'Agent tips for background agents (scheduled or event-fired cloud runs nobody is present for): what a cloud session loads, the owner''s rights a run holds, the procedure read from main, a log line per run, notifications of the owner''s own activity, markers on process comments, standing jobs, the lesson harvest through a pick issue, claims, webhook triggers, --bare and OAuth, claude-code-action''s token, Linux tool sets, and drift checks that check only what drifts. Read before designing, changing or reviewing a scheduled or background agent.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-background-agents.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -58,3 +58,14 @@ control-tower project that has run a daily and an event-fired cloud task since 2
   `events: ["issues.closed"]`. The body isn't documented and was found from the validation errors.
   A run isn't told which event fired it, so its steps make it look (an issue closed in the last 30
   minutes).
+- **Claude Code's `--bare` never reads OAuth credentials,** so a locked-down CI run on a
+  subscription token can't use it. Isolate the run instead (a fresh working folder, an empty
+  `HOME`) and check the session's init event for its tools and MCP servers (alexanderwebber.com).
+- **`anthropics/claude-code-action` always arms the agent with a GitHub token and git tooling.**
+  For an agent that must hold no token, call the CLI directly in a job with `permissions: {}`
+  (alexanderwebber.com).
+- **On Linux, Claude Code's default tool set left out Glob and Grep** (found in a plan's
+  research): name them in `--tools`, or a file-only agent has no search (alexanderwebber.com).
+- **When a schedule is added to catch drift, ask what actually drifts and check only that.** A
+  costing put a weekly AI eval run on the owner's plan to catch changes to rules that need no AI
+  to check (alexanderwebber.com).

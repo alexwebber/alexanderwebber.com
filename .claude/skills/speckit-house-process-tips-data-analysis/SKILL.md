@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-data-analysis.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -35,3 +35,4 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **When the owner asks "has this only started since X?", scan the whole history before
   answering.** One pass over the archive dated a fault months before the assumed start and ruled
   out the cause another assistant had suggested (alexanderwebber.com).
+- **Check that the source a task names holds the quantity before running it.** A success-criterion measurement said to compute a sync time from a workflow run list, which has no such time. The provider's own record (a `created` timestamp in the raw activity) gave the true figure, in minutes. Read one sample from the named source first.

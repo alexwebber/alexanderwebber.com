@@ -1,7 +1,7 @@
 # Dated follow-ups. scripts/process/session-start.ts lists the ones due (and those due within 14
 # days) at each session start. When one is done, remove it here in the same PR as the work, and
-# record the outcome in DECISIONS.md. Follow-ups that wait on an event, not a date (a reply, a lab
-# result), stay in PROJECT_MEMORY.md's Next session block.
+# record the outcome as a file in decisions/. Follow-ups that wait on an event, not a date (a
+# reply, a lab result), stay in PROJECT_MEMORY.md's Next session block.
 #
 #   - due: YYYY-MM-DD   # first day it's due
 #     task: what to do, and where the details are
@@ -10,7 +10,7 @@
   task: >-
     006 T058: on race day (4 Apr) check live that the home page's race door reads "Race day", and
     the day after (5 Apr) "Result coming soon", and that the race item has left *What's coming*.
-    Tick T058 and record it in DECISIONS.md. A post-race panel is a later change, not spec 006's.
+    Tick T058 and record it in decisions/. A post-race panel is a later change, not spec 006's.
 - due: 2027-04-05
   task: >-
     002 T120 (quickstart.md §13): check the card's and page's change of form after Brighton on the

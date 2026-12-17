@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, fit to the core interaction before reuse, and recurring options' monthly cost. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
+description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, fit to the core interaction before reuse, recurring options' monthly cost, and WebFetch saving long pages to a file. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
 ---
 
 # Agent tips: Research
@@ -75,3 +75,5 @@ candidates* in the moment, and the lesson harvest adds it here.
   family). At that scale an experiment can't pay for itself. Put the monthly figure beside every
   observability, eval or experiment option, and default to running it by hand with a hard
   spending cap until usage grows.
+- **WebFetch can save a long docs page (52 KB, 97 KB) to a file instead of answering the
+  prompt.** Grep the saved file for the rows needed (alexanderwebber.com).

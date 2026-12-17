@@ -2,8 +2,9 @@
 
 Running context for this repo, kept in-repo so it survives conversation compaction/resets.
 Update this as decisions get made — treat it as the source of truth alongside
-`.specify/memory/constitution.md`. **Decisions and their reasons are in [`DECISIONS.md`](DECISIONS.md)**,
-read on demand (search it for the topic at hand); this file keeps what's next and how we work.
+`.specify/memory/constitution.md`. **Decisions and their reasons are one file each in
+[`decisions/`](decisions/)** (the archive to 17 Dec 2026 in [`DECISIONS.md`](DECISIONS.md), frozen),
+read on demand (search for the topic at hand); this file keeps what's next and how we work.
 
 ## Next session
 
@@ -11,7 +12,7 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   003's launch is done: live checks (T087), guided review (T088), reader test skipped (T089). The
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
-  page type. House-process 0.17.0 is installed (2026-11-25). Open: 003's standing follow-ups (T090–T092, below).
+  page type. House-process 0.27.0 and Spec Kit 1.5.1 are installed (2026-12-17). Open: 003's standing follow-ups (T090–T092, below).
 - **Spec 004, the interactive CV (2026-12-10):** all seven slices are merged and the real CV is live at
   `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
@@ -176,6 +177,17 @@ project-specific notes.
   owner then opens one in the project folder and types "continue". Quick follow-ups (PR
   conflicts, small review fixes, an in-progress question round) stay in the current session.
   (Adopted from house-process 0.7.0.)
+- **Hand off at about 200k context** (house-process 0.26.0, adopted 2026-12-17). Every request
+  re-reads the whole context, so a session's cost grows with its requests × its size. After each
+  piece of work the agent runs `node .specify/extensions/house-process/scripts/node/context-size.mjs`;
+  when it prints `HANDOFF DUE`, the agent finishes the step in hand, writes the hand-off
+  (`/speckit-house-process-handoff`) and gives the owner a ready-to-paste line for a fresh session.
+- **Small pieces of work, nothing waited on** (house-process 0.26.0). A slice with real code goes to
+  one fresh subagent per task group of about 5 to 8 tasks, each brief naming exactly what to read
+  (`/speckit-house-process-implement-brief`). Data imports, switches and data-only PRs are the
+  *small-change path*: done in the main session, no subagent. Locally, the tests of the files a
+  change touches (`/pr-ready`, no `--suites` unless a task names something CI can't run); CI runs
+  the rest. A long run goes in the background and is checked once, not polled.
 - **Pull requests, not direct commits to `main`.** All changes go on a branch and are raised as
   a PR for the owner to review and merge. Coding agents don't push to `main` or merge their own
   PRs unless explicitly asked. Anything the owner needs to confirm goes in the PR body as a
@@ -197,8 +209,9 @@ project-specific notes.
   Agent tool to a subagent that follows the actual `.claude/skills/speckit-*/SKILL.md`, not
   simulated inline by the main conversation. Subagents can't converse with the owner, so the
   main conversation runs the question rounds first and passes the gathered answers in.
-  Exception: interactive house-process commands that need the owner's picks partway through
-  (e.g. harvest-lessons) run in the main conversation, following their SKILL.md.
+  Exceptions: interactive house-process commands that need the owner's picks partway through
+  (e.g. harvest-lessons) run in the main conversation, following their SKILL.md; so does the
+  small-change path above.
 - **Model selection, evolved by canaries.** Starting assumption: routine work (spikes,
   implementation, well-scoped specify/tasks/implement runs) stays on the session's default
   model. Architecturally consequential steps (e.g. `/speckit-specify` or `/speckit-plan` on
@@ -218,11 +231,11 @@ project-specific notes.
   their current release. Routine bumps of supporting tools that work fine can be skipped — the
   agent recommends rather than blanket-upgrading. `/session-start` runs software-factory's
   `scripts/check-versions.ps1` and checks the core npm packages. A deliberate pin of a core
-  component gets a `DECISIONS.md` entry saying why, and a line in `HOLDS` in
+  component gets a file in `decisions/` saying why, and a line in `HOLDS` in
   `scripts/process/session-start.ts`.
 - **Research before choosing dependencies.** Verify a library/service is current and maintained
-  rather than picking from memory, and record the comparison in `DECISIONS.md` (see the Garmin
-  library decision there).
+  rather than picking from memory, and record the comparison in `decisions/` (see the Garmin
+  library decision in `DECISIONS.md`).
 - **Capture lessons in the moment; send them upstream later.** Add a one-line entry to
   *Upstream candidates* below **immediately** — don't wait for a milestone — whenever the agent:
   works around a tool/environment problem; is corrected or told a preference by the owner; finds

@@ -22,7 +22,7 @@ description: After one of this project's PRs merges, check its boxes and checks,
      otherwise. Check the deploy job's log and the page itself.
    - **Kept local branches** ("commits not on main"): look at each; delete it only if its work is
      abandoned or merged another way, and ask the owner if unsure.
-3. Record the outcome in `DECISIONS.md` (one entry: merged, boxes, Gate and deploy green, live
-   checks), and update *Next session* in `PROJECT_MEMORY.md` if the PR changed what's next. Those
-   edits go in the next PR.
+3. Record the outcome as a file in `decisions/` (its `README.md` says how: merged, boxes, Gate
+   and deploy green, live checks), and update *Next session* in `PROJECT_MEMORY.md` if the PR
+   changed what's next. Those edits go in the next PR.
 4. Only then tell the owner it's live, with the *How to view it* URLs.

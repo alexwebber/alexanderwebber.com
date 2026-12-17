@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.match-solutions.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -54,7 +54,11 @@ has its match, and otherwise stops and says the match step hasn't run.
 
    Check each candidate's *Doesn't fit when* against the brief, and drop the ones it rules out.
    `proven-with` is a record, not a recommendation: re-check each version against its current
-   release when the reuse is planned (*Research before choosing dependencies*).
+   release when the reuse is planned (*Research before choosing dependencies*). For each building
+   block kept, check that its code is still where `lives:` says: `pwsh
+   .specify/extensions/house-process/scripts/powershell/resolve-lives.ps1 -Entry <ids> -Fetch`
+   lists the files at the source's `origin/main` and exits 2 on a path that has moved. A moved
+   path goes on the harvest's list.
 
    A building block that brings a framework or host with it (an Astro page shell, say) is a
    match on reuse, not on fit. Mark it as a choice the plan reopens: the plan weighs fit to the

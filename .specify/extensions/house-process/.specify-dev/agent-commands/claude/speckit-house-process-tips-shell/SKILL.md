@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-shell
-description: 'Agent tips for shell commands and processes: stopping servers safely (stop-dev-server.ps1 for wrangler, vite and astro), workspace members'' bins, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1''s trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, and lists passed through pwsh -File. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh.'
+description: 'Agent tips for shell commands and processes: stopping servers safely (stop-dev-server.ps1 for wrangler, vite and astro), workspace members'' bins, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1''s trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, lists passed through pwsh -File, $ patterns in String.replace, Node 24 reading stdin as TypeScript, commands that background themselves, Node''s floor for running .ts files, and backslash-f in Windows paths. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-shell.md
-  version: 0.20.0
+  version: 0.27.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -100,3 +100,18 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **`pwsh file.ps1 -Paths a,b` passes the list as one string, `"a,b"`.** `-File` doesn't parse
   PowerShell arrays, so a `[string[]]` parameter gets a single item and a path check fails on it.
   A script taking a list splits each item on commas (`$_ -split ','`) so both call styles work.
+- **`String.prototype.replace` with a string replacement expands `` $` ``, `$'` and `$&`.** A
+  scripted edit whose new text held a template literal ending in `$` spliced half a file into
+  itself. Pass a function as the replacement (alexanderwebber.com).
+- **Node 24 evaluates `node -` (stdin) as TypeScript,** and a RegExp built there from a template
+  literal with `\[` matched nothing. Write a scripted edit to a `.cjs` file with the Write tool,
+  and prefer `indexOf` to a regex built from a string (alexanderwebber.com).
+- **A background command that wraps its own `&` returns at once,** so the task looks finished
+  while the work runs on. Watch its log, not the task (alexanderwebber.com).
+- **`node .specify/extensions/house-process/scripts/x.ts` with no flag needs Node 22.18+,** above SvelteKit 3's 22.17 floor. Set
+  `engines` to match (family-admin).
+- **`\f` in a Windows path becomes a form feed.** A path with a backslash before `f`, written
+  inside a non-raw Python string or a sed replacement, silently became a form feed. Write such
+  paths with `chr(92)` or a raw string, then grep the file for them (family-admin).
+- **Parse every YAML file after a scripted edit.** A splice script that trimmed its markers doubled the indentation of the lines it replaced, and only a parse (`yaml.safe_load`) caught it. Run the parse as the last step of the script.
+- **Some Windows upgrade commands wait on a UAC prompt and print nothing** (`winget upgrade --silent`, `git update-git-for-windows -y`), and the agent can't see the prompt. Run them in the background and tell the owner to approve the prompt as they start, not after the tool times out.

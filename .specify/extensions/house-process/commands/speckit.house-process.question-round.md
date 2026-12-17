@@ -31,15 +31,25 @@ subagents build on them rather than asking again.
    may arrive that way. Before mocking up a design, ask what the reader should take away at a
    glance and how much text it holds, and show one dense and one sparse sketch: a "visual" brief
    was read first as styled text, then as sparse, and both rounds of mock-ups were rejected.
+   Once a plan is drafted, ask its owner confirmations in a second round in the session rather
+   than leaving them as PR checkboxes: an owner answered four in one round, and the plan's PR
+   went up with none open.
 4. **Check stated facts** (figures, dates, names) against the stored data or a source before
    anything uses them, and confirm with the owner where they differ.
    Test an owner's pick against the real data before building it: "level out loops" assumed runs
    end where they start, and a scan of the archive showed most didn't. The owner changed their
    pick on that evidence.
+   A choice that depends on how dense the content is gets shown on the real data, or on a preview
+   at the real density, before it's settled, and its outcome counted rather than judged from one
+   screenshot: "labels where they fit" looked fine on made-up previews and named 12 of the real
+   CV's 60 bars.
 5. **Record the answers** straight away: one decisions-log entry per round, with the owner's words
    where they matter (quote them; briefs pass them on word for word), the option picked, whether
    it was the recommendation, and the reason. Private answers go to the project's private notes,
-   with only a pointer in the public log.
+   with only a pointer in the public log. A "keep it for now" answer (a working name, a
+   placeholder, a strict default the owner may relax) also gets a backlog item or a dated trigger
+   saying what replaces it and the point by which it must be settled, before it blocks anything:
+   an owner kept a working name on that condition (family-admin).
 6. **Hand them on.** A subagent can't ask the owner, so its brief carries the answers
    (`speckit.house-process.implement-brief`). A preference the owner states for all work goes to
    *Upstream candidates*.
