@@ -19,10 +19,10 @@ read on demand (search it for the topic at hand); this file keeps what's next an
   over the picture). He passed the live desktop on 12 Dec. T119 ran on 13 Dec: the visual PDF (the second
   download) and two re-approved items went to the still unlisted page. **The CV is public** (T118 done: #203,
   17 Dec, with spec 006's go-live; his live review passed). T119 stays open for each later approved change. The CV page's
-  LinkedIn link and the home page's LinkedIn button need `page.linkedin` in an export; the 17 Dec one
-  carries the address in the PDFs only. He chose to go live without them (17 Dec): the career record adds the
-  field and re-exports in the LinkedIn-profile session, then a small T119 import PR from the main session (no
-  subagent; CI runs the full suites) brings the button.
+  LinkedIn link and the home page's LinkedIn button come from `page.linkedin`, imported on 17 Dec (the
+  `006-linkedin-button` PR, from career #23's export; the main session, no subagent, CI running the full
+  suites). `import-cv` now prints what an export changes against `data/cv/` (by kind, field name and count),
+  which is T109's sharing check's input.
   - **Sharing rules re-confirmed on:** 2026-12-08 (T107; passed to `import-cv` as `--rules-checked`).
     The whole set was approved in the career record (T108); the sharing check (T109) sent two cards back
     for a fresh approval, given on 9 Dec, before the import.

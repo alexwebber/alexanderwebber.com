@@ -101,9 +101,12 @@ node scripts/import-cv.ts --from=<export.json> --rules-checked=<YYYY-MM-DD> [--d
    the sharing rules, recorded in the career record); `--rules-checked` earlier than that date (FR-023).
 3. Write the four YAML files, each item with `approved: {date: approved_on, source, sha256}`, and copy the
    PDFs into `data/cv/downloads/`, replacing older versions at the same file names (FR-020).
-4. Print counts per kind and the files written. Exit 1 with one line per refusal: file, kind, id, reason.
+4. Print counts per kind, what changes against the `data/cv/` already there (each item added, removed,
+   re-approved or changed by field name; for a PDF, its text lines changed or, when the text is the same,
+   its metadata fields; nothing on a first import), and the files written. Exit 1 with one line per
+   refusal: file, kind, id, reason.
 
-`--dry-run` does steps 1 and 2 only.
+`--dry-run` does steps 1 and 2 and prints step 4's counts and changes, writing nothing.
 
 ## `scripts/compare-cv.ts`
 
