@@ -13,13 +13,13 @@
 # drills, which build scratch copies of the site, in their own job alongside them. The drills run
 # when a PR changes what the build reads (src/ included: the "-none" drills check that no page links
 # to a section that isn't live), and every night on main, where the refresh bot's data lands without
-# a PR.
+# a PR. The nightly run is dispatched by Refresh's 00:17 UTC catch-all (refresh.yml, the drills job),
+# not by `schedule`: GitHub's `schedule` drops slots, and the first scheduled night (18 Dec 2026)
+# never ran. The Worker's cron dispatches Refresh, so the night is as reliable as the daily deploy.
 name: Tests
 
 on:
   pull_request:
-  schedule:
-    - cron: '30 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           EVENT: ${{ github.event_name }}
         run: |
-          # The nightly and hand-started runs on main run the drills only.
+          # Dispatched runs (the nightly one from Refresh, or by hand) run the drills only.
           if [ "$EVENT" != pull_request ]; then
             printf '%s\n' pytest=false vitest=false playwright=false drills=true >> "$GITHUB_OUTPUT"
             exit 0

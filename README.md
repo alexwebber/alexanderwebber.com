@@ -158,12 +158,13 @@ flowchart LR
   pr -->|"owner reviews and merges"| main["Push to main"]
   main --> g2["Gate"] --> dep["Deploy to Cloudflare"]
   nightly["Nightly, 03:41 UTC"] --> q2["Quality against production"]
+  catchall["Refresh's daily catch-all, 00:17 UTC"] --> d["Tests: the drills on main"]
 
   classDef trigger fill:#ecd8ff,stroke:#8250df,color:#1f2328
   classDef check fill:#b6e3ff,stroke:#0969da,color:#1f2328
   classDef live fill:#aceebb,stroke:#1a7f37,color:#1f2328
-  class pr,main,nightly trigger
-  class g1,t,q,g2,q2 check
+  class pr,main,nightly,catchall trigger
+  class g1,t,q,g2,q2,d check
   class dep live
   linkStyle default stroke:#6e7781,stroke-width:1.5px
 ```

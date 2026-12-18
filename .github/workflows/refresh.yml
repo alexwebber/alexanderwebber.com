@@ -25,6 +25,10 @@
 # it deploys its gated build even when no published data changed, so the landing page's countdown,
 # its share image and other date-driven text follow the UK date. 00:17 UTC is after UK midnight in
 # BST and GMT. This replaces a separate rebuild-daily workflow, to save Actions minutes.
+#
+# The catch-all also starts the nightly drills (tests.yml on main), in its last job, once its own
+# commit and deploy are done, so they test the day's data. tests.yml has no `schedule` of its own,
+# since GitHub's dropped the first night (2026-12-18). A failed dispatch turns this run red.
 name: Refresh
 
 on:
@@ -461,3 +465,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+
+  # The nightly drills (tests.yml), from the daily catch-all only, after the commit and deploy
+  # (whatever their outcome: the drills check main, not this run's build). GITHUB_TOKEN's
+  # workflow_dispatch always starts a run, unlike its other events. No checkout: this job runs gh only.
+  drills:
+    needs: [fetch, deploy]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.fetch.outputs.daily == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the nightly drills (tests.yml on main)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run tests.yml --ref main

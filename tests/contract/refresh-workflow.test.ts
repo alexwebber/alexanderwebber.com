@@ -101,8 +101,8 @@ describe('refresh.yml fundraising steps', () => {
     expect(text).not.toContain('JUSTGIVING_REALM');
   });
 
-  it('adds no job', () => {
-    expect(Object.keys(workflow.jobs).sort()).toEqual(['commit', 'deploy', 'fetch', 'guard', 'publish']);
+  it('adds no job beyond the nightly drills dispatch', () => {
+    expect(Object.keys(workflow.jobs).sort()).toEqual(['commit', 'deploy', 'drills', 'fetch', 'guard', 'publish']);
   });
 
   it('publishes when the figures changed, after the daily catch-all, and survives a missing summary', () => {
@@ -132,5 +132,30 @@ describe('refresh.yml fundraising steps', () => {
     const deploy = workflow.jobs.deploy as Job & { if?: string };
     expect(deploy.if).toContain("needs.fetch.outputs.redeploy == 'true'");
     expect(deploy.if).toContain("needs.publish.result == 'success'");
+  });
+});
+
+// The nightly drills (tests.yml) start from the daily catch-all, since GitHub's `schedule` dropped
+// their first night (2026-12-18). The job holds nothing but the dispatch.
+describe('refresh.yml nightly drills dispatch', () => {
+  const drills = workflow.jobs.drills as Job & { needs?: string[]; if?: string; permissions?: Record<string, string> };
+  const tests = parse(readFileSync(join(REPO_ROOT, '.github/workflows/tests.yml'), 'utf8')) as { on: Record<string, unknown> };
+
+  it('runs on main after the catch-all\'s deploy, whatever came before', () => {
+    expect(drills.needs).toEqual(['fetch', 'deploy']);
+    expect(drills.if).toContain('!cancelled()');
+    expect(drills.if).toContain("github.ref == 'refs/heads/main'");
+    expect(drills.if).toContain("needs.fetch.outputs.daily == 'true'");
+  });
+
+  it('dispatches tests.yml on main with actions: write and nothing else', () => {
+    expect(drills.permissions).toEqual({ actions: 'write' });
+    expect(drills.steps).toHaveLength(1);
+    expect(drills.steps![0]!.run).toBe('gh workflow run tests.yml --ref main');
+    expect(drills.steps![0]!.env).toEqual({ GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' });
+  });
+
+  it('is the only nightly trigger: tests.yml has no schedule, and can be dispatched', () => {
+    expect(Object.keys(tests.on).sort()).toEqual(['pull_request', 'workflow_dispatch']);
   });
 });

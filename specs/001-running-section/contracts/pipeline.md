@@ -52,6 +52,10 @@ fully successful point; `process` writes nothing if any validation fails.
   countdown, the landing share image and other date-driven text follow the UK date without a
   separate workflow. Without JS the date can lag by up to about 1h20 in summer; the countdown
   script corrects it client-side.
+- **Nightly drills** (2026-12-18): the daily catch-all's last job, `drills`, dispatches `tests.yml`
+  on `main` (the drills only) after its commit and deploy, whatever their outcome, with
+  `actions: write` and nothing else. `tests.yml` has no `schedule`: GitHub's dropped the first night.
+  A failed dispatch turns the Refresh run red.
 - **`quality.yml`** — non-blocking Lighthouse 13.5.0 CLI (mobile, via `scripts/lighthouse-budget.mjs`)
   + axe on key pages, PRs + nightly.
 
