@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-shell
-description: 'Agent tips for shell commands and processes: stopping servers safely (stop-dev-server.ps1 for wrangler, vite and astro), workspace members'' bins, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1''s trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, lists passed through pwsh -File, $ patterns in String.replace, Node 24 reading stdin as TypeScript, commands that background themselves, Node''s floor for running .ts files, and backslash-f in Windows paths. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh.'
+description: 'Agent tips for shell commands and processes: stopping servers safely (stop-dev-server.ps1 for wrangler, vite and astro), workspace members'' bins, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1''s trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, lists passed through pwsh -File, $ patterns in String.replace, Node 24 reading stdin as TypeScript, commands that background themselves, Node''s floor for running .ts files, and backslash-f in Windows paths; and Write or Edit in place of heredocs, execFileSync''s maxBuffer, .NET file calls ignoring Set-Location. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-shell.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -115,3 +115,14 @@ candidates* in the moment, and the lesson harvest adds it here.
   paths with `chr(92)` or a raw string, then grep the file for them (family-admin).
 - **Parse every YAML file after a scripted edit.** A splice script that trimmed its markers doubled the indentation of the lines it replaced, and only a parse (`yaml.safe_load`) caught it. Run the parse as the last step of the script.
 - **Some Windows upgrade commands wait on a UAC prompt and print nothing** (`winget upgrade --silent`, `git update-git-for-windows -y`), and the agent can't see the prompt. Run them in the background and tell the owner to approve the prompt as they start, not after the tool times out.
+- **Write and append files with the Write or Edit tool, one file per call,** not heredocs in
+  Bash. Several files written by one call, a heredoc each, were cut off part-way with only a
+  warning, and a `cat >> file <<'EOF'` append was refused by Claude Code's safety check with
+  nobody there to approve it. Check line counts after any scripted write.
+- **`execFileSync` stops at 1 MB of output by default,** and one page of 100 PRs from `gh api` is
+  several MB: it fails with `spawnSync gh ENOBUFS`, which reads like a network fault. Give scripts
+  that read `gh api` a `maxBuffer` of 64 MB, or narrow the output with `--jq`.
+- **PowerShell's .NET file calls ignore `Set-Location`.** `[IO.File]::WriteAllText` resolves a
+  relative path against the process's folder, so a write meant for a worktree landed in the main
+  checkout. Use the Edit tool or an absolute path (`Join-Path (Get-Location) $p`), and check
+  `git status` in every checkout the session touched.

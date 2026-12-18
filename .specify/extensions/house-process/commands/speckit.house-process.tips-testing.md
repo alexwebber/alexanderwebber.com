@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for testing, unit and end-to-end: path-filtered jobs and bot data, fakes for store interfaces, expectations taken from the data, every Playwright project locally, pointer-interception, font-dependent layout checks, timeouts, beforeAll per project, exact and scoped locators, fixture seeds, absence checks, proving checks fail, per-project counts, lazy images and screenshots, toBeInViewport on focused links, accessible names of SVGs, failures from a sleeping machine, touched tests locally and full suites in CI, rolling windows at their edges, phone widths in headless Chrome, restoring planted data, axe on no-script pages, holding timers with pauseAt, content checks over real documents, Buffer views and small fixtures, print emulation, screenshots at the stress state, empty it.each lists, Vitest 5's hooks in projects, a DOM tsconfig for Playwright, Lighthouse on the system Chrome, lockfile diffs for removed packages, screenshots encoded in the browser, and CI time: Playwright shards and fullyParallel, tests on the viewports they are about, drills in their own job, path filters that cover data, and timing a suite before reshaping it. Read before writing or debugging tests, Playwright ones especially, or changing how CI runs them."
+description: "Agent tips for testing, unit and end-to-end: path-filtered jobs and bot data, fakes for store interfaces, expectations taken from the data, every Playwright project locally, pointer-interception, font-dependent layout checks, timeouts, beforeAll per project, exact and scoped locators, fixture seeds, absence checks, proving checks fail, per-project counts, lazy images and screenshots, toBeInViewport on focused links, accessible names of SVGs, failures from a sleeping machine, touched tests locally and full suites in CI, rolling windows at their edges, phone widths in headless Chrome, restoring planted data, axe on no-script pages, holding timers with pauseAt, content checks over real documents, Buffer views and small fixtures, print emulation, screenshots at the stress state, empty it.each lists, Vitest 5's hooks in projects, a DOM tsconfig for Playwright, Lighthouse on the system Chrome, lockfile diffs for removed packages, screenshots encoded in the browser, and CI time: Playwright shards and fullyParallel, tests on the viewports they are about, drills in their own job, path filters that cover data, and timing a suite before reshaping it; and first-screen guards for shared layout changes, npm scripts and their pre steps, reuseExistingServer serving another checkout, generators that never rewrite committed fixtures, headless screenshots that return early, raw PDF bytes. Read before writing or debugging tests, Playwright ones especially, or changing how CI runs them."
 ---
 
 # Agent tips: Testing and End-to-end testing
@@ -82,12 +82,29 @@ candidates* in the moment, and the lesson harvest adds it here.
   timed a test out under load, while CI runs the same suites on the PR anyway. Later, the whole
   Playwright suite run once on the laptop took 26 minutes, with 4 timeouts and 5 failures CI
   didn't have. Keep a full local run for what CI can't cover, run it in the background and check
-  it once, and while it runs, tell the owner what it's costing (alexanderwebber.com).
+  it once, and while it runs, tell the owner what it's costing (alexanderwebber.com). A change to
+  shared layout (the header, anything above the fold) also runs the first-screen guards, whose
+  files it didn't touch: a header change ran only its own tests, and another spec's guard would
+  have failed in CI by 25 px. The task list names those guards for any group that changes shared
+  layout (alexanderwebber.com).
+- **Run a project's checks through its npm scripts** (`npm run build`, `npm test`), not the tools
+  behind them: npm skips `pre` scripts otherwise. `astro check` run directly, without `prebuild`'s
+  type generation, gave 118 phantom type errors. When a tool must run directly, run the `pre`
+  script first (alexanderwebber.com).
+- **`reuseExistingServer` can test another checkout's build.** A preview server left on the port
+  from the main checkout answered, so a worktree's first run tested `main`'s `dist/`. With
+  worktrees side by side, give each its own port, or check the server serves this checkout's
+  build (alexanderwebber.com).
+- **A test of a generator never rewrites committed fixtures in place:** other files read them
+  from parallel workers and failed mid-rewrite (ENOENT, one run in two). Generate into a temporary
+  folder and compare, and plant a change once to prove it still catches drift. Tests that spawn
+  `npm run` steps need an explicit timeout, not Vitest's 5 s (alexanderwebber.com).
 - **Test a rolling-window check at the window's edges.** A seven-day check called a day missed
   because that day's run fell before the window's start time on its first, partial day.
 - **Headless Chrome on Windows won't make a window narrower than about 500px,** so a
   `--window-size=400,...` "phone" screenshot is a cropped 500px layout. Use device emulation for a
-  phone check.
+  phone check. And `chrome.exe --headless --screenshot` returns before the file is written: run it
+  with `Start-Process -Wait`, or wait for the file, before reading the screenshot back.
 - **A test that plants files into a copy of the real data sets aside and restores what was
   there,** never deletes the folder afterwards. It passed while the folder was empty, and broke
   the next test once real files arrived (alexanderwebber.com).
@@ -102,6 +119,9 @@ candidates* in the moment, and the lesson harvest adds it here.
   the fixtures. A PDF phone-number check passed every made-up PDF and failed on real ones, whose
   `CreationDate` and `ModDate` (`D:YYYYMMDDHHmmSS`) read as phone numbers. Print pass or fail and
   field names only, never the text (alexanderwebber.com).
+- **A search of a PDF's raw bytes proves nothing:** Chrome compresses its text streams, so a
+  string that must be absent is missing from the full version too. Check the HTML it was printed
+  from, or extract the text (unpdf, pdftotext), and run the same check on a copy that should fail.
 - **`Buffer.prototype.slice()` is a view, not a copy,** so it can't protect bytes a library takes
   over: PDF.js emptied the buffer, and a real 137 KB PDF was written as 0 bytes. Tests missed it
   because Node puts files under 4 KB in its shared 8 KB pool, which PDF.js can't take over, and

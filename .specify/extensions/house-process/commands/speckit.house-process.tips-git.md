@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for git and GitHub: upstream tracking after branching from origin/main, scanning PR refs, confirming deleted PR description revisions, images in PR bodies, worktree folders left behind, labels before issues, gh pr view on reused branch names, gh repo create --clone, checking main without branch protection, reading a repo's visibility, two PRs appending to one log, PDFs as binary, LF for generated output, image links in private repositories, PR bodies edited from a source file, and the shared checkout after a merge. Read before branching, pushing, raising PRs or issues with gh, or cleaning a repo's history."
+description: "Agent tips for git and GitHub: upstream tracking after branching from origin/main, scanning PR refs, confirming deleted PR description revisions, images in PR bodies, worktree folders left behind, labels before issues, gh pr view on reused branch names, gh repo create --clone, checking main without branch protection, reading a repo's visibility, two PRs appending to one log, PDFs as binary, LF for generated output, image links in private repositories, PR bodies edited from a source file, and the shared checkout after a merge; and gh event listen's 403, auto mode refusing outward gh calls approved earlier. Read before branching, pushing, raising PRs or issues with gh, or cleaning a repo's history."
 ---
 
 # Agent tips: Git
@@ -25,6 +25,14 @@ candidates* in the moment, and the lesson harvest adds it here.
   the branch.** Run `git worktree list` first, and reuse the old folder with `git switch` once its
   branch is verified merged.
 - **A label must exist before `gh issue create --label` uses it** (`gh label create` first).
+- **`gh event listen` fails with 403** where event subscriptions aren't enabled on the account
+  (gh 2.106.0 suggests it in place of polling a PR). Wait for a merge with a background loop on
+  `gh api repos/<owner>/<repo>/pulls/<n>`.
+- **Auto mode refuses some outward `gh` calls even when the owner approved them earlier:**
+  closing a done issue (`gh api -X PATCH ... state=closed`) was called destructive, and `gh
+  secret set`, approved in a spec the day before, was refused in a later session. Plan such a
+  step last in the session, so it's the call the owner is asked about, put a "don't merge before"
+  box in the PR for it, and say in the summary what was left undone.
 - **`gh pr view <branch>` falls back to a merged PR when a branch name is reused,** and a PR's
   checks list is empty for a few seconds after a push. A "checks green" routine filters to
   `state == OPEN` and treats zero checks as not ready (alexanderwebber.com).

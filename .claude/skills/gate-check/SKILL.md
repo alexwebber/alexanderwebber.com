@@ -21,7 +21,7 @@ what's wrong without leaking what it found. Copy `scripts/check-boundaries.ts` (
 2. **npm script** `"<name>": "node scripts/<name>.ts"` in `package.json`.
 3. **Gate step** in `.github/actions/gate/action.yml`: data checks before the build, `dist/` checks
    after it; `shell: bash`, `run: npm run <name>`. Update the action's `description` and the
-   feature's gate contract. Add the name to the gate list in `scripts/process/pr-ready.ts` (in the
+   feature's gate contract. Add the name to the gate list in the `gate` suite in `process/hooks.ts` (in the
    gate's order) if it isn't there.
 4. **Messages** name the file, line or field, and the rule. They never quote free text: a finding in
    prose (stories, journey chapters) prints `[<n> chars redacted]`, as `scan-privacy` does there.
@@ -39,7 +39,7 @@ what's wrong without leaking what it found. Copy `scripts/check-boundaries.ts` (
   `dist/` and see exit 1, then 0 (`check-links` is the precedent). A rule in a function isn't a rule
   in the gate until this passes. Put the drill's output in the PR.
 - The check runs clean on today's site (`npm run <name>` after a deploy build), and
-  `node scripts/process/pr-ready.ts` and the PR's checks (the gate among them) are green.
+  `/pr-ready` and the PR's checks (the gate among them) are green.
 - After the merge: `/after-merge` follows `main`'s Gate to the end, then dispatch one refresh
   (`gh workflow run refresh.yml --ref main`) and confirm the bot's gate passes too.
 

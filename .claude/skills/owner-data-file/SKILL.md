@@ -67,7 +67,7 @@ schema, its fixtures, the store and validation in one PR. Copy the nearest prece
   test per refused case, asserting file, entry, field and severity through `formatIssue`, each case
   planted alone.
 - `npm run validate-data` is clean on the real data, and `astro check` passes.
-- `node scripts/process/pr-ready.ts` and the PR's checks are green.
+- `/pr-ready` and the PR's checks are green.
 
 ## Pitfalls
 

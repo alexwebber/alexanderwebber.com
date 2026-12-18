@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-owner-content
-description: 'Agent tips for content written with or about the owner: interviews and the private details people volunteer, figures from data exports, a draft reviewed once at the end, briefs for personal stories, reading an owner''s screenshot, interviews that build a record, public facts and rough eras, framings checked against the record, briefs for other agents, and public text gated on a private matter. Read before interviewing the owner, drafting a personal story or page text, or acting on an owner''s review.'
+description: 'Agent tips for content written with or about the owner: interviews and the private details people volunteer, figures from data exports, a draft reviewed once at the end, briefs for personal stories, reading an owner''s screenshot, interviews that build a record, public facts and rough eras, framings checked against the record, briefs for other agents, and public text gated on a private matter; and private reasons behind public decisions, copies taking approval from their source, convention changes reaching every builder. Read before interviewing the owner, drafting a personal story or page text, or acting on an owner''s review.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-owner-content.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -51,3 +51,15 @@ candidates* in the moment, and the lesson harvest adds it here.
   ("real text waits until the owner's sharing rules are re-checked", with no word on why). Before
   committing, scan the staged diff for words that hint at the reason, not only the private-terms
   list.
+- **A decision's reasons can be private when the decision isn't.** A public decisions entry and
+  spec carried why a feature was named as it was and how an account was set up; the permission
+  check stopped the commit, and the pushed branch had to be rewritten. In a public repo, record
+  what was decided and keep the reasons in the private record (alexanderwebber.com).
+- **A block copied into a second output takes its approval from its source.** A word-for-word
+  copy kept an approval marker of its own, so when the source went back to draft and was
+  re-approved, the copy read as unapproved for ten days. Mark a copy as taken from its source, or
+  have the build compare the two.
+- **When a source file's convention changes** (markers, headings, front matter), grep every
+  builder and check for the old pattern in the same change, and read the generated output.
+  Markers went from `[approved]` to `[approved 2026-12-04]`; the step that strips them matched
+  only the bare form, and the approved PDF printed the marker for four days with nothing failing.

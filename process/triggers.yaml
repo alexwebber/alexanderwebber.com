@@ -1,4 +1,4 @@
-# Dated follow-ups. scripts/process/session-start.ts lists the ones due (and those due within 14
+# Dated follow-ups. The house session-start (`/session-start`) lists the ones due (and those due within 14
 # days) at each session start. When one is done, remove it here in the same PR as the work, and
 # record the outcome as a file in decisions/. Follow-ups that wait on an event, not a date (a
 # reply, a lab result), stay in PROJECT_MEMORY.md's Next session block.

@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, fit to the core interaction before reuse, recurring options' monthly cost, and WebFetch saving long pages to a file. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
+description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, fit to the core interaction before reuse, recurring options' monthly cost, and WebFetch saving long pages to a file; and Claude in Chrome's javascript_exec limits, a second vendor's usage groups. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
 ---
 
 # Agent tips: Research
@@ -43,7 +43,10 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **Reading listing sites through a browser.** Search pages are often rendered in the browser, so
   a plain fetch has no results: navigate and read the DOM. The script tool may refuse output that
   holds a URL query string, and long output is cut, so return short rows. A filter on one
-  variant's name can hide its sibling variants: scan the unfiltered pages.
+  variant's name can hide its sibling variants: scan the unfiltered pages. Claude in Chrome's
+  `javascript_exec` cuts its result at about 1,000 characters and blocks any result holding a
+  URL's query string: return compact rows in slices, without `location.href`. A search that needs
+  a full postcode gets a public one (a council office), never the owner's.
 - **To find what a shortlist is missing, read a retailer's whole stock,** not searches for the
   options already in mind. Retail search pages often carry their listings as JSON inside the
   page, so a small script reads every item under a price in a minute, and the same rows give
@@ -77,3 +80,7 @@ candidates* in the moment, and the lesson harvest adds it here.
   spending cap until usage grows.
 - **WebFetch can save a long docs page (52 KB, 97 KB) to a file instead of answering the
   prompt.** Grep the saved file for the rows needed (alexanderwebber.com).
+- **Before counting a second vendor's plan as capacity for a model you already use, read its
+  usage panel,** not only its pricing page. One plan offered the same Claude model, but in a
+  separate group with small limits of its own: one session used half that group's week. The
+  plan's real capacity is its own models; the others are a reserve for a short task.
