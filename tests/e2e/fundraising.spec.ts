@@ -12,6 +12,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { parse } from 'yaml';
 import { formatLongDate } from '../../src/shared/format/dates.ts';
 import { poundsText } from '../../src/sections/running/domain/fundraising.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const API = '**/running/api/fundraising-freshness';
 const CAMPAIGN = 'seaside-2027';
@@ -62,7 +63,7 @@ const live = (page: Page, last_read_at: string, ids = [CAMPAIGN]) =>
   page.route(API, (route) => route.fulfill({ json: { campaigns: Object.fromEntries(ids.map((id) => [id, { last_read_at }])), generated_at: last_read_at } }));
 
 for (const { state, lead, secondary, percent, href = PAGE_URL } of STATES) {
-  test(`${state}: the card shows its row of contracts/routes.md`, async ({ page }) => {
+  test(`${state}: the card shows its row of contracts/routes.md`, PHONE_ONLY, async ({ page }) => {
     await open(page, state);
     await expect(card(page).locator('[data-fundraising-lead]')).toHaveText(lead);
     await expect(card(page).locator('[data-fundraising-secondary]')).toHaveText(secondary);
@@ -76,7 +77,7 @@ for (const { state, lead, secondary, percent, href = PAGE_URL } of STATES) {
     await expect(notice(card(page))).toBeVisible({ visible: state === 'stale' });
   });
 
-  test(`${state}: the page shows the same figures, without repeating the charity`, async ({ page }) => {
+  test(`${state}: the page shows the same figures, without repeating the charity`, PHONE_ONLY, async ({ page }) => {
     await open(page, state);
     await expect(campaign(page).locator('[data-fundraising-lead]')).toHaveText(lead);
     await expect(campaign(page).locator('[data-fundraising-secondary]')).toHaveText(secondary.replace(/ · For .*$/, ''));
@@ -88,7 +89,7 @@ for (const { state, lead, secondary, percent, href = PAGE_URL } of STATES) {
   test.describe('without JavaScript (FR-062)', () => {
     test.use({ javaScriptEnabled: false });
 
-    test(`${state}: the figures, Donate and the updated line all stay, on card and page`, async ({ page }) => {
+    test(`${state}: the figures, Donate and the updated line all stay, on card and page`, PHONE_ONLY, async ({ page }) => {
       await open(page, state);
       for (const within of [card(page), campaign(page)]) {
         await expect(within.locator('[data-fundraising-lead]')).toHaveText(lead);
@@ -106,7 +107,7 @@ for (const { state, lead, result, finished } of AFTER_STATES) {
     ['card', card],
     ['page', campaign],
   ] as const) {
-    test(`${state}: the ${name} leads with "Raised £X for <charity>", the target and bar as detail (FR-033)`, async ({ page }) => {
+    test(`${state}: the ${name} leads with "Raised £X for <charity>", the target and bar as detail (FR-033)`, PHONE_ONLY, async ({ page }) => {
       await open(page, state);
       await expect(within(page).locator('[data-fundraising-lead]')).toHaveText(lead);
       await expect(within(page).locator('[data-fundraising-result]')).toHaveCount(result ? 1 : 0);
@@ -115,7 +116,7 @@ for (const { state, lead, result, finished } of AFTER_STATES) {
       await expect(within(page).locator('[data-fundraising-charity]')).toHaveCount(0);
     });
 
-    test(`${state}: the ${name} ${finished ? 'shows the final total, with no Donate, updated line or notice (FR-023)' : 'keeps Donate and its updated line'}`, async ({ page }) => {
+    test(`${state}: the ${name} ${finished ? 'shows the final total, with no Donate, updated line or notice (FR-023)' : 'keeps Donate and its updated line'}`, PHONE_ONLY, async ({ page }) => {
       await open(page, state);
       if (finished) {
         await expect(within(page).locator('[data-fundraising-final]')).toHaveText('Final total, last updated 6 Nov 2026');
@@ -134,7 +135,7 @@ for (const { state, lead, result, finished } of AFTER_STATES) {
   test.describe('without JavaScript (FR-062)', () => {
     test.use({ javaScriptEnabled: false });
 
-    test(`${state}: the lead, result and ${finished ? 'final total' : 'Donate'} all stay, on card and page`, async ({ page }) => {
+    test(`${state}: the lead, result and ${finished ? 'final total' : 'Donate'} all stay, on card and page`, PHONE_ONLY, async ({ page }) => {
       await open(page, state);
       for (const within of [card(page), campaign(page)]) {
         await expect(within.locator('[data-fundraising-lead]')).toHaveText(lead);
@@ -156,14 +157,14 @@ test('after-result: the result sits on its own line under "Raised £X", inside t
   }
 });
 
-test('race-day: the page names the race and today\'s date, and the card keeps its pre-race form (spec edge case)', async ({ page }) => {
+test('race-day: the page names the race and today\'s date, and the card keeps its pre-race form (spec edge case)', PHONE_ONLY, async ({ page }) => {
   await open(page, 'race-day');
   await expect(campaign(page).getByRole('heading', { level: 2 })).toHaveText('Autumn Marathon · 10 November 2026');
   await expect(card(page).locator('[data-fundraising-result]')).toHaveCount(0);
   await expect(card(page).locator('[data-fundraising-final]')).toHaveCount(0);
 });
 
-test('finished: the page keeps its chart, ending at the last read, and the final total never goes stale, whatever the clock', async ({ page }) => {
+test('finished: the page keeps its chart, ending at the last read, and the final total never goes stale, whatever the clock', PHONE_ONLY, async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-10T12:00:00Z'));
   await open(page, 'finished');
   await expect(chart(page).locator('.chart-figure-summary')).toHaveText('£2,340 raised since 12 Oct 2026, 117% of the £2,000 target');
@@ -231,7 +232,7 @@ test('the keyboard reaches Donate with a visible focus ring, and Enter goes to J
 });
 
 test.describe('the page (US2)', () => {
-  test('US2.1: race and date, charity with its link, registered charity, then the figures', async ({ page }) => {
+  test('US2.1: race and date, charity with its link, registered charity, then the figures', PHONE_ONLY, async ({ page }) => {
     await open(page, 'active');
     await expect(campaign(page).getByRole('heading', { level: 2 })).toHaveText('Seaside Marathon · 4 April 2027');
     await expect(campaign(page).locator('[data-fundraising-for]')).toHaveText(CHARITY);
@@ -241,14 +242,14 @@ test.describe('the page (US2)', () => {
     await expect(updated(campaign(page))).toHaveText('Figures updated 10 Nov 2026, 09:17');
   });
 
-  test('the registered line drops "Part of" when the names match, and goes without a number', async ({ page }) => {
+  test('the registered line drops "Part of" when the names match, and goes without a number', PHONE_ONLY, async ({ page }) => {
     await open(page, 'first-day');
     await expect(page.locator('[data-fundraising-registered]')).toHaveText('Registered charity 000000');
     await open(page, 'no-target');
     await expect(page.locator('[data-fundraising-registered]')).toHaveCount(0);
   });
 
-  test('the charity is plain text when it has no site', async ({ page }) => {
+  test('the charity is plain text when it has no site', PHONE_ONLY, async ({ page }) => {
     await open(page, 'zero');
     await expect(campaign(page).locator('[data-fundraising-for]')).toHaveText(CHARITY);
     await expect(campaign(page).locator('[data-fundraising-for] a')).toHaveCount(0);
@@ -272,18 +273,18 @@ test.describe('the page (US2)', () => {
     expect(label!.x).toBeLessThan(line!.x + line!.width / 2);
   });
 
-  test('the chart closes on today, when the last change was earlier', async ({ page }) => {
+  test('the chart closes on today, when the last change was earlier', PHONE_ONLY, async ({ page }) => {
     await open(page, 'beaten');
     await expect(chart(page).locator('.chart-dot')).toHaveAttribute('title', 'Total raised: £2,160, 10 Nov 2026');
   });
 
-  test('without a target: no target line, and the summary says so little', async ({ page }) => {
+  test('without a target: no target line, and the summary says so little', PHONE_ONLY, async ({ page }) => {
     await open(page, 'no-target');
     await expect(chart(page).locator('.chart-target')).toHaveCount(0);
     await expect(chart(page).locator('.chart-figure-summary')).toHaveText('£1,250 raised since 12 Oct 2026');
   });
 
-  test('US2.3: figures from one day show no chart', async ({ page }) => {
+  test('US2.3: figures from one day show no chart', PHONE_ONLY, async ({ page }) => {
     await open(page, 'first-day');
     await expect(campaign(page).locator('[data-fundraising-lead]')).toBeVisible();
     await expect(chart(page)).toHaveCount(0);
@@ -304,7 +305,7 @@ test.describe('the page (US2)', () => {
     await expect(chart(page).locator('.table-scroll')).toBeFocused();
   });
 
-  test('without JavaScript the summary and the table stay (FR-062)', async ({ browser, baseURL }) => {
+  test('without JavaScript the summary and the table stay (FR-062)', PHONE_ONLY, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
     const page = await context.newPage();
     await open(page, 'active');
@@ -314,7 +315,7 @@ test.describe('the page (US2)', () => {
     await context.close();
   });
 
-  test('US2.5: a finished past campaign sits below, with its final total', async ({ page }) => {
+  test('US2.5: a finished past campaign sits below, with its final total', PHONE_ONLY, async ({ page }) => {
     await open(page, 'second-campaign');
     await expect(campaign(page).getByRole('heading', { level: 2 })).toHaveText('Lakeside Half · 3 October 2027');
     const past = page.locator('[data-past-campaign="seaside-2026"]');
@@ -329,7 +330,7 @@ test.describe('the page (US2)', () => {
     expect(list!.y).toBeGreaterThan(top!.y);
   });
 
-  test('US4.5: with no current campaign the page leads with past campaigns, and no card shows', async ({ page }) => {
+  test('US4.5: with no current campaign the page leads with past campaigns, and no card shows', PHONE_ONLY, async ({ page }) => {
     await open(page, 'no-current');
     await expect(campaign(page)).toHaveCount(0);
     await expect(chart(page)).toHaveCount(0);
@@ -339,7 +340,7 @@ test.describe('the page (US2)', () => {
     await expect(page.locator('[data-past-campaign]').evaluateAll((els) => els.map((el) => el.getAttribute('data-past-campaign')))).resolves.toEqual(['harbour-2026', 'seaside-2026']);
   });
 
-  test('an unfinished past campaign stays read: it shows when, and goes stale', async ({ page }) => {
+  test('an unfinished past campaign stays read: it shows when, and goes stale', PHONE_ONLY, async ({ page }) => {
     await open(page, 'no-current');
     const past = page.locator('[data-past-campaign="harbour-2026"]');
     await expect(past.locator('[data-past-total]')).toHaveText('£310 raised');
@@ -350,7 +351,7 @@ test.describe('the page (US2)', () => {
 });
 
 test.describe('the story (US3, FR-044)', () => {
-  test('US3.2: the heading and exactly the approved paragraphs, after the campaign and before the chart', async ({ page }) => {
+  test('US3.2: the heading and exactly the approved paragraphs, after the campaign and before the chart', PHONE_ONLY, async ({ page }) => {
     await open(page, 'with-story');
     await expect(story(page).getByRole('heading', { level: 2 })).toHaveText("Why I'm running for Example hospice");
     await expect(story(page).locator('p')).toHaveText([
@@ -364,12 +365,12 @@ test.describe('the story (US3, FR-044)', () => {
     expect(below!.y).toBeGreaterThan(here!.y + here!.height);
   });
 
-  test('markup in the text stays text', async ({ page }) => {
+  test('markup in the text stays text', PHONE_ONLY, async ({ page }) => {
     await open(page, 'with-story');
     await expect(story(page).locator('b')).toHaveCount(0);
   });
 
-  test('without JavaScript it is all there (FR-062)', async ({ browser, baseURL }) => {
+  test('without JavaScript it is all there (FR-062)', PHONE_ONLY, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
     const page = await context.newPage();
     await open(page, 'with-story');
@@ -386,7 +387,7 @@ test.describe('the story (US3, FR-044)', () => {
   });
 
   for (const state of ALL_STATES.filter((s) => s !== 'with-story')) {
-    test(`US3.5: ${state} has no story section and no placeholder`, async ({ page }) => {
+    test(`US3.5: ${state} has no story section and no placeholder`, PHONE_ONLY, async ({ page }) => {
       await open(page, state);
       await expect(story(page)).toHaveCount(0);
       await expect(page.getByRole('heading', { name: /^Why I'm running/ })).toHaveCount(0);
@@ -399,7 +400,7 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     await page.clock.setFixedTime(new Date(NOW));
   });
 
-  test('a newer time replaces the text, on the card and the page', async ({ page }) => {
+  test('a newer time replaces the text, on the card and the page', PHONE_ONLY, async ({ page }) => {
     await live(page, '2026-11-10T10:00:00Z');
     await open(page, 'active');
     for (const within of [card(page), campaign(page)]) {
@@ -408,7 +409,7 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     }
   });
 
-  test('leaves the build-time text alone while it is still current', async ({ page }) => {
+  test('leaves the build-time text alone while it is still current', PHONE_ONLY, async ({ page }) => {
     await live(page, '2026-11-10T09:17:03Z');
     const answered = page.waitForResponse(API);
     await open(page, 'active');
@@ -416,7 +417,7 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     await expect(updated(card(page))).toHaveText('Figures updated 10 Nov 2026, 09:17');
   });
 
-  test('never shows an older time than the build', async ({ page }) => {
+  test('never shows an older time than the build', PHONE_ONLY, async ({ page }) => {
     await live(page, '2026-11-09T09:17:03Z');
     const answered = page.waitForResponse(API);
     await open(page, 'active');
@@ -425,14 +426,14 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     await expect(notice(card(page))).toBeHidden();
   });
 
-  test('a fresh time clears a notice that was stale at build', async ({ page }) => {
+  test('a fresh time clears a notice that was stale at build', PHONE_ONLY, async ({ page }) => {
     await live(page, '2026-11-10T10:00:00Z');
     await open(page, 'stale');
     await expect(updated(card(page))).toHaveText('Figures updated 2 hours ago');
     await expect(notice(card(page))).toBeHidden();
   });
 
-  test('the notice comes on as the build ages, with the text left alone', async ({ page }) => {
+  test('the notice comes on as the build ages, with the text left alone', PHONE_ONLY, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-11-11T12:00:00Z'));
     await live(page, '2026-11-10T09:17:03Z');
     await open(page, 'active');
@@ -441,7 +442,7 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     await expect(updated(card(page))).toHaveText('Figures updated 10 Nov 2026, 09:17');
   });
 
-  test('each block follows its own campaign', async ({ page }) => {
+  test('each block follows its own campaign', PHONE_ONLY, async ({ page }) => {
     await live(page, '2026-11-10T10:00:00Z', ['harbour-2026']);
     await open(page, 'no-current');
     const past = page.locator('[data-past-campaign="harbour-2026"]');
@@ -449,7 +450,7 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     await expect(notice(past)).toBeHidden();
   });
 
-  test('a response without this campaign changes nothing', async ({ page }) => {
+  test('a response without this campaign changes nothing', PHONE_ONLY, async ({ page }) => {
     await page.route(API, (route) => route.fulfill({ json: { campaigns: {}, generated_at: NOW } }));
     const answered = page.waitForResponse(API);
     await open(page, 'stale');
@@ -458,7 +459,7 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     await expect(notice(card(page))).toBeVisible();
   });
 
-  test('a 503 changes nothing', async ({ page }) => {
+  test('a 503 changes nothing', PHONE_ONLY, async ({ page }) => {
     await page.route(API, (route) => route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' }, body: '{"error":"unavailable"}' }));
     const answered = page.waitForResponse(API);
     await open(page, 'stale');
@@ -467,7 +468,7 @@ test.describe('the live last-read time (FR-004, FR-005)', () => {
     await expect(notice(card(page))).toBeVisible();
   });
 
-  test('going offline changes nothing', async ({ page }) => {
+  test('going offline changes nothing', PHONE_ONLY, async ({ page }) => {
     await page.route(API, (route) => route.abort());
     await open(page, 'active');
     await expect(updated(card(page))).toHaveText('Figures updated 10 Nov 2026, 09:17');
@@ -499,7 +500,7 @@ test.describe('the charity logo (T116)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 
-  test('it is served from this site, at its display width and twice that', async ({ page }) => {
+  test('it is served from this site, at its display width and twice that', PHONE_ONLY, async ({ page }) => {
     await open(page, 'active');
     const sources = await logo(card(page)).locator('source, img').evaluateAll((els) => els.map((el) => el.getAttribute('srcset') ?? ''));
     for (const srcset of sources) expect(srcset).toMatch(/^\/_astro\/\S+ 64w, \/_astro\/\S+ 128w$/);
@@ -511,7 +512,7 @@ test.describe('the charity logo (T116)', () => {
     expect((await rect(logo(card(page)))).top).toBeGreaterThan((await rect(card(page).locator('[data-fundraising-final]'))).bottom);
   });
 
-  test('a charity without a logo shows none, on the card or the page', async ({ page }) => {
+  test('a charity without a logo shows none, on the card or the page', PHONE_ONLY, async ({ page }) => {
     await open(page, 'second-campaign');
     await expect(logo(page.locator('body'))).toHaveCount(0);
   });
@@ -550,7 +551,7 @@ test.describe('/running/fundraising/ on real data', () => {
     test.skip(!published, 'the focus race has no published campaign');
   });
 
-  test('shows the published figures, with its race, charity and Donate', async ({ page }) => {
+  test('shows the published figures, with its race, charity and Donate', PHONE_ONLY, async ({ page }) => {
     const response = await page.goto('/running/fundraising/');
     expect(response?.status()).toBe(200);
     const latest = published!.points.at(-1)!;
@@ -566,7 +567,7 @@ test.describe('/running/fundraising/ on real data', () => {
     await expect(chart(page)).toHaveCount(published!.points.length >= 2 ? 1 : 0);
   });
 
-  test('shows the charity logo on the page and the landing card when the campaign names one (T116)', async ({ page }) => {
+  test('shows the charity logo on the page and the landing card when the campaign names one (T116)', PHONE_ONLY, async ({ page }) => {
     const logo = real!.charity.logo;
     for (const [path, within] of [['/running/fundraising/', campaign(page)], ['/running/', card(page)]] as const) {
       await page.goto(path);
@@ -580,12 +581,12 @@ test.describe('/running/fundraising/ on real data', () => {
     }
   });
 
-  test('shows a story section only once the campaign has an approved story (FR-044)', async ({ page }) => {
+  test('shows a story section only once the campaign has an approved story (FR-044)', PHONE_ONLY, async ({ page }) => {
     await page.goto('/running/fundraising/');
     await expect(story(page)).toHaveCount(existsSync(join(REPO, 'data/running/owner/stories', `${real!.id}.yaml`)) ? 1 : 0);
   });
 
-  test('has its menu item, title, description and share image', async ({ page }) => {
+  test('has its menu item, title, description and share image', PHONE_ONLY, async ({ page }) => {
     await page.goto('/running/fundraising/');
     await expect(page.getByRole('navigation', { name: 'Running' }).getByRole('link', { name: 'Fundraising' })).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveTitle('Fundraising · Running · Alexander Webber');
@@ -597,19 +598,19 @@ test.describe('/running/fundraising/ on real data', () => {
     expect(png.headers()['content-type']).toBe('image/png');
   });
 
-  test('the sitemap lists it', async ({ request }) => {
+  test('the sitemap lists it', PHONE_ONLY, async ({ request }) => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(await sitemap.text()).toContain('https://alexanderwebber.com/running/fundraising/');
   });
 
-  test('Running pages carry the menu item, and the landing page links to it', async ({ page }) => {
+  test('Running pages carry the menu item, and the landing page links to it', PHONE_ONLY, async ({ page }) => {
     await page.goto('/running/goals/');
     await expect(page.getByRole('navigation', { name: 'Running' }).getByRole('link', { name: 'Fundraising' })).toHaveAttribute('href', '/running/fundraising/');
     await page.goto('/running/');
     await expect(page.locator('[data-section-links]').getByRole('link', { name: /Fundraising/ })).toHaveAttribute('href', '/running/fundraising/');
   });
 
-  test('needs no client JS files, only the small inline scripts', async ({ page }) => {
+  test('needs no client JS files, only the small inline scripts', PHONE_ONLY, async ({ page }) => {
     await page.goto('/running/fundraising/');
     expect(await page.locator('script[src]').count()).toBe(0);
     const inline = await page.locator('script:not([src])').evaluateAll((els) => els.map((el) => el.textContent?.length ?? 0));

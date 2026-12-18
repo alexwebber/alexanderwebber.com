@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const PATH = '/running/training/';
 const runsDir = resolve(import.meta.dirname, '../../data/running/published/runs');
@@ -25,7 +26,7 @@ async function open(page: Page, path = PATH) {
   expect(response?.status()).toBe(200);
 }
 
-test('has its own title, share image and nav entry, with Garmin attribution under the heading', async ({ page }) => {
+test('has its own title, share image and nav entry, with Garmin attribution under the heading', PHONE_ONLY, async ({ page }) => {
   await open(page);
   await expect(page).toHaveTitle('Training · Running · Alexander Webber');
   const image = await page.locator('meta[property="og:image"]').getAttribute('content');
@@ -58,7 +59,7 @@ test('US3.1: opens on weeks; months and years switch in without JS', async ({ br
   await context.close();
 });
 
-test('US3.5: every run is reachable from its year page, newest first, grouped by month', async ({ page }) => {
+test('US3.5: every run is reachable from its year page, newest first, grouped by month', PHONE_ONLY, async ({ page }) => {
   test.skip(runs.length === 0, 'no runs published');
   await open(page);
   const hrefs = await page.locator('[data-year-links] a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
@@ -77,7 +78,7 @@ test('US3.5: every run is reachable from its year page, newest first, grouped by
   expect(listed.sort()).toEqual(runs.map((r) => r.id).sort());
 });
 
-test('US3.6: treadmill runs carry the label in the list; "Races only" shows only races', async ({ page }) => {
+test('US3.6: treadmill runs carry the label in the list; "Races only" shows only races', PHONE_ONLY, async ({ page }) => {
   test.skip(runs.length === 0, 'no runs published');
   const year = years[0]!;
   await open(page, `/running/training/${year}/`);

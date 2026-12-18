@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { parse } from 'yaml';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const PATH = '/running/goals/';
 const REPO = resolve(import.meta.dirname, '../..');
@@ -30,7 +31,7 @@ async function open(page: Page) {
 
 const ids = (page: Page, list: string) => page.locator(`[${list}] [data-goal-id]`).evaluateAll((els) => els.map((el) => el.getAttribute('data-goal-id')!));
 
-test('has its own title, description, share image and nav entry', async ({ page }) => {
+test('has its own title, description, share image and nav entry', PHONE_ONLY, async ({ page }) => {
   await open(page);
   await expect(page).toHaveTitle('Goals · Running · Alexander Webber');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /running goals/);
@@ -44,13 +45,13 @@ test('has its own title, description, share image and nav entry', async ({ page 
   await expect(page.locator('[data-last-updated]')).toBeVisible();
 });
 
-test('shows every goal once, never a retired one', async ({ page }) => {
+test('shows every goal once, never a retired one', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const shown = [...(await ids(page, 'data-new-goals')), ...(await ids(page, 'data-active-goals')), ...(await ids(page, 'data-achieved-goals'))];
   expect(shown.sort()).toEqual(goals.filter((g) => !g.retired).map((g) => g.id).sort());
 });
 
-test('lists active goals in priority order', async ({ page }) => {
+test('lists active goals in priority order', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const priorities = await page.locator('[data-active-goals] [data-goal-id]').evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-priority'))));
   expect(priorities.length).toBeGreaterThan(0);
@@ -61,7 +62,7 @@ test('lists active goals in priority order', async ({ page }) => {
   expect(active).toEqual(byPriority);
 });
 
-test('lists achieved goals newest first, each with its date, the newly achieved ones on top', async ({ page }) => {
+test('lists achieved goals newest first, each with its date, the newly achieved ones on top', PHONE_ONLY, async ({ page }) => {
   await open(page);
   for (const card of await page.locator('[data-new-goals] [data-goal-id]').all()) {
     await expect(card.locator('[data-newly-achieved]')).toHaveText('New');
@@ -75,7 +76,7 @@ test('lists achieved goals newest first, each with its date, the newly achieved 
   }
 });
 
-test('every card shows a target or says there is no data yet, never a 0% bar from nothing', async ({ page }) => {
+test('every card shows a target or says there is no data yet, never a 0% bar from nothing', PHONE_ONLY, async ({ page }) => {
   await open(page);
   for (const card of await page.locator('[data-active-goals] [data-goal-id]').all()) {
     const meters = await card.getByRole('meter').count();
@@ -85,7 +86,7 @@ test('every card shows a target or says there is no data yet, never a 0% bar fro
   }
 });
 
-test('Garmin attribution sits under the page heading and under each card heading that shows Garmin data', async ({ page }) => {
+test('Garmin attribution sits under the page heading and under each card heading that shows Garmin data', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const cards = page.locator('[data-goal-id]');
   const attributed = cards.filter({ has: page.locator('[data-garmin-attribution]') });
@@ -113,7 +114,7 @@ for (const width of [360, 320]) {
   });
 }
 
-test('needs no client JS beyond the shared freshness script', async ({ page }) => {
+test('needs no client JS beyond the shared freshness script', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const external = await page.locator('script[src]').count();
   expect(external).toBe(0);

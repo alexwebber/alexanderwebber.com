@@ -9,6 +9,7 @@
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const runsDir = resolve(import.meta.dirname, '../../data/running/published/runs');
 const runIds = readdirSync(runsDir)
@@ -27,7 +28,7 @@ async function open(page: Page, path: string) {
 const figure = (page: Page, title: string) => page.locator('figure.chart-figure').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 
 test.describe('the real health page', () => {
-  test('has its title, share image and nav entry, with the metrics body first (owner order)', async ({ page }) => {
+  test('has its title, share image and nav entry, with the metrics body first (owner order)', PHONE_ONLY, async ({ page }) => {
     await open(page, PAGE);
     await expect(page).toHaveTitle('Health · Running · Alexander Webber');
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
@@ -38,7 +39,7 @@ test.describe('the real health page', () => {
     expect(headings).toEqual(['Weight', 'Body fat', 'VO2 max', 'Garmin race predictions', 'Garmin training status', 'Fitness, fatigue and form', 'Resting heart rate', 'HRV']);
   });
 
-  test('US5.1: each metric shows its current value; manual figures are "as of"; fitness is intervals.icu\'s model', async ({ page }) => {
+  test('US5.1: each metric shows its current value; manual figures are "as of"; fitness is intervals.icu\'s model', PHONE_ONLY, async ({ page }) => {
     await open(page, PAGE);
     for (const title of ['Weight', 'Body fat', 'Resting heart rate', 'HRV']) {
       await expect(figure(page, title).locator('[data-metric-now]')).toContainText(/Now [\d.]+( kg|%| bpm| ms) \(7-day average\)/);
@@ -52,7 +53,7 @@ test.describe('the real health page', () => {
     await expect(page.locator('[data-fitness-note]')).toContainText(/climb from zero for their first 42 days/);
   });
 
-  test('US5.2, FR-061: weight is the 7-day average, leading with the change since the start', async ({ page }) => {
+  test('US5.2, FR-061: weight is the 7-day average, leading with the change since the start', PHONE_ONLY, async ({ page }) => {
     await open(page, PAGE);
     const weight = figure(page, 'Weight');
     const lines = await weight.locator('[data-metric-line]').allTextContents();
@@ -61,7 +62,7 @@ test.describe('the real health page', () => {
     await expect(weight.locator('.chart-dots')).toHaveCount(0);
   });
 
-  test('US5.3: body fat readings are dots under the average, with the target marked; charts open on 1 year', async ({ page }) => {
+  test('US5.3: body fat readings are dots under the average, with the target marked; charts open on 1 year', PHONE_ONLY, async ({ page }) => {
     await open(page, PAGE);
     const bodyFat = figure(page, 'Body fat');
     await expect(bodyFat.locator('[data-range="1y"] .chart-dots')).toBeVisible();
@@ -72,13 +73,13 @@ test.describe('the real health page', () => {
     await expect(bodyFat.locator('[data-range="1y"] svg')).toBeHidden();
   });
 
-  test('US5.7: HRV starts at its first reading with a note, and no invented baseline', async ({ page }) => {
+  test('US5.7: HRV starts at its first reading with a note, and no invented baseline', PHONE_ONLY, async ({ page }) => {
     await open(page, PAGE);
     await expect(page.locator('[data-hrv-note]')).toHaveText(/^HRV readings start on \d+ \w+ \d{4}(, when the .+ replaced the .+)?\.$/);
     await expect(figure(page, 'HRV').locator('.chart-band')).toHaveCount(0);
   });
 
-  test('FR-077: Garmin attribution under the heading and at every chart and manual figure', async ({ page }) => {
+  test('FR-077: Garmin attribution under the heading and at every chart and manual figure', PHONE_ONLY, async ({ page }) => {
     await open(page, PAGE);
     await expect(page.locator('header.page-header [data-garmin-attribution]')).toHaveText('Source: Garmin');
     for (const title of ['Weight', 'Body fat']) await expect(figure(page, title).locator('[data-garmin-attribution]').first()).toHaveText(/^Source: Garmin( .+)?$/);
@@ -88,14 +89,14 @@ test.describe('the real health page', () => {
 });
 
 test.describe('health over synthetic data (health preview)', () => {
-  test('US5.4: a lab VO2 max is a labelled marker, compared with the Garmin estimate', async ({ page }) => {
+  test('US5.4: a lab VO2 max is a labelled marker, compared with the Garmin estimate', PHONE_ONLY, async ({ page }) => {
     await open(page, PREVIEW);
     const vo2 = figure(page, 'VO2 max');
     await expect(vo2.locator('[data-range="1y"] .chart-marker-label')).toHaveText('Lab test');
     await expect(vo2.locator('[data-lab-comparison] li')).toHaveText('Lab test, 15 Mar 2026 (Example Sports Lab): 51.0. Garmin, 15 Mar 2026: 54.0. Difference (lab minus Garmin): −3.0.');
   });
 
-  test('US5.5: two DEXA scans a year apart are separate labelled points beside the readings', async ({ page }) => {
+  test('US5.5: two DEXA scans a year apart are separate labelled points beside the readings', PHONE_ONLY, async ({ page }) => {
     await open(page, PREVIEW);
     const bodyFat = figure(page, 'Body fat');
     await bodyFat.locator('label', { hasText: 'All time' }).click();
@@ -105,7 +106,7 @@ test.describe('health over synthetic data (health preview)', () => {
     await expect(figure(page, 'Weight').locator('[data-lab-comparison]')).toContainText('Garmin Index S2 (7-day average)');
   });
 
-  test('US5.1: dated manual entries form their history and trends; achieved goals and linked races show', async ({ page }) => {
+  test('US5.1: dated manual entries form their history and trends; achieved goals and linked races show', PHONE_ONLY, async ({ page }) => {
     await open(page, PREVIEW);
     await expect(page.locator('[data-training-status-now]')).toHaveText('Peaking (as of 20 Oct 2026)');
     await expect(page.locator('[data-training-status-history] li')).toHaveText(['14 Jul 2026: Productive (After a training block)', '2 Apr 2026: Maintaining']);
@@ -116,14 +117,14 @@ test.describe('health over synthetic data (health preview)', () => {
     for (const title of ['5k prediction', '10k prediction', 'Half marathon prediction', 'Marathon prediction']) await expect(figure(page, title)).toBeVisible();
   });
 
-  test('a baseline band shows only where the data has one, and HRV falls back to its start date', async ({ page }) => {
+  test('a baseline band shows only where the data has one, and HRV falls back to its start date', PHONE_ONLY, async ({ page }) => {
     await open(page, PREVIEW);
     await expect(figure(page, 'HRV').locator('[data-range="1y"] .chart-band')).toBeVisible();
     await expect(page.locator('[data-hrv-note]')).toHaveText('HRV readings start on 1 Sep 2025.');
   });
 });
 
-test('US5.6, FR-061: no sleep, stress, Body Battery, steps, SpO2 or single weigh-ins on any page', async ({ page }) => {
+test('US5.6, FR-061: no sleep, stress, Body Battery, steps, SpO2 or single weigh-ins on any page', PHONE_ONLY, async ({ page }) => {
   test.slow();
   const pages = ['/', '/running/', '/running/goals/', '/running/training/', '/running/races/', PAGE, ...(runIds.length ? [`/running/runs/${runIds.at(-1)}/`, `/running/training/${runIds.at(-1)!.slice(0, 4)}/`] : [])];
   for (const path of pages) {

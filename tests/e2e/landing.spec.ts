@@ -13,6 +13,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { parse } from 'yaml';
 import { addDays, formatLongDate, today as londonToday } from '../../src/shared/format/dates.ts';
 import { countdownText, daysRemaining, targetLabel } from '../../src/sections/running/domain/races.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const PATH = '/running/';
 const REPO = resolve(import.meta.dirname, '../..');
@@ -69,7 +70,7 @@ async function open(page: Page) {
   expect(response?.status()).toBe(200);
 }
 
-test('has its own title, description, share image and nav entry', async ({ page }) => {
+test('has its own title, description, share image and nav entry', PHONE_ONLY, async ({ page }) => {
   await open(page);
   await expect(page).toHaveTitle('Running · Alexander Webber');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(focus.name));
@@ -83,13 +84,13 @@ test('has its own title, description, share image and nav entry', async ({ page 
   await expect(page.locator('[data-last-updated]')).toBeVisible();
 });
 
-test('the site home links to the landing page', async ({ page }) => {
+test('the site home links to the landing page', PHONE_ONLY, async ({ page }) => {
   await page.goto('/');
   await page.getByRole('banner').getByRole('navigation', { name: 'Site', exact: true }).getByRole('link', { name: 'Running', exact: true }).click();
   await expect(page).toHaveURL(/\/running\/$/);
 });
 
-test('US1.1/US1.2: the hero shows the focus race, its date, the days left, its target and the charity', async ({ page }) => {
+test('US1.1/US1.2: the hero shows the focus race, its date, the days left, its target and the charity', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const hero = page.locator('[data-hero]');
   // The date sits in the "Focus race" line, so the name keeps one line on a phone (owner, 2026-11-06).
@@ -118,7 +119,7 @@ test('US1.1/US1.2: the hero shows the focus race, its date, the days left, its t
   }
 });
 
-test('US1.3: featured goals appear newly achieved first, then in priority order, each with progress or "no data yet"', async ({ page }) => {
+test('US1.3: featured goals appear newly achieved first, then in priority order, each with progress or "no data yet"', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const cards = page.locator('[data-featured-goals] [data-goal-id]');
   const shown = await cards.evaluateAll((els) => els.map((el) => ({ id: el.getAttribute('data-goal-id')!, fresh: el.querySelector('[data-newly-achieved]') !== null, on: el.getAttribute('data-achieved-on') ?? '' })));
@@ -140,7 +141,7 @@ test('US1.3: featured goals appear newly achieved first, then in priority order,
   }
 });
 
-test('US1.5: this week and the latest run, which links to its run page', async ({ page }) => {
+test('US1.5: this week and the latest run, which links to its run page', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const week = page.locator('[data-this-week]');
   await expect(week.getByRole('heading', { name: 'This week' })).toBeVisible();
@@ -158,7 +159,7 @@ test('US1.5: this week and the latest run, which links to its run page', async (
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-test('run pages show the date only, no time of day or map, and label treadmill runs (FR-011, FR-058)', async ({ page }) => {
+test('run pages show the date only, no time of day or map, and label treadmill runs (FR-011, FR-058)', PHONE_ONLY, async ({ page }) => {
   test.setTimeout(240_000); // every published run, so it grows with the data
   for (const run of runs) {
     const response = await page.goto(`/running/runs/${run.id}/`);
@@ -172,7 +173,7 @@ test('run pages show the date only, no time of day or map, and label treadmill r
   }
 });
 
-test('a treadmill latest run carries the label on its card', async ({ page }) => {
+test('a treadmill latest run carries the label on its card', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const card = page.locator('[data-latest-run] [data-run-card]');
   test.skip((await card.count()) === 0, 'no runs published');
@@ -181,7 +182,7 @@ test('a treadmill latest run carries the label on its card', async ({ page }) =>
   await expect(card.locator('[data-treadmill]')).toHaveCount(run.treadmill ? 1 : 0);
 });
 
-test('US1.6: the story link shows exactly when section.yaml has one', async ({ page }) => {
+test('US1.6: the story link shows exactly when section.yaml has one', PHONE_ONLY, async ({ page }) => {
   await open(page);
   if (section.story_link) {
     await expect(page.locator('[data-story-link] a')).toHaveAttribute('href', section.story_link.href);
@@ -191,7 +192,7 @@ test('US1.6: the story link shows exactly when section.yaml has one', async ({ p
   }
 });
 
-test('links to the other areas that have shipped (FR-027)', async ({ page }) => {
+test('links to the other areas that have shipped (FR-027)', PHONE_ONLY, async ({ page }) => {
   await open(page);
   const links = page.locator('[data-section-links] a');
   const hrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
@@ -199,7 +200,7 @@ test('links to the other areas that have shipped (FR-027)', async ({ page }) => 
   for (const href of hrefs) expect((await page.request.get(href!)).status(), href!).toBe(200);
 });
 
-test('Garmin attribution sits under the page heading, the chart title and each card that shows Garmin data (FR-077)', async ({ page }) => {
+test('Garmin attribution sits under the page heading, the chart title and each card that shows Garmin data (FR-077)', PHONE_ONLY, async ({ page }) => {
   await open(page);
   await expect(page.locator('h1 + [data-garmin-attribution]')).toHaveText(/^Source: Garmin/);
   const build = page.locator('[data-training-build] .chart-figure-source [data-garmin-attribution]');
@@ -212,7 +213,7 @@ test('Garmin attribution sits under the page heading, the chart title and each c
   }
 });
 
-test("the countdown follows the visitor's UK date on a day after the build", async ({ page }) => {
+test("the countdown follows the visitor's UK date on a day after the build", PHONE_ONLY, async ({ page }) => {
   test.skip(Boolean(focus.result_ref), 'the focus race has a result');
   // Within the build's own UK day the script leaves the built text alone; on any other day it
   // works the count out again.
@@ -224,7 +225,7 @@ test("the countdown follows the visitor's UK date on a day after the build", asy
 test.describe('without JavaScript (FR-074)', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('every key figure is still there', async ({ page }) => {
+  test('every key figure is still there', PHONE_ONLY, async ({ page }) => {
     await open(page);
     await expect(page.locator('[data-hero] [data-countdown-value]')).toHaveText(/^(\d+|Race day|Result coming soon)$/);
     if (focus.target_time) await expect(page.locator('[data-hero] [data-target]')).toBeVisible();
@@ -372,7 +373,7 @@ test('on a wide screen celebrations and the lead goal span the full width, and t
   expect(items.filter((i) => !i.wide).length % 2).toBe(0);
 });
 
-test('needs no client JS files, only the small inline scripts', async ({ page }) => {
+test('needs no client JS files, only the small inline scripts', PHONE_ONLY, async ({ page }) => {
   await open(page);
   expect(await page.locator('script[src]').count()).toBe(0);
   const inline = await page.locator('script:not([src])').evaluateAll((els) => els.map((el) => el.textContent?.length ?? 0));

@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const runsDir = resolve(import.meta.dirname, '../../data/running/published/runs');
 interface PublishedRun {
@@ -30,7 +31,7 @@ const has = (values?: (number | null)[]) => (values ?? []).filter((v) => v !== n
 // Garmin's five zones carry their bpm range (zone names aren't published, #53).
 const garminZones = (r: PublishedRun) => (r.hr_zones ?? []).length === 5 && r.hr_zones!.every((z) => typeof z.low_bpm === 'number' && typeof z.high_bpm === 'number');
 
-test('US3.2–US3.4: each panel shows exactly when its data was recorded, and no time of day, map or 0 stands in', async ({ page }) => {
+test('US3.2–US3.4: each panel shows exactly when its data was recorded, and no time of day, map or 0 stands in', PHONE_ONLY, async ({ page }) => {
   test.skip(runs.length === 0, 'no runs published');
   test.setTimeout(240_000);
   for (const run of runs) {

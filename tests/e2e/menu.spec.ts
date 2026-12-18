@@ -12,6 +12,7 @@
 // (spec 007 FR-005, SC-005), the name 16 px below 360 px and 20 px from it (owner, 17 Dec 2026: T012's
 // measurement, option A). These run under each machine's own font, CI's DejaVu Sans the widest.
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Running', exact: true });
 const list = (page: Page) => menu(page).getByRole('list');
@@ -53,7 +54,7 @@ const outside = (link: Locator) =>
   });
 
 test.describe('its place and marks', () => {
-  test('on every area\'s page: one row, in main and not the banner, after the heading block and before "Last updated", its own tab marked', async ({ page }) => {
+  test('on every area\'s page: one row, in main and not the banner, after the heading block and before "Last updated", its own tab marked', PHONE_ONLY, async ({ page }) => {
     for (const path of await menuPaths(page)) {
       await open(page, path);
       await expect(page.getByRole('navigation', { name: 'Running', exact: true }), path).toHaveCount(1);
@@ -76,7 +77,7 @@ test.describe('its place and marks', () => {
     }
   });
 
-  test("a run, a year, a race and a story chapter mark their area's tab as the current location", async ({ page }) => {
+  test("a run, a year, a race and a story chapter mark their area's tab as the current location", PHONE_ONLY, async ({ page }) => {
     const run = await firstLink(page, '/running/training/', /^\/running\/runs\/[^/]+\/$/);
     const year = await firstLink(page, '/running/training/', /^\/running\/training\/\d{4}\/$/);
     // A race page where one is built from the data; otherwise the test-only race preview.
@@ -96,7 +97,7 @@ test.describe('its place and marks', () => {
     }
   });
 
-  test('is navigation of ordinary links, not tabs that switch panels (FR-010)', async ({ page }) => {
+  test('is navigation of ordinary links, not tabs that switch panels (FR-010)', PHONE_ONLY, async ({ page }) => {
     await open(page, '/running/goals/');
     await expect(menu(page).getByRole('tab')).toHaveCount(0);
     await expect(page.getByRole('tablist')).toHaveCount(0);
