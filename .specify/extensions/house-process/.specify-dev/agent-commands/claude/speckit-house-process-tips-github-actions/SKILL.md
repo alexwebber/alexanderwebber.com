@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-github-actions
-description: 'Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets by plan, a gate without branch protection, path filters on required checks, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch. Read before writing or changing a workflow, a composite action, or CI checks.'
+description: 'Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets by plan, a gate without branch protection, path filters on required checks, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch; and conflicting PRs that get no runs. Read before writing or changing a workflow, a composite action, or CI checks.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-github-actions.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -54,6 +54,10 @@ candidates* in the moment, and the lesson harvest adds it here.
   brings Chromium's libraries. Give the browser install step its own `timeout-minutes`.
 - **A red non-required check is still a failure.** One failed on every PR unnoticed until the
   owner mentioned the emails. Check every workflow's runs on a PR, not just the required gate.
+- **A PR that conflicts with `main` gets no `pull_request` runs on later pushes.** Its checks
+  list showed only CodeQL, and both `gh pr checks` and a readiness script read it as green with
+  the gate and tests never run. Before calling a PR green, check that `mergeStateStatus` isn't
+  `DIRTY` and that each expected workflow ran on the head commit (alexanderwebber.com).
 - **Test fixture pages pin every input they assert on.** A test page that read the repo's
   published data broke as soon as a bot published real data to `main` (PR CI tests the merge
   with the base).

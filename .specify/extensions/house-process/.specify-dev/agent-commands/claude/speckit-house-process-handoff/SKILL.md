@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-handoff
-description: 'Close a phase or session: update the Next session block in PROJECT_MEMORY.md, log decisions and token costs, fix the skills that fell short, update the skill-candidates list, capture lessons, then tell the owner it''s a good point for a new session. Use when a phase''s PR is raised or merged, after context was compacted, when the conversation has drifted across concerns, or when context-size.mjs prints HANDOFF DUE (about 200k tokens).'
+description: 'Close a phase or session: update the Next session block in PROJECT_MEMORY.md, log decisions and token costs, fix the skills that fell short, update the skill-candidates list, capture lessons, then tell the owner it''s a good point for a new session. Use when a phase''s PR is raised or merged, after context was compacted, when the conversation has drifted across concerns, or when context-size.mjs prints HANDOFF DUE (about 200k tokens, once the step in hand is committed or raised).'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.handoff.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -28,8 +28,10 @@ than a fresh session's start. Check it after each piece of work, and before star
 node .specify/extensions/house-process/scripts/node/context-size.mjs
 ```
 
-It prints the session's current context from its own log, and `HANDOFF DUE` from 200k. A session
-that sees it finishes the step in hand (a commit, an answer), not the next one, and hands off.
+It prints the session's current context from its own log, and `HANDOFF DUE` from 200k. That is a
+signal to wrap up, not a stop: the session finishes the step in hand to a commit or a PR, starts
+no new one, and hands off. Only compaction stops a step half done. A session stopped mid-step at
+the number left the next one to re-read the work to get back to where it was.
 
 ## Steps
 
@@ -57,7 +59,7 @@ that sees it finishes the step in hand (a commit, an answer), not the next one, 
        next: 003 Phase 2  # the work that next needs it (optional)
      ```
 4. **Lessons**: anything worked around, corrected or surprising goes to *Upstream candidates* now,
-   if it isn't there already.
+   as a new file in `upstream-candidates/` (its `README.md` says how), if it isn't there already.
 5. **Commit** these with the phase's PR, or in a small docs PR if that one has merged.
 6. **Tell the owner** in one line that it's a good point to start a new session, and that typing
    "continue" picks up from *Next session* (a ready-to-paste line). Quick follow-ups (review fixes,

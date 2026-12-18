@@ -41,12 +41,18 @@ Update this as decisions get made — treat it as the source of truth alongside
   updates *Next session* above and tells the owner it's a good point to start a new session. The
   owner then opens one in the project folder and types "continue". Quick follow-ups (PR
   conflicts, small review fixes, an in-progress question round) stay in the current session.
-- **Hand off at about 200k context.** Every request re-reads the whole context, so a session's
+- **Wrap up at about 200k context.** Every request re-reads the whole context, so a session's
   cost grows with its requests × its size. After each piece of work the agent runs
   `node .specify/extensions/house-process/scripts/node/context-size.mjs`; when it prints
-  `HANDOFF DUE`, the agent finishes the step in hand, writes the hand-off
-  (`/speckit-house-process-handoff`) and gives the owner a ready-to-paste line for a fresh
-  session.
+  `HANDOFF DUE`, the agent finishes the step in hand to a commit or a PR and starts no new one,
+  then writes the hand-off (`/speckit-house-process-handoff`) and gives the owner a ready-to-paste
+  line for a fresh session. It's a signal to wrap up, not a stop: only compaction stops a step
+  half done.
+- **Long runs when the owner is away.** When the owner leaves a session to run on its own, the
+  agent asks one question round up front, then makes every later choice on the recommended option
+  and lists it in the PR as an assumption. The main session orchestrates and gives each chunk to
+  a fresh subagent with a brief (`/speckit-house-process-long-run`); choosing this mode is the
+  owner's OK to start subagents for that run.
 - **Small pieces of work, nothing waited on.** A slice with real code goes to one fresh subagent
   per task group of about 5 to 8 tasks, each brief naming exactly what to read
   (`/speckit-house-process-implement-brief`). Data imports, switches and data-only PRs are the
@@ -98,8 +104,9 @@ Update this as decisions get made — treat it as the source of truth alongside
 - **Research before choosing dependencies.** Verify a library/service is current and maintained
   (releases, deprecation notices, open issues) rather than picking from memory, and record the
   comparison in the decisions log.
-- **Capture lessons in the moment; send them upstream later.** Add a one-line entry to
-  *Upstream candidates* below **immediately** — don't wait for a milestone — whenever the agent:
+- **Capture lessons in the moment; send them upstream later.** Add a file to
+  `upstream-candidates/` (see *Upstream candidates* below) **immediately** — don't wait for a
+  milestone — whenever the agent:
   works around a tool/environment problem; is corrected or told a preference by the owner; finds
   software-factory wrong or missing something; or hits a procedure that behaved unexpectedly.
   Capturing is cheap and needs no approval. Sending upstream happens via
@@ -122,11 +129,10 @@ never conflict over the log.
 
 ## Upstream candidates
 
-<!-- Lessons that might help future projects, captured the moment they happen (see the working
-     norm above). One line each: date, what happened, and the suggested generalisation. The
-     harvest command processes this list and removes entries once sent upstream or rejected. -->
-
-- _None yet._
+One file per lesson in [`upstream-candidates/`](upstream-candidates/), captured the moment it
+happens (see the working norm above): its `README.md` says how to write one. Nothing is appended
+here, so parallel PRs never conflict over the list. The harvest command reads the folder and
+deletes each lesson's file once it is sent upstream or rejected.
 
 ## Open questions
 

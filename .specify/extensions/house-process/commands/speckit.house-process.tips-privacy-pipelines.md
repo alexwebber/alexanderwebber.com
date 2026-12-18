@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for privacy and data pipelines: checks that report position and rule never the value, dry-running aggregate reports, versioned cache keys, shared fixtures across languages, running a new published field through the full gate, versioned raw bundles, approval hashes, scans over prose, first-match scanners, values leaking through error messages, YAML aliases that throw, keeping a private-terms list out of the repo, scans matching SVG path data, skipped checks saying so, a real private-terms list's shapes, storage errors that keep only the result code, and naming the list a PR's search used. Read before writing an ingest stage, a scan or validator, or anything that prints data in CI."
+description: "Agent tips for privacy and data pipelines: checks that report position and rule never the value, dry-running aggregate reports, versioned cache keys, shared fixtures across languages, running a new published field through the full gate, versioned raw bundles, approval hashes, scans over prose, first-match scanners, values leaking through error messages, YAML aliases that throw, keeping a private-terms list out of the repo, scans matching SVG path data, skipped checks saying so, a real private-terms list's shapes, storage errors that keep only the result code, and naming the list a PR's search used; and where a store of third-party text lives, proving an export with the consumer's dry run. Read before writing an ingest stage, a scan or validator, or anything that prints data in CI."
 ---
 
 # Agent tips: Privacy and data pipelines
@@ -65,3 +65,11 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **A PR's *Checks* section says what was scanned and against which list,** or "no list yet".
   Wording carried over from earlier PRs claimed a private-terms search before any list existed
   (family-admin).
+- **Check where a pipeline's store lives before it holds third-party text.** A design to ingest,
+  store and render articles would have kept the fetched text as JSON in a public repo,
+  republishing it. Keep fetched text private and publish only titles, links and short quotes
+  (alexanderwebber.com).
+- **Prove a private-to-public export with the consumer's own dry run,** not a re-implementation
+  of its rules: a scratch copy with every item stamped approved, exported to a temp folder,
+  validated by the public repo's `--dry-run` (schema, budgets, references, content checks), then
+  deleted. No real text entered the public repo.

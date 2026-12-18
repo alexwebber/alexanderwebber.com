@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 // Prints the current Claude Code session's context size, read from the session's own log, and
-// says when it has reached the hand-off point (the norm *Hand off at about 200k context*).
+// says when it has reached the hand-off point (the norm *Wrap up at about 200k context*): from there
+// the session finishes the step in hand to a commit or a PR, then hands off.
 //
-//   node .specify/extensions/house-process/scripts/node/context-size.mjs [--limit 200000] [--file <log.jsonl>]
+//   node .specify/extensions/house-process/scripts/node/context-size.mjs [--limit 200000] [--file <log.jsonl>] [--total]
+//
+// --total adds the session's whole usage so far (every reply once, its subagents' logs included):
+// how a cloud run reports its own cost, in its PR, since its logs never reach the laptop that
+// usage.mjs reads.
 //
 // The session is found by CLAUDE_CODE_SESSION_ID, as <id>.jsonl under the projects folder of
 // CLAUDE_CONFIG_DIR (default ~/.claude). --file reads another log, such as a subagent's from
@@ -11,7 +16,8 @@
 // second starting HANDOFF DUE at or past the limit. Exit 0 either way; exit 2 if no log is found.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+import { addInto, emptyTotal, short, sumLog } from './usage.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => {
@@ -68,8 +74,18 @@ const size =
   (usage.output_tokens || 0);
 const k = (n) => `${Math.round(n / 1000)}k`;
 console.log(`context: ${k(size)} tokens, ${Math.round((100 * size) / limit)}% of the ${k(limit)} hand-off point`);
+if (args.includes('--total')) {
+  const total = addInto(emptyTotal(), sumLog(readFileSync(file, 'utf8')));
+  const subagents = join(dirname(file), basename(file, '.jsonl'), 'subagents');
+  if (existsSync(subagents)) {
+    for (const sub of readdirSync(subagents).filter((f) => f.endsWith('.jsonl'))) addInto(total, sumLog(readFileSync(join(subagents, sub), 'utf8')));
+  }
+  console.log(
+    `session total: ${short(total.output)} output, ${short(total.input + total.cacheRead + total.cacheWrite)} in (${short(total.cacheRead)} of it cache reads), over ${total.replies} replies`,
+  );
+}
 if (size >= limit) {
   console.log(
-    'HANDOFF DUE: write the hand-off now, then tell the owner to start a fresh session with a ready-to-paste line',
+    'HANDOFF DUE: finish the step in hand to a commit or a PR and start no new one, then write the hand-off and give the owner a ready-to-paste line for a fresh session',
   );
 }

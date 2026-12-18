@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.match-solutions.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -39,7 +39,10 @@ has its match, and otherwise stops and says the match step hasn't run.
 3. **Write the brief down** in a few lines before matching: what the owner asked for (their words
    where they matter), who uses it, what they can do once it's built, and what done looks like.
    Ask the owner first if the brief can't say who uses it or what done looks like. Matching an
-   unclear brief proposes the wrong reuse.
+   unclear brief proposes the wrong reuse. When the brief comes from notes rather than a fresh
+   conversation, open with one open question before matching: "what is it, in your words, and how
+   do people use it?" A brief written from weeks-old notes missed the owner's central idea, which
+   arrived in a free-text box and changed the match (a new pattern and most of *Built new*).
 4. **Search at every level.** Compare the brief with each entry's `solves`, then read each
    candidate in full: *Fits when*, *Doesn't fit when* and *Reuse it*, and its `related` entries.
    - **App**: does the whole brief match one? A new section of an existing project is the closest

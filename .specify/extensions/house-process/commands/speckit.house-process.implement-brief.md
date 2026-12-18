@@ -110,7 +110,15 @@ answer. A subagent can't ask, so the brief says how each one runs without the ow
   Decision/Rationale/Alternatives format assumes the agent decides. Part two resumes the same
   subagent with the picks to write the design. If a merged PR's unticked boxes or a feature the
   owner added has reopened the spec, start part one with a clarify pass that writes the new
-  answers into `spec.md` before any research.
+  answers into `spec.md` before any research. **If part one ends the session,** the subagent
+  can't be resumed from a new one. If the main session read `research.md` and the code it names
+  while putting the questions, write part two there; otherwise brief a fresh subagent with
+  `research.md`, the picks word for word and the skills list. Log which it was, beside the token
+  cost (alexanderwebber.com).
+- **Load the stack's tips skills while writing `research.md`,** not only before building. A plan
+  imported both versions of a component behind a launch flag, though the Astro tips said an
+  imported component's styles ship even when it isn't rendered; only the tasks caught it, and
+  amended the plan (alexanderwebber.com).
 - **The constitution check asks where each piece of text first lands.** For every piece of text
   the design has a pipeline or an agent write, the check names where it first lands and who can
   read it there before approval. One plan's check passed a design that put an agent's unapproved
@@ -178,7 +186,7 @@ is settled:
    log is under the session's folder in `~/.claude/projects/`, in `subagents/`).
 2. **Apply the skill gaps** in the same PR: a lesson about how to do a task updates its skill.
    Add or count up skill candidates for tasks done by hand.
-3. Add its lessons to *Upstream candidates*.
+3. Add its lessons to *Upstream candidates*, one file each in `upstream-candidates/`.
 4. **Filter what it lists for the owner.** Keep only real owner decisions (not, say, a
    test-coverage choice the owner can't judge), and give each a recommended answer before it goes
    in the PR as a box. Unfiltered choices without recommendations sent the owner back to ask.
@@ -186,7 +194,11 @@ is settled:
    conversation's own context stays small, since each report is short.
 6. Read every new or changed file before pushing (privacy), then run the PR routine. If the
    subagent couldn't reach a private file a check needs (e.g. a private-terms list outside the
-   repo, so its search was skipped), rerun that check here with the real file.
+   repo, so its search was skipped), rerun that check here with the real file. **Watch every
+   check of the PR to the end** before calling it ready or ending the session, and rerun locally,
+   with the file hidden as CI has it, any drill that reads a file outside the repo. A PR handed
+   over as "ready once CI finishes" was merged, then 3 drills failed: they passed only on a laptop
+   holding a private file CI hadn't (alexanderwebber.com).
 
 While it runs, and for follow-ups:
 

@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.question-round.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -32,6 +32,17 @@ subagents build on them rather than asking again.
    published at all. Read them from the source that day, write "price not checked", or ask
    without examples. Ask a factual gap as an open option, not a list of guesses: an owner answered
    a question about placements with the fact itself under *Other*.
+   Say what each design term means and what the owner would see under each option: a question on
+   an analysis finding ("a one-change thread: refuse it or treat it as no thread?") couldn't be
+   answered until it said what a thread is and what each answer would show.
+   Put the project's own rules into the options, reading the target repo's constitution first: a
+   voice question became one click once its options carried the principle that the agent drafts
+   and the owner approves.
+   A recommendation's why is a fact, read that day. Before marking an option *(Recommended)*,
+   check its one-line why against the service itself, not instinct, and put that fact in the
+   description. One didn't survive "why this way round?": the service signed in with any verified
+   address, so the choice only decided where its mail went. When asked why, re-check, and change
+   the recommendation openly if it was wrong.
 3. **Ask in rounds** of up to four questions (`AskUserQuestion`), most consequential first. Let
    later rounds follow from earlier answers rather than asking everything at once. Stop when what's
    left has a sensible default.
@@ -42,6 +53,9 @@ subagents build on them rather than asking again.
    Once a plan is drafted, ask its owner confirmations in a second round in the session rather
    than leaving them as PR checkboxes: an owner answered four in one round, and the plan's PR
    went up with none open.
+   Drafted text is approved in the session, in rounds, not on a review page. Ask the uncertain
+   items first (a drafted fact, an inferred reason), then show the rest in batches, each option's
+   preview holding the exact text, with approve or "changes" per batch: 85 items took six rounds.
 4. **Check stated facts** (figures, dates, names) against the stored data or a source before
    anything uses them, and confirm with the owner where they differ.
    Test an owner's pick against the real data before building it: "level out loops" assumed runs

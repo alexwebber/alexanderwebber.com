@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-share-images
-description: 'Agent tips for share images rendered with satori: content-box sizing, borders and zoomed crops, lineClamp and long words, checking a rendered PNG, and converting a supplied logo without altering it. Read before changing Open Graph or share image layouts, or converting a supplied image.'
+description: 'Agent tips for share images rendered with satori: content-box sizing, borders and zoomed crops, lineClamp and long words, checking a rendered PNG, and converting a supplied logo without altering it; and sharp crops after rotate. Read before changing Open Graph or share image layouts, or converting a supplied image.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-share-images.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -27,3 +27,6 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **To convert a supplied logo without altering it,** use lossless WebP with sharp's
   `exact: true`, and compare the raw RGBA of both files. Without `exact`, the hidden colour under
   transparent pixels changes.
+- **sharp: after `.rotate()`, `.extract()` crops in the upright image's pixels.** Check a crop
+  against `metadata().autoOrient`'s width and height, not the stored ones, which are sideways for
+  an EXIF-rotated photo (sharp 0.35, alexanderwebber.com).

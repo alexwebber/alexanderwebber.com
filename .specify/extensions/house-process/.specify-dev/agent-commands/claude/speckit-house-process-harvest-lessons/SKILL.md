@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.harvest-lessons.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -19,8 +19,9 @@ still says what the project now does.
 
 ## Behavior
 
-1. **Gather candidates.** Start from the **Upstream candidates** section of `PROJECT_MEMORY.md`
-   — the primary source, captured in the moment, so it survives long sessions and context
+1. **Gather candidates.** Start from the files in `upstream-candidates/` (and any entries still in
+   the *Upstream candidates* section of an older `PROJECT_MEMORY.md`), oldest first — the primary
+   source, captured in the moment, so it survives long sessions and context
    compaction. Then add anything else from what happened since the last harvest (or since the
    project started): the current conversation, recent decisions and working norms, and the
    spec/plan/implementation just produced. Look for things that would help a *future,
@@ -126,8 +127,9 @@ still says what the project now does.
      agreement.
    - Add a file to this project's `decisions/` noting what was sent upstream (with the PR link),
      so the next harvest knows where to start.
-   - Remove processed entries from *Upstream candidates*: ones sent upstream, and ones the
-     owner rejected or classified as project-specific (give those a file in `decisions/` if worth
-     keeping). Leave deferred ones in place.
+   - Delete the file of each processed lesson in `upstream-candidates/` (or its entry in an older
+     *Upstream candidates* section): ones sent upstream, and ones the owner rejected or
+     classified as project-specific (give those a file in `decisions/` if worth keeping). Leave
+     deferred ones in place.
 
 5. Report what was applied and link any PRs.

@@ -12,7 +12,7 @@ read on demand (search for the topic at hand); this file keeps what's next and h
   003's launch is done: live checks (T087), guided review (T088), reader test skipped (T089). The
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
-  page type. House-process 0.27.0 and Spec Kit 1.5.1 are installed (2026-12-17). Open: 003's standing follow-ups (T090–T092, below).
+  page type. House-process 0.30.0 (the house process scripts, 2026-12-18) and Spec Kit 1.5.1 (2026-12-17) are installed. Open: 003's standing follow-ups (T090–T092, below).
 - **Spec 004, the interactive CV (2026-12-10):** all seven slices are merged and the real CV is live at
   `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
@@ -231,8 +231,8 @@ project-specific notes.
   their current release. Routine bumps of supporting tools that work fine can be skipped — the
   agent recommends rather than blanket-upgrading. `/session-start` runs software-factory's
   `scripts/check-versions.ps1` and checks the core npm packages. A deliberate pin of a core
-  component gets a file in `decisions/` saying why, and a line in `HOLDS` in
-  `scripts/process/session-start.ts`.
+  component gets a file in `decisions/` saying why, and a line in `holds` in
+  `process/hooks.ts`.
 - **Research before choosing dependencies.** Verify a library/service is current and maintained
   rather than picking from memory, and record the comparison in `decisions/` (see the Garmin
   library decision in `DECISIONS.md`).
@@ -244,10 +244,12 @@ project-specific notes.
   `/speckit-house-process-harvest-lessons` (offered after `/speckit-plan` and
   `/speckit-implement`, or run any time), which proposes changes for the owner to approve.
 - **Repeated procedures become scripts** (owner, 2026-11-05). The recurring checks are
-  `scripts/process/` scripts behind thin project skills: `/session-start` at the start of every
-  session, `/pr-ready` before raising a PR and calling it ready, `/after-merge <pr>` once a PR
-  merges. When the agent finds itself doing a procedure by hand a second time, it extends
-  these or adds one. Dated follow-ups go in `process/triggers.yaml`, which `/session-start`
+  house-process scripts (Node, on `gh api`, the same on the laptop and in a cloud session; house-process
+  0.30.0, adopted 2026-12-18) behind thin project skills, with the site's settings and extra sections in
+  `process/hooks.ts`: `/session-start` at the start of every session, `/pr-ready` before raising a PR
+  and calling it ready, `/after-merge <pr>` once a PR merges. When the agent finds itself doing a
+  procedure by hand a second time, it extends the hooks, adds a script under `scripts/process/`, or
+  proposes the change to the house scripts upstream. Dated follow-ups go in `process/triggers.yaml`, which `/session-start`
   lists when due. **This covers every part of the SDLC** (owner, 2026-11-05): implementation
   patterns (cards, charts, data files, tests) and reviews become skills too, here or in
   software-factory when they'd help any project. A lesson about how to do a task updates its skill.
@@ -295,6 +297,10 @@ which took every entry up to then:
 - axe-core 4.14.1 reports `color-contrast` on a button under dark scheme plus forced colours from the authored
   colour (1.33:1) while Chromium draws it yellow on black; check the drawn pixels before treating it as real
   (spec 006, 17 Dec).
+- House-process 0.30.0's `scripts/node/process/lib.mjs` has no JSDoc, so a project's TypeScript test that
+  imports it reads `directCommits(commits, allowed = [], allow = () => false)`'s `allow` as taking no
+  argument, and `astro check` refuses the hooks' `mainCommits.allow` there (house-process 0.30.0 adoption,
+  18 Dec). Type the exported helpers with JSDoc (or ship a `lib.d.ts` beside `hooks.d.ts`).
 
 ## Open questions
 

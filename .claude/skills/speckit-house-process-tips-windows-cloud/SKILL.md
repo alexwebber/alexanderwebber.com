@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-windows-cloud
-description: 'Agent tips for Windows and cloud test environments: symlinks and junctions, running bins with node not npx, Playwright''s webServer from Git Bash, sharp''s file cache, MSYS_NO_PATHCONV paths, removing worktrees and junctions, watchers that outlive the editor, the Node version and shell a local test run needs, ln -s in Git Bash, and cloud sessions (set-up hooks, no pwsh, browser builds, pushing only to their own branch), Vitest failing on a lower-case drive letter or with Git Bash''s ''config'' error, and npm ci''s ENOTEMPTY from an install still running. Read before writing cross-platform scripts or test helpers, or running suites on Windows or in a cloud session.'
+description: 'Agent tips for Windows and cloud test environments: symlinks and junctions, running bins with node not npx, Playwright''s webServer from Git Bash, sharp''s file cache, MSYS_NO_PATHCONV paths, removing worktrees and junctions, watchers that outlive the editor, the Node version and shell a local test run needs, ln -s in Git Bash, and cloud sessions (set-up hooks, no pwsh, browser builds, pushing only to their own branch), Vitest failing on a lower-case drive letter or with Git Bash''s ''config'' error, and npm ci''s ENOTEMPTY from an install still running; and removing a worktree from the main checkout, Vitest caches after a worker crash, claude.exe left running by closed sessions. Read before writing cross-platform scripts or test helpers, or running suites on Windows or in a cloud session.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-windows-cloud.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -34,7 +34,8 @@ candidates* in the moment, and the lesson harvest adds it here.
   resolved it to `C:\c\Users\...` and a script wrote into a stray `C:\c\` tree.
 - **`git worktree remove --force` can fail with "Permission denied" yet unregister the
   worktree.** PowerShell's `Remove-Item -Recurse -Force` on the literal path, alone in its call,
-  removes the rest.
+  removes the rest. Remove a worktree from the main checkout, never from a shell inside it:
+  Windows refuses with "Permission denied".
 - **To remove a scratch folder holding a junction, delete the junction first** with
   `cmd /c rmdir`: a recursive delete could reach the junction's target.
 - **A watcher that must outlive the editor starts through WMI** (`Invoke-CimMethod Win32_Process
@@ -75,3 +76,11 @@ candidates* in the moment, and the lesson harvest adds it here.
   (`Get-CimInstance Win32_Process`), wait for that one to exit, then install once. A shared
   checkout left behind several merges needs `npm ci` before its scripts run (they fail with
   `ERR_MODULE_NOT_FOUND`) (family-admin).
+- **After a Vitest worker crash (exit code 3221226505), every later run can fail in every file**
+  with "Cannot read properties of undefined (reading 'config')" at the first `describe`, with no
+  code changed: the crash left `node_modules/.vitest-cache`, `.vite` and `.vite-temp` corrupt.
+  Delete the three folders before reading the code (Vitest 5.1.2).
+- **Closing or archiving a Claude Code session in VS Code leaves its `claude.exe` running**
+  (Claude Code #90712, closed as not planned). With one session per concern, two dozen held about
+  2.4 GB after four days. Have session start count them and give the owner the command to end the
+  idle ones: auto mode won't let the agent end them.

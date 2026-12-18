@@ -53,3 +53,8 @@ depends on it.
 - **First live:** [YYYY-MM-DD, slice N, what the owner could use: N days]
 - **Done:** [YYYY-MM-DD, the last slice live: N days, or "open"]
 - **Reused as matched:** [yes, or what changed from the match and why]
+- **Laptop sessions:** [N, from `node .specify/extensions/house-process/scripts/node/usage.mjs
+  --since <briefed>` on the laptop, up to first live; the end state needs one only for an
+  architecture round or a login]
+- **Usage:** [output and input tokens from the same line, plus each cloud run's own total (the
+  `context-size.mjs --total` line in its PR); read against the plan's limits]

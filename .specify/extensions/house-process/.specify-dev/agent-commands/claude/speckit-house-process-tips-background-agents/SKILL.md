@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-background-agents
-description: 'Agent tips for background agents (scheduled or event-fired cloud runs nobody is present for): what a cloud session loads, the owner''s rights a run holds, the procedure read from main, a log line per run, notifications of the owner''s own activity, markers on process comments, standing jobs, the lesson harvest through a pick issue, claims, webhook triggers, --bare and OAuth, claude-code-action''s token, Linux tool sets, and drift checks that check only what drifts. Read before designing, changing or reviewing a scheduled or background agent.'
+description: 'Agent tips for background agents (scheduled or event-fired cloud runs nobody is present for): what a cloud session loads, the owner''s rights a run holds, the procedure read from main, a log line per run, notifications of the owner''s own activity, markers on process comments, standing jobs, the lesson harvest through a pick issue, claims, webhook triggers, --bare and OAuth, claude-code-action''s token, Linux tool sets, and drift checks that check only what drifts; and the trigger-context message, bursts racing a shared cap, timing rules in scripts, reading a task''s stored config, one-off cloud runs. Read before designing, changing or reviewing a scheduled or background agent.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-background-agents.md
-  version: 0.27.0
+  version: 0.30.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -56,8 +56,24 @@ control-tower project that has run a daily and an event-fired cloud task since 2
 - **Attaching a GitHub event to a scheduled task:** the task API's `create_webhook_trigger` takes
   `routine_trigger_id`, `source: github`, `hook_type: app`, `scope_id: <owner>/<repo>` and
   `events: ["issues.closed"]`. The body isn't documented and was found from the validation errors.
-  A run isn't told which event fired it, so its steps make it look (an issue closed in the last 30
-  minutes).
+  A run fired by an event gets a second message, `<github-trigger-context>`, naming the event and
+  the issue: read what the trigger hands a run before assuming it can't know what started it.
+- **Runs started by one burst of events race a shared cap.** Several issues closed at once start
+  their runs together; each counts the day's outputs before the others have produced anything,
+  and all pass. Let them pick one of themselves by a rule each applies alike: the run for the
+  burst's first event works, the rest log and stop.
+- **A rule that turns on times, counts or windows is a script, not a judgement.** Five of six
+  runs applied "closes within 2 minutes of each other are one burst" correctly; one called a
+  114-second gap "more than 2 minutes" and worked. Give such a rule a small script that prints the
+  verdict, and have the steps say to run it.
+- **Read a task's stored configuration back before planning around it,** not the notes made when
+  it was set up: a cron the notes called UTC was stored with `CRON_TZ=Europe/London`, so a planned
+  shift for the clock change would have moved the run an hour early.
+- **A one-off cloud run** (an audit, a check) is a scheduled task created with a far-off cron,
+  fired with `run`, then disabled; `run` still fires a disabled task, so a second run is an
+  `update` of the message and another `run`. Its output can't be read back in full: `get_run_log`
+  cuts every message at about 1,000 characters, and the cloud-session reader doesn't open a
+  task's sessions. Have the run write its report to a PR or an issue.
 - **Claude Code's `--bare` never reads OAuth credentials,** so a locked-down CI run on a
   subscription token can't use it. Isolate the run instead (a fresh working folder, an empty
   `HOME`) and check the session's init event for its tools and MCP servers (alexanderwebber.com).
