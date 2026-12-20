@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.after-merge.md
-  version: 0.31.0
+  version: 0.32.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -34,5 +34,6 @@ checks are set in its `process/hooks.ts`.
      its work is abandoned or merged another way, and ask the owner if unsure.
 3. Record the outcome as a file in `decisions/` (merged, boxes, workflows green, live checks), and
    update *Next session* in `PROJECT_MEMORY.md` if the PR changed what's next. Those edits go in
-   the next PR.
+   the next PR. When none is due soon, the record alone is its own PR, which merges itself
+   (`/speckit-house-process-self-merge`) once its checks are green.
 4. Only then tell the owner it's live, with the *How to view it* URLs.

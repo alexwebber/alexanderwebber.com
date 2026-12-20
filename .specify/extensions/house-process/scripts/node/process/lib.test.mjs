@@ -5,6 +5,7 @@ import {
   addedLines,
   branchState,
   checkboxes,
+  checkProblems,
   choosePr,
   codeFiles,
   diffLockfiles,
@@ -22,6 +23,7 @@ import {
   parseWorktrees,
   playwrightCounts,
   readTerms,
+  recordProblems,
   repoFromRemote,
   rollup,
   suitesFor,
@@ -207,4 +209,79 @@ test('usage: each reply counted once, by model, with the first timestamp', () =>
   assert.equal(sum.cacheRead, 200);
   assert.equal(sum.byModel.opus.output, 50);
   assert.equal(logFolderName('C:\\Projects\\alexanderwebber.com-home'), 'C--Projects-alexanderwebber-com-home');
+});
+
+const recordPr = (over = {}) => ({
+  state: 'open',
+  draft: false,
+  base: { ref: 'main' },
+  head: { ref: 'chore/record', repo: { full_name: 'acme/site' } },
+  labels: [],
+  body: 'Records the after-merge.\n\n- [x] Its own small PR.',
+  ...over,
+});
+
+test('recordProblems passes a new decision and lessons added or removed', () => {
+  const files = [
+    { filename: 'decisions/2026-12-20-after-merge-9.md', status: 'added' },
+    { filename: 'upstream-candidates/2026-12-20-a-lesson.md', status: 'added' },
+    { filename: 'upstream-candidates/2026-12-01-harvested.md', status: 'removed' },
+  ];
+  assert.deepEqual(recordProblems(recordPr(), files, { repo: 'acme/site' }), []);
+});
+
+test('recordProblems keeps edits, rules, code and the project memory for the owner', () => {
+  const files = [
+    { filename: 'decisions/2026-12-01-old.md', status: 'modified' },
+    { filename: 'decisions/README.md', status: 'added' },
+    { filename: 'PROJECT_MEMORY.md', status: 'modified' },
+    { filename: 'src/page.ts', status: 'modified' },
+    { filename: 'decisions/sub/x.md', status: 'added' },
+    { filename: 'upstream-candidates/b.md', previous_filename: 'upstream-candidates/a.md', status: 'renamed' },
+  ];
+  const problems = recordProblems(recordPr(), files, { repo: 'acme/site' });
+  assert.equal(problems.length, 7);
+  assert.ok(problems.every((p) => p.endsWith("isn't a record")));
+});
+
+test('recordProblems refuses drafts, labels, unticked boxes, other bases, forks and empty PRs', () => {
+  const pr = recordPr({
+    draft: true,
+    base: { ref: 'next' },
+    head: { ref: 'x', repo: { full_name: 'someone/fork' } },
+    labels: [{ name: 'background' }],
+    body: '- [ ] Is this right?',
+  });
+  const problems = recordProblems(pr, [], { repo: 'acme/site' });
+  assert.deepEqual(problems, [
+    'it is a draft',
+    'its base is next, not main',
+    'its branch is in another repository',
+    'it is labelled background',
+    "1 unticked box(es): the owner's to answer",
+    'it changes no file',
+  ]);
+  assert.deepEqual(recordProblems(recordPr({ state: 'closed', merged_at: '2026-12-20' }), [{ filename: 'decisions/a.md', status: 'added' }]), ['it is merged already']);
+});
+
+test('recordProblems takes a project\'s own rules, still never a README', () => {
+  const paths = [{ match: (p) => p === 'PROJECT_MEMORY.md', statuses: ['modified'] }, { match: /^notes\//, statuses: ['added'] }];
+  const files = [
+    { filename: 'PROJECT_MEMORY.md', status: 'modified' },
+    { filename: 'notes/x.md', status: 'added' },
+    { filename: 'notes/README.md', status: 'added' },
+  ];
+  assert.deepEqual(recordProblems(recordPr(), files, { paths }), ['notes/README.md (added) isn\'t a record']);
+});
+
+test('checkProblems: every check green, and at least one', () => {
+  assert.deepEqual(checkProblems(rollup([{ id: 1, name: 'gate', status: 'completed', conclusion: 'success' }])), []);
+  assert.deepEqual(checkProblems(rollup()), ['no checks have run on its head']);
+  assert.deepEqual(
+    checkProblems(rollup([
+      { id: 1, name: 'gate', status: 'in_progress', conclusion: null },
+      { id: 2, name: 'terms', status: 'completed', conclusion: 'failure' },
+    ])),
+    ['gate: still in_progress', 'terms: failure'],
+  );
 });

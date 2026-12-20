@@ -12,7 +12,7 @@ read on demand (search for the topic at hand); this file keeps what's next and h
   003's launch is done: live checks (T087), guided review (T088), reader test skipped (T089). The
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
-  page type. House-process 0.31.0 (the module map and parallel build, 2026-12-20) and Spec Kit 1.5.1 (2026-12-17) are installed. Open: 003's standing follow-ups (T090–T092, below).
+  page type. House-process 0.32.0 (record PRs merge themselves, 2026-12-20) and Spec Kit 1.5.1 (2026-12-17) are installed. Open: 003's standing follow-ups (T090–T092, below).
 - **Spec 004, the interactive CV (2026-12-10):** all seven slices are merged and the real CV is live at
   `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
@@ -190,7 +190,10 @@ project-specific notes.
   the rest. A long run goes in the background and is checked once, not polled.
 - **Pull requests, not direct commits to `main`.** All changes go on a branch and are raised as
   a PR for the owner to review and merge. Coding agents don't push to `main` or merge their own
-  PRs unless explicitly asked. Anything the owner needs to confirm goes in the PR body as a
+  PRs unless explicitly asked, with one standing exception: a record PR (a new file in
+  `decisions/`, lessons added to or removed from `upstream-candidates/`) merges itself once every
+  check is green, through `/speckit-house-process-self-merge`, which refuses anything else.
+  Anything the owner needs to confirm goes in the PR body as a
   checkbox question. If the PR merges with any left unanswered, the next session asks them
   before building on them. Before telling the owner a PR is ready, and again after it merges,
   the agent checks that every check on it is green (`gh pr checks`), not just the required ones.

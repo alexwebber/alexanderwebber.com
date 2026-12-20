@@ -1,4 +1,5 @@
-// This project's settings for the house process scripts (session-start, pr-ready, after-merge), which
+// This project's settings for the house process scripts (session-start, pr-ready, after-merge,
+// self-merge), which
 // live in software-factory's house-process extension and are installed under
 // .specify/extensions/house-process/scripts/node/process/. Copied here by scaffold-memory; edit it
 // freely. Every key is optional: delete what doesn't apply. Node 22.18 or later runs this file as it
@@ -82,6 +83,15 @@ export default {
 	// and `check(url, specs, ctx)` to run the project's own checks instead of the default fetch
 	// (specs: { path, text? }[]; return { path, ok, got }[]).
 	// live: { url: 'https://example.com', paths: ['/'] },
+
+	// --- self-merge ----------------------------------------------------------------------------
+
+	// Record PRs merge themselves once their checks are green (self-merge.mjs): by default a new file
+	// in decisions/ and lessons added to or removed from upstream-candidates/. `paths` replaces those
+	// rules ({ match: RegExp or function of the path, statuses?: added | modified | removed | renamed });
+	// `refuseLabels` keeps PRs with those labels for the owner (default background, draft-slice);
+	// `method` is the merge method (default merge); `off: true` turns it off.
+	// selfMerge: { method: 'merge' },
 
 	// --- The project's own sections ------------------------------------------------------------
 
