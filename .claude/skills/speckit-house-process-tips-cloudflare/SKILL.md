@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-cloudflare.md
-  version: 0.30.0
+  version: 0.31.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -81,6 +81,22 @@ candidates* in the moment, and the lesson harvest adds it here.
   deployed address is a way in for anyone who finds it, so previews use the real sign-in
   provider. A preview calling the AI model on the production key escapes the production spend
   meter, so it uses a separate key (or workspace) with its own hard monthly limit.
+- **A preview per PR is a Worker *Preview*, not a version URL.** `wrangler preview` (Wrangler
+  4.135.0 or later) creates or updates a Preview named after the branch (`--name` overrides it), at
+  `<preview-name>-<worker>.<subdomain>.workers.dev`, or at `<preview-name>.app.example.com` on a
+  custom domain. Previews don't inherit production settings: their bindings go in the Wrangler
+  config's `previews` block, and their secrets come from `wrangler preview secret put`. D1, KV and R2
+  are shared with production if the block names the same database or bucket, so bind the preview's
+  own. A PR whose migration others' previews shouldn't see gets a database of its own. Durable
+  Objects get a fresh namespace per Preview. Routes, cron triggers and queue consumers stay
+  production-only, and a service binding always calls the deployed Worker. Previews are public by
+  default (Cloudflare Access protects them), and the least recently deployed is deleted past 100
+  per Worker on the free plan (500 on paid). By contrast, version URLs (`versions upload
+  --preview-alias`) run against production's resources, are workers.dev-only, and aren't made for a
+  Worker with a Durable Object. The preview's sign-in provider has to allow the preview's address
+  for its callbacks. The pages read didn't say whether a Worker with static assets gets Previews,
+  so try `wrangler preview` once before planning around it. (Cloudflare's *Previews* and *Version
+  URLs* pages, read 2026-12-20.)
 - **`_headers` rules apply only to responses served straight from static assets,** never to ones
   a Worker makes (`run_worker_first` paths), and take one splat per rule. Read Cloudflare's
   `_headers` docs that day before relying on them with a Worker (alexanderwebber.com).

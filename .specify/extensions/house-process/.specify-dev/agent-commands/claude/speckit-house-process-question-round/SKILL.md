@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.question-round.md
-  version: 0.30.0
+  version: 0.31.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -67,11 +67,26 @@ subagents build on them rather than asking again.
    CV's 60 bars.
 5. **Record the answers** straight away: one decisions-log entry per round, with the owner's words
    where they matter (quote them; briefs pass them on word for word), the option picked, whether
-   it was the recommendation, and the reason. Private answers go to the project's private notes,
-   with only a pointer in the public log. A "keep it for now" answer (a working name, a
-   placeholder, a strict default the owner may relax) also gets a backlog item or a dated trigger
-   saying what replaces it and the point by which it must be settled, before it blocks anything:
-   an owner kept a working name on that condition (family-admin).
+   it was the recommendation, the kind of question (step 7), and the reason. Private answers go
+   to the project's private notes, with only a pointer in the public log. A "keep it for now"
+   answer (a working name, a placeholder, a strict default the owner may relax) also gets a
+   backlog item or a dated trigger saying what replaces it and the point by which it must be
+   settled, before it blocks anything: an owner kept a working name on that condition
+   (family-admin).
 6. **Hand them on.** A subagent can't ask the owner, so its brief carries the answers
    (`speckit.house-process.implement-brief`). A preference the owner states for all work goes to
    *Upstream candidates*.
+7. **Tune the rounds.** Asking costs the owner's attention, which is scarcer than the agent's time:
+   one owner answered over 500 questions in a month and took the recommended option 83% of the
+   time (91% counting "yes, but"). So each answer is recorded with its kind, in a short list the
+   project keeps in its decisions log's header: for example *technical choice inside the agreed
+   stack*, *wording that is neither in the owner's voice nor public*, *routine ordering*, *scope*,
+   *how the work is cut*. At each lesson harvest, count each kind's answers. **A kind the owner
+   answered with the recommended option more than about 90% of the time, over at least ten
+   questions, becomes an assumption from then on:** taken on the recommendation and listed in the
+   PR, not asked. Record the change in the decisions log, and put it back to asking the moment the
+   owner reverses one.
+   Some kinds are always asked, however often the recommendation is taken: anything that spends
+   money, contacts anyone, speaks in the owner's voice, touches privacy or goes live, and the kinds
+   the owner names as where they steer (one owner named how an app is cut into modules, what is
+   built side by side and what is built for reuse: `speckit.house-process.module-map`).

@@ -12,7 +12,7 @@ read on demand (search for the topic at hand); this file keeps what's next and h
   003's launch is done: live checks (T087), guided review (T088), reader test skipped (T089). The
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
-  page type. House-process 0.30.0 (the house process scripts, 2026-12-18) and Spec Kit 1.5.1 (2026-12-17) are installed. Open: 003's standing follow-ups (T090–T092, below).
+  page type. House-process 0.31.0 (the module map and parallel build, 2026-12-20) and Spec Kit 1.5.1 (2026-12-17) are installed. Open: 003's standing follow-ups (T090–T092, below).
 - **Spec 004, the interactive CV (2026-12-10):** all seven slices are merged and the real CV is live at
   `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
@@ -236,8 +236,9 @@ project-specific notes.
 - **Research before choosing dependencies.** Verify a library/service is current and maintained
   rather than picking from memory, and record the comparison in `decisions/` (see the Garmin
   library decision in `DECISIONS.md`).
-- **Capture lessons in the moment; send them upstream later.** Add a one-line entry to
-  *Upstream candidates* below **immediately** — don't wait for a milestone — whenever the agent:
+- **Capture lessons in the moment; send them upstream later.** Add a file to
+  `upstream-candidates/` (see *Upstream candidates* below) **immediately** — don't wait for a
+  milestone — whenever the agent:
   works around a tool/environment problem; is corrected or told a preference by the owner; finds
   software-factory wrong or missing something; or hits a procedure that behaved unexpectedly.
   Capturing is cheap and needs no approval. Sending upstream happens via
@@ -264,43 +265,11 @@ project-specific notes.
 
 ## Upstream candidates
 
-Since the harvest of 2026-12-12 ([software-factory#31](https://github.com/alexwebber/software-factory/pull/31)),
-which took every entry up to then:
-
-- An unquoted all-digit value in YAML is a number, so a placeholder sha256 of zeros in a contract's example
-  failed its own schema as the integer 0 (spec 006, 14 Dec). Quote hashes in examples and fixtures.
-- Extracting markup into a child component drops the parent's scoped-style attribute from the moved
-  elements: Astro passes the parent's `data-astro-cid-*` to the child as a prop set to `true`, which a spread
-  renders as `="true"` on one element only (spec 006, 14 Dec). Put it back bare on each moved element, or
-  expect every page using it to change in a `dist/` diff.
-- A computed-style comparison of two builds served side by side differs run to run in widths and heights
-  when web fonts arrive at different moments; block the font files on both sides (`context.route`) so both lay
-  out with the fallback, and compare `@font-face` and preloads separately (spec 006, 14 Dec).
-- `commit-step.ps1` refuses a path with brackets (`tests/fixtures/home-preview/[state].astro`): git and
-  `Test-Path` read `[...]` as a glob. Pass the folder for now; the fix is `-LiteralPath` and git's
-  `:(literal)` pathspec in the script (spec 006, 16 Dec).
-- An `export const X = 'lit'` widens to `string` when spread into an array beside literal tuples
-  (`[...STATES, X]`), which `astro check` then refuses where a union is expected: declare it `as const`
-  (spec 006, 16 Dec).
-- A drill that asserts an exact warning list must pin every environment input the validator reads (here
-  the private-terms list: a made-up list set for the file, the real file pointed away), or it passes only
-  where that input happens to exist: three drills passed on the laptop, which has the list, and failed in
-  CI, which doesn't (spec 006, 16 Dec).
-- A go-live that waits on a value arriving through an export needs the export's shape checked for that field
-  before the build: the 17 Dec CV export carried the LinkedIn address in both PDFs but not as `page.linkedin`,
-  an optional field, so the import, the gate and every suite passed with the home page's LinkedIn button
-  absent (spec 006, 17 Dec).
-- A computed-style comparison must compare property by property: `getComputedStyle` lists custom properties
-  (`--x`) in stylesheet order, so joining its list into one string called every element changed when only the
-  CSS rules' order had moved; and pair elements without `style`, `link` and `script`, or one extra inline
-  style block shifts every pairing after it (spec 006, 17 Dec).
-- axe-core 4.14.1 reports `color-contrast` on a button under dark scheme plus forced colours from the authored
-  colour (1.33:1) while Chromium draws it yellow on black; check the drawn pixels before treating it as real
-  (spec 006, 17 Dec).
-- House-process 0.30.0's `scripts/node/process/lib.mjs` has no JSDoc, so a project's TypeScript test that
-  imports it reads `directCommits(commits, allowed = [], allow = () => false)`'s `allow` as taking no
-  argument, and `astro check` refuses the hooks' `mainCommits.allow` there (house-process 0.30.0 adoption,
-  18 Dec). Type the exported helpers with JSDoc (or ship a `lib.d.ts` beside `hooks.d.ts`).
+One file per lesson in [`upstream-candidates/`](upstream-candidates/), captured the moment it
+happens (see the working norm above): its `README.md` says how to write one. Nothing is appended
+here, so parallel PRs never conflict over the list. The harvest command reads the folder and
+deletes each lesson file once it is sent upstream or rejected. The last harvest was 2026-12-12
+([software-factory#31](https://github.com/alexwebber/software-factory/pull/31)).
 
 ## Open questions
 

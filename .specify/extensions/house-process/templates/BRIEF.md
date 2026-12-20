@@ -32,7 +32,9 @@ it's built.]
 ## Slices
 
 <!-- Each slice is something the owner can use for real, one PR (or one spec phase in the full
-     lane). The first is the smallest thing worth using. -->
+     lane). The first is the smallest thing worth using, built first as a draft on a branch for
+     the owner to review (PLAYBOOK, *Draft first*). Work that spans modules gets a module map
+     before its tasks (speckit.house-process.module-map). -->
 
 1. [The smallest slice the owner can use]
 2. [...]
@@ -50,6 +52,8 @@ depends on it.
 <!-- Filled as the work ships and read by the lesson harvest, which adds a line to
      software-factory's solutions/records/. Days are calendar days from *Briefed*. -->
 
+- **First reviewed draft:** [YYYY-MM-DD, what the owner reviewed for real (a preview, a screen,
+  real output) on a branch: N days]
 - **First live:** [YYYY-MM-DD, slice N, what the owner could use: N days]
 - **Done:** [YYYY-MM-DD, the last slice live: N days, or "open"]
 - **Reused as matched:** [yes, or what changed from the match and why]

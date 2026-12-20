@@ -20,8 +20,8 @@ the work happens in fresh subagent contexts.
 ## 1. One question round, up front
 
 1. **Plan the whole run first.** From the hand-off, the brief and the tasks, cut the work into
-   chunks: a task group of about 5 to 8 tasks, or one coherent change. Say the chunks in one short
-   list.
+   chunks: a task group of about 5 to 8 tasks, or one coherent change; with a module map, one
+   module (*Parallel build* below). Say the chunks in one short list.
 2. **Ask once** (`/speckit-house-process-question-round`): only the questions that would change
    the direction, plus what always stays with the owner: anything that spends money, contacts
    anyone, speaks in their voice, touches privacy or goes live. Everything else is taken on the
@@ -42,14 +42,41 @@ the work happens in fresh subagent contexts.
 - **A follow-up fix to a chunk** goes to the same subagent by `SendMessage`, not to a new one.
 - **Nothing is waited on.** CI and long suites run in the background and are checked once.
 
-## 3. Decisions on the way
+## 3. Parallel build
+
+When the work has a module map (`/speckit-house-process-module-map`), the chunks are its modules,
+and the modules of one wave are built at the same time.
+
+1. **The seams first.** One subagent builds the map's seams on the phase's branch
+   (`<feature>-<phase>`): the contracts and their fakes, the empty module folders, each shared
+   list turned into a glob, and one file per entry for anything the branches would all log. Its
+   checks go green, and its draft PR opens: **this is the one PR the owner reviews for the phase**,
+   with the preview deployed from it.
+2. **One agent per module, side by side.** For each module in the wave, a subagent in its own
+   worktree (the Agent tool's `isolation: "worktree"`) on a branch `<feature>-<phase>-<module>`
+   made from the seams branch, all started in the background at once. Its brief (from
+   `implement-brief`) adds: the paths it owns, and that it changes nothing outside them; the
+   contract it implements and the fakes it builds against; that a change a contract needs comes
+   back as a request in its report, never as an edit; and that its decisions go in as files in
+   `decisions/`, not in a shared log. At most four at once on a laptop. Once cloud runs can build
+   (`CLOUD.md`'s order, items 2 to 4), each module can be a cloud session instead.
+3. **An integration agent.** When a wave is in, one subagent merges each module branch into the
+   seams branch in turn, wires the real modules where the fakes stood, applies any contract change
+   the modules asked for (and sends it to the modules it affects, by `SendMessage`), and runs the
+   whole suite. A module that breaks its contract goes back to its own agent, not to the
+   integrator. Then the next wave starts from the updated seams branch.
+4. **Afterwards:** the module branches and worktrees are deleted once `git cherry` shows nothing
+   of theirs left off the phase's branch. The PR lists each module's agent, its token cost and its
+   assumptions. Only the orchestrator writes the hand-off.
+
+## 4. Decisions on the way
 
 Each choice the orchestrator or a subagent makes that the owner might have made differently goes
 on a running list: the choice, the option taken, and why. The list goes in the PR body under
 *Assumptions*. A choice the owner may want to reverse before merging also becomes a box, with the
 recommended answer in its text.
 
-## 4. Context
+## 5. Context
 
 After each chunk the orchestrator runs
 `node .specify/extensions/house-process/scripts/node/context-size.mjs`. At `HANDOFF DUE` it
@@ -57,7 +84,7 @@ finishes the chunk in hand to a commit or a PR, starts no new one, writes the ha
 chunks left (`/speckit-house-process-handoff`), and ends the run: nobody is there to start a fresh
 session, and the next one picks up from the hand-off. Only compaction stops a chunk half done.
 
-## 5. When it ends
+## 6. When it ends
 
 - **Every chunk is on a pushed branch**, and the work is raised as PRs: draft until every check is
   green, each with its *Assumptions* and boxes.
