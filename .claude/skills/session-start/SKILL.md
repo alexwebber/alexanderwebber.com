@@ -17,8 +17,8 @@ The site's own flags, beside the house ones:
   `ingest-failing` issue: as red as a failed workflow on `main`. Open the run
   (`gh run view <id> --log-failed`) and fix it first.
 - **Live freshness** (over 6 h): check the latest Refresh run's fetch step.
-- **Peers and overrides**: the TypeScript hold stays while `@astrojs/check`'s peer range refuses 7.x;
-  the `fflate` override goes once the latest satori pins a fixed one.
+- **Peers and overrides**: the TypeScript hold stays while `@astrojs/check`'s peer range refuses 7.x
+  and `@astrojs/ts-content-mapper` is still experimental.
 
 A hold, a settled PR (unticked boxes answered elsewhere) or an allowed commit is added or removed in
 `process/hooks.ts` (`holds`, `settled`, `mainCommits`), with the decision in `decisions/`.

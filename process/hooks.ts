@@ -26,7 +26,7 @@ export default {
 
 	coreNpm: ['astro', '@astrojs/check', 'wrangler', 'satori', 'maplibre-gl', 'typescript'],
 	holds: {
-		typescript: 'deliberate pin: astro check refuses TypeScript 7.0; revisit when 7.1 is stable (DECISIONS.md 2026-11-29)',
+		typescript: 'deliberate pin: astro check refuses TypeScript 7.x (tested 7.1.2 on 2026-12-20); @astrojs/ts-content-mapper (0.2.1) is still experimental (decisions/2026-12-20-core-versions.md)',
 	},
 	settled: {
 		101: 'photos box answered in a comment, 2026-11-01',
@@ -149,9 +149,6 @@ export default {
 				run: async () => {
 					const check = await npmLatest('@astrojs/check');
 					console.log(`  @astrojs/check ${check.version}'s TypeScript peer range: ${check.peerDependencies?.typescript ?? '(none)'}`);
-					// The npm override stays until satori ships a fixed fflate.
-					const satori = await npmLatest('satori');
-					console.log(`  Override fflate 0.7.5: latest satori pins fflate ${satori.dependencies?.fflate ?? '(none)'}`);
 				},
 			},
 		],
