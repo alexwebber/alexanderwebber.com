@@ -39,3 +39,8 @@ race_predictions:
     10k: "39:57"
     half: "1:28:01"
     marathon: "3:10:29"
+  - as_of: 2026-12-20
+    5k: "18:54"
+    10k: "39:45"
+    half: "1:27:26"
+    marathon: "3:08:45"
