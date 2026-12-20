@@ -3,8 +3,8 @@ schema_version: "1.0"
 extension:
   id: house-process
   name: "House Process Scaffolding"
-  version: "0.31.0"
-  description: "Scaffolds PROJECT_MEMORY.md, BACKLOG.md and CLAUDE.md house-style process files; runs the process scripts (session start, PR ready, after a merge) on a laptop or in a cloud session; matches each new brief to the solutions catalogue; offers to harvest lessons, solutions and records upstream at milestones; briefs subagents, writes handoffs, orchestrates long runs the owner leaves alone (building modules side by side from a module map), runs guided reviews, question rounds and graduation reviews, and upgrades Spec Kit; and ships the agent tips as topic skills"
+  version: "0.32.0"
+  description: "Scaffolds PROJECT_MEMORY.md, BACKLOG.md and CLAUDE.md house-style process files; runs the process scripts (session start, PR ready, after a merge, a record PR merging itself) on a laptop or in a cloud session; matches each new brief to the solutions catalogue; offers to harvest lessons, solutions and records upstream at milestones; briefs subagents, writes handoffs, orchestrates long runs the owner leaves alone (building modules side by side from a module map), runs guided reviews, question rounds and graduation reviews, and upgrades Spec Kit; and ships the agent tips as topic skills"
   author: "Alex Webber"
   repository: "https://github.com/alexwebber/software-factory"
   license: "Proprietary"
@@ -62,6 +62,9 @@ provides:
     - name: speckit.house-process.after-merge
       file: commands/speckit.house-process.after-merge.md
       description: "After one of the project's PRs merges: check its boxes and its checks, follow the workflows run for the merge commit on main to the end (the Gate, and a deploy after it), check the live pages, run the project's own sections, and tidy the merged local branches. Use whenever a PR is found merged, before pointing the owner at anything live."
+    - name: speckit.house-process.self-merge
+      file: commands/speckit.house-process.self-merge.md
+      description: "Merge a record PR without the owner's click: one that only adds a decision file or adds or removes lessons in upstream-candidates/, once all its checks are green, labelled self-merged. Refuses anything else, which waits for the owner. Use when the session raised such a PR (an after-merge record, a lesson, a harvest's removals), instead of leaving it in the owner's queue."
     - name: speckit.house-process.tips-astro
       file: commands/speckit.house-process.tips-astro.md
       description: "Agent tips for Astro: stripped inline whitespace, failed builds emptying or partly rewriting dist/, import.meta.glob outside Vite, astro preview under a coding agent, Node floors in patch releases, date-driven page tests, client scripts, scoped-style bloat, building a site copy, chunk renames and CSS chunking changes in dist/ diffs, Astro.slots.has, script is:inline, building main beside a branch, and the Fonts API copying fonts on every build. Read before changing Astro pages, components, config or builds."

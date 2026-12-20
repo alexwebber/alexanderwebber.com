@@ -531,3 +531,56 @@ export function suitesFor(suites = [], files) {
 export function codeFiles(files) {
   return files.filter((f) => /\.(ts|tsx|js|jsx|mjs|cjs|svelte|astro|vue|json|sql)$/.test(f) && !/^\.(specify|claude|github)\//.test(f));
 }
+
+// --- Record PRs that merge themselves (self-merge.mjs) -------------------------------------------
+
+/**
+ * The files a record PR may change by default: a new decision (no session edits another's), and a
+ * lesson added to or removed from `upstream-candidates/` (the harvest removes them). The folders'
+ * README.md files are rules. A project widens or narrows this with hooks `selfMerge.paths`.
+ */
+export const RECORD_PATHS = [
+  { match: /^decisions\/[^/]+\.md$/, statuses: ['added'] },
+  { match: /^upstream-candidates\/[^/]+\.md$/, statuses: ['added', 'removed'] },
+];
+const RULE_FILES = /(^|\/)README\.md$/;
+
+/** The label every self-merged PR gets, so session-start and the owner's reviews can find them. */
+export const SELF_MERGED_LABEL = 'self-merged';
+
+/** Labels that keep a PR for the owner: a background run's (its acceptance is the start gate's streak), a draft slice. */
+export const REFUSED_LABELS = ['background', 'draft-slice'];
+
+/**
+ * Why a PR isn't a record PR the agent may merge itself: [] when it is. `pr` is GitHub's pull request,
+ * `files` its files (`filename`, `status`, `previous_filename`). A renamed file needs both its names
+ * allowed with the status `renamed`. Unticked boxes are questions for the owner, so they keep it too.
+ */
+export function recordProblems(pr, files, { repo, paths = RECORD_PATHS, refuseLabels = REFUSED_LABELS } = {}) {
+  const problems = [];
+  if (pr.state !== 'open') problems.push(`it is ${pr.merged_at ? 'merged' : pr.state} already`);
+  if (pr.draft) problems.push('it is a draft');
+  if (pr.base?.ref !== 'main') problems.push(`its base is ${pr.base?.ref}, not main`);
+  if (repo && pr.head?.repo?.full_name !== repo) problems.push('its branch is in another repository');
+  for (const label of refuseLabels) {
+    if ((pr.labels ?? []).some((l) => l.name === label)) problems.push(`it is labelled ${label}`);
+  }
+  const { unticked } = checkboxes(pr.body);
+  if (unticked.length > 0) problems.push(`${unticked.length} unticked box(es): the owner's to answer`);
+
+  const allowed = (path, status) =>
+    !RULE_FILES.test(path) && paths.some((rule) => matchesWhen(rule.match, path) && (rule.statuses ?? ['added', 'modified', 'removed']).includes(status));
+  for (const f of files) {
+    for (const path of f.previous_filename ? [f.previous_filename, f.filename] : [f.filename]) {
+      if (!allowed(path, f.status)) problems.push(`${path} (${f.status}) isn't a record`);
+    }
+  }
+  if (files.length === 0) problems.push('it changes no file');
+  return problems;
+}
+
+/** What keeps a record PR's checks from counting as green: [] when every one passed. No checks at all isn't green. */
+export function checkProblems({ checks, pending, bad }) {
+  if (checks.length === 0) return ['no checks have run on its head'];
+  return [...pending.map((c) => `${c.name}: still ${c.detail}`), ...bad.map((c) => `${c.name}: ${c.detail}`)];
+}

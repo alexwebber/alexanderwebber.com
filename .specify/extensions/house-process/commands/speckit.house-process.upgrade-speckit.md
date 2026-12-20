@@ -19,11 +19,13 @@ A new Spec Kit release is an important update (`scripts/check-versions.ps1`), so
 3. **Upgrade the CLI** for a Spec Kit release (skip for a house-bundle-only reinstall):
    `uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@vX.Y.Z`.
 4. **Run the script in a worktree of its own**, made from `origin/main`
-   (`git worktree add ../<project>-upgrade origin/main`), so streams working side by side in the
+   (`git worktree add -b chore-speckit-<version> ../<project>-upgrade origin/main`: without `-b` the
+   worktree is detached), so streams working side by side in the
    shared checkout aren't switched under them. A project with one stream can use its clean,
    fast-forwarded `main` instead. Run `C:\Projects\software-factory\scripts\upgrade-speckit.ps1`
    there; running it twice is harmless (family-admin). It makes its own
-   `chore-speckit-<version>` branch off `origin/main`; a branch made by hand first is left empty.
+   `chore-speckit-<version>` branch off `origin/main` (from `main`, or on a detached worktree); a
+   branch made by hand first is left empty.
    It backs up, re-inits, reinstalls extensions then presets then the playbook's extensions,
    restores the backups and compares `extensions.yml` as parsed YAML.
 5. **Review the diff** with `git diff --ignore-cr-at-eol --stat` (on a `core.autocrlf` checkout

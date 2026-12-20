@@ -61,7 +61,9 @@ Update this as decisions get made — treat it as the source of truth alongside
   polled.
 - **Pull requests, not direct commits to `main`.** All changes go on a branch and are raised as
   a PR for the owner to review and merge. Coding agents don't push to `main` or merge their own
-  PRs unless explicitly asked. Anything the owner needs to confirm goes in the PR body as a
+  PRs unless explicitly asked, with one standing exception: a record PR (a new file in
+  `decisions/`, lessons added to or removed from `upstream-candidates/`) merges itself once every
+  check is green, through `/speckit-house-process-self-merge`, which refuses anything else. Anything the owner needs to confirm goes in the PR body as a
   checkbox question. If the PR merges with any left unanswered, the next session asks them
   before building on them. Before telling the owner a PR is ready, and again after it merges,
   the agent checks that every check on it is green (`gh pr checks`), not just the required ones.

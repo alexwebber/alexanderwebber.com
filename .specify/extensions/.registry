@@ -17,12 +17,12 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-20T20:57:45.987695+00:00"
+      "installed_at": "2026-12-20T21:30:54.726357+00:00"
     },
     "house-process": {
-      "version": "0.31.0",
+      "version": "0.32.0",
       "source": "local",
-      "manifest_hash": "sha256:05193a9c82ea780e912657cdec54c4cef8bf2fa7f7292397e6b69520593ef9be",
+      "manifest_hash": "sha256:a93662c492943cd62fd80c8eaba79c6b1d589181c8a257eacb71cd4205b2eae1",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -43,6 +43,7 @@
           "speckit.house-process.session-start",
           "speckit.house-process.pr-ready",
           "speckit.house-process.after-merge",
+          "speckit.house-process.self-merge",
           "speckit.house-process.tips-astro",
           "speckit.house-process.tips-background-agents",
           "speckit.house-process.tips-cloudflare",
@@ -66,7 +67,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-20T20:57:53.203321+00:00"
+      "installed_at": "2026-12-20T21:30:58.387585+00:00"
     }
   }
 }

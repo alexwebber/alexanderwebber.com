@@ -5,8 +5,8 @@
 //   node .specify/extensions/house-process/scripts/node/process/session-start.mjs
 //
 // Sections: git; main's commits (each a merged PR); main's workflows; worktrees (merged ones, new ones,
-// folders gone); open issues; security alerts; pull requests (open, and recently merged with unticked
-// boxes); versions (the project's core packages, and software-factory's check-versions); dated
+// folders gone); open issues; security alerts; pull requests (open, those the agent merged itself in the
+// last week, and recently merged with unticked boxes); versions (the project's core packages, and software-factory's check-versions); dated
 // triggers (process/triggers.yaml); skill candidates (process/skill-candidates.yaml); and the
 // project's own sections from its hooks. A section that can't run says UNAVAILABLE and the rest carry
 // on; lines needing action start with "!". Exits 0: the report is for reading, not a gate.
@@ -31,6 +31,7 @@ import {
   parseWorktrees,
   readYaml,
   run,
+  SELF_MERGED_LABEL,
   todayIn,
   withExtras,
 } from './lib.mjs';
@@ -186,6 +187,10 @@ const builtIns = [
       if (open.length === 0) console.log('  No open PRs.');
       const since = Date.now() - RECENT_MERGE_DAYS * 86_400_000;
       const merged = ghApi(`repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=50`).filter((p) => p.merged_at && Date.parse(p.merged_at) >= since);
+      // Rung 1 of the autonomy ladder: the owner sees what the agent merged itself in the reviews they already do.
+      for (const pr of merged.filter((p) => p.labels.some((l) => l.name === SELF_MERGED_LABEL))) {
+        console.log(`  Self-merged: #${pr.number} ${pr.title} (${pr.merged_at.slice(0, 10)})`);
+      }
       for (const pr of merged) {
         const { unticked } = checkboxes(pr.body);
         if (unticked.length === 0) continue;

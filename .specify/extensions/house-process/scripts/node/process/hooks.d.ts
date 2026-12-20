@@ -88,6 +88,15 @@ export interface Hooks {
     hideUrl?: boolean;
     check?(url: string, specs: { path: string; text?: string }[], ctx: Context): Promise<{ path: string; ok: boolean; got: string }[]>;
   };
+  selfMerge?: {
+    /** Turns self-merge off for a project whose norms don't allow it yet. */
+    off?: boolean;
+    /** The record rules, replacing the default (a new decision; lessons added or removed). README.md files never count. */
+    paths?: { match: RegExp | ((path: string) => boolean); statuses?: ('added' | 'modified' | 'removed' | 'renamed')[] }[];
+    /** Labels that keep a PR for the owner. Default: background, draft-slice. */
+    refuseLabels?: string[];
+    method?: 'merge' | 'squash' | 'rebase';
+  };
   sections?: {
     'session-start'?: Section<Context>[];
     'pr-ready'?: Section<PrContext>[];

@@ -17,3 +17,5 @@ What is the site's own:
 - A failed deploy after a green Gate (Cloudflare's upload error 10013, say) heals with the next
   deploy, which the next Refresh makes: say so, and check that it deployed.
 - The outcome goes in a file in `decisions/` (its `README.md` says how), carried by the next PR.
+  When none is due soon, the record alone is its own PR, which merges itself
+  (`/speckit-house-process-self-merge`) once its checks are green.
