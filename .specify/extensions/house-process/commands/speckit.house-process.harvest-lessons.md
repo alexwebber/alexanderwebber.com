@@ -79,6 +79,11 @@ still says what the project now does.
      (someone else uses it, money flows through it, another project depends on it): one that has
      happened means proposing graduation to the full lane, which starts with a full constitution
      round (PLAYBOOK, *The light lane*).
+   - **The question rounds.** Count the decisions log's answers since the rounds were last tuned,
+     by kind: a kind answered with the recommended option more than about 90% of the time, over at
+     least ten questions, is proposed as an assumption from now on, and a kind the owner reversed
+     goes back to asking (`speckit.house-process.question-round`, step 7). The kinds that always
+     stay questions are never proposed.
 
    A private project's entries and records are generic: no project, data, people or paths, only
    the kind of work and the catalogue's ids.
@@ -112,7 +117,8 @@ still says what the project now does.
      versions per its README if templates/extension/preset change), and raise a **pull
      request** — never commit to `main`. Solutions and records go in the same PR. When it adds a
      record, its body shows every record in `solutions/records/` as a table, oldest first
-     (briefed, kind, lane, days to first live, reuse at each level), so the owner sees the trend.
+     (briefed, kind, lane, days to first reviewed draft and to first live, laptop sessions, usage,
+     reuse at each level), so the owner sees the trend.
    - Constitution amendments and graduation: run `/speckit-constitution` with the wording the
      owner picked, in this project's own PR.
    - Global `~/.claude/CLAUDE.md`: show the exact lines and add them only with the owner's

@@ -58,6 +58,17 @@ hooks:
     prompt: Commit outstanding changes before task generation?
     description: Auto-commit before task generation
     condition: null
+  - extension: house-process
+    command: speckit.house-process.module-map
+    enabled: true
+    optional: true
+    priority: 10
+    prompt: Draw the module map (modules, owned paths, contracts, parallel waves,
+      reuse) before the tasks?
+    description: Offer the module map before tasks are generated, unless the feature
+      already has its modules.md or the work is one module; it runs in the main conversation,
+      since its question round needs the owner
+    condition: null
   before_implement:
   - extension: git
     command: speckit.git.commit

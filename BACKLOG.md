@@ -109,3 +109,10 @@ as a file in `decisions/` and remove the item from here.
   :4322" and swallowed the real message ("Another astro preview server is already running"), since
   it starts the child with `stdio: 'ignore'`. Print the child's output when it doesn't start, or pass
   `--force`. Deferred: `astro preview stop` works around it, and it's the maintenance stream's work.
+- **A preview per PR, as a Workers Preview** (house-process 0.31.0, 2026-12-20). PRs that change what
+  visitors see are reviewed today from screenshots and, after the merge, on the live site.
+  0.31.0's tips-cloudflare makes a per-PR preview a Worker *Preview* (`wrangler preview`, a public
+  address named after the branch), and family-admin pilots it in Phase 4. Cloudflare's pages didn't say
+  whether a Worker with static assets gets Previews, so try `wrangler preview` once before planning on it.
+  The R2 bucket would need a preview binding of its own. Deferred: nothing in flight needs it; weigh it
+  at the site's next spec, with what family-admin's pilot found.

@@ -17,12 +17,12 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-18T10:36:04.139493+00:00"
+      "installed_at": "2026-12-20T20:57:45.987695+00:00"
     },
     "house-process": {
-      "version": "0.30.0",
+      "version": "0.31.0",
       "source": "local",
-      "manifest_hash": "sha256:0a4050a85c8ca03a21b1577a319aa20ef2241406f9cebeb52b55362feb07c468",
+      "manifest_hash": "sha256:05193a9c82ea780e912657cdec54c4cef8bf2fa7f7292397e6b69520593ef9be",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -34,6 +34,7 @@
           "speckit.house-process.implement-brief",
           "speckit.house-process.handoff",
           "speckit.house-process.long-run",
+          "speckit.house-process.module-map",
           "speckit.house-process.guided-review",
           "speckit.house-process.graduation-review",
           "speckit.house-process.question-round",
@@ -65,7 +66,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-18T10:36:06.803211+00:00"
+      "installed_at": "2026-12-20T20:57:53.203321+00:00"
     }
   }
 }

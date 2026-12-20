@@ -3,8 +3,8 @@ schema_version: "1.0"
 extension:
   id: house-process
   name: "House Process Scaffolding"
-  version: "0.30.0"
-  description: "Scaffolds PROJECT_MEMORY.md, BACKLOG.md and CLAUDE.md house-style process files; runs the process scripts (session start, PR ready, after a merge) on a laptop or in a cloud session; matches each new brief to the solutions catalogue; offers to harvest lessons, solutions and records upstream at milestones; briefs subagents, writes handoffs, orchestrates long runs the owner leaves alone, runs guided reviews, question rounds and graduation reviews, and upgrades Spec Kit; and ships the agent tips as topic skills"
+  version: "0.31.0"
+  description: "Scaffolds PROJECT_MEMORY.md, BACKLOG.md and CLAUDE.md house-style process files; runs the process scripts (session start, PR ready, after a merge) on a laptop or in a cloud session; matches each new brief to the solutions catalogue; offers to harvest lessons, solutions and records upstream at milestones; briefs subagents, writes handoffs, orchestrates long runs the owner leaves alone (building modules side by side from a module map), runs guided reviews, question rounds and graduation reviews, and upgrades Spec Kit; and ships the agent tips as topic skills"
   author: "Alex Webber"
   repository: "https://github.com/alexwebber/software-factory"
   license: "Proprietary"
@@ -34,7 +34,10 @@ provides:
       description: "Close a phase or session: update the Next session block in PROJECT_MEMORY.md, log decisions and token costs, fix the skills that fell short, update the skill-candidates list, capture lessons, then tell the owner it's a good point for a new session. Use when a phase's PR is raised or merged, after context was compacted, when the conversation has drifted across concerns, or when context-size.mjs prints HANDOFF DUE (about 200k tokens, once the step in hand is committed or raised)."
     - name: speckit.house-process.long-run
       file: commands/speckit.house-process.long-run.md
-      description: "Run a session the owner leaves alone for hours: one question round up front, then no stops; the main session stays small as an orchestrator and gives each chunk of work to a fresh subagent with a brief; every choice made on the way goes in the PR as an assumption. Use when the owner says they're leaving a session to run (a long run, 'I'll be away', 'do it all without stopping'), or starts one in this mode."
+      description: "Run a session the owner leaves alone for hours: one question round up front, then no stops; the main session stays small as an orchestrator and gives each chunk of work to a fresh subagent with a brief; every choice made on the way goes in the PR as an assumption. Use when the owner says they're leaving a session to run (a long run, 'I'll be away', 'do it all without stopping'), or starts one in this mode; its Parallel build runs a module map's modules side by side (a seams PR, one agent per module in its own worktree, an integration agent, one PR per phase)."
+    - name: speckit.house-process.module-map
+      file: commands/speckit.house-process.module-map.md
+      description: "Draw the module map between the plan and the tasks: the modules, the paths each owns, typed contracts with a fake for each, what can be built side by side and what is built for reuse; put the cut, the waves and the reuse to the owner in one question round; write modules.md and hand it to /speckit-tasks so the tasks come grouped by module with the seams first. Use after a plan, or a light-lane brief's draft review, whenever the work spans more than one module."
     - name: speckit.house-process.guided-review
       file: commands/speckit.house-process.guided-review.md
       description: "Guide the owner through what a phase put live, page by page on a phone and then a desktop, with a question round on what they saw, and record the outcome. Use at the start of the session after a phase that changed visible pages has merged and deployed, or whenever the owner asks to review the live site."
@@ -67,7 +70,7 @@ provides:
       description: "Agent tips for background agents (scheduled or event-fired cloud runs nobody is present for): what a cloud session loads, the owner's rights a run holds, the procedure read from main, a log line per run, notifications of the owner's own activity, markers on process comments, standing jobs, the lesson harvest through a pick issue, claims, webhook triggers, --bare and OAuth, claude-code-action's token, Linux tool sets, and drift checks that check only what drifts; and the trigger-context message, bursts racing a shared cap, timing rules in scripts, reading a task's stored config, one-off cloud runs. Read before designing, changing or reviewing a scheduled or background agent."
     - name: speckit.house-process.tips-cloudflare
       file: commands/speckit.house-process.tips-cloudflare.md
-      description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, least-privilege CI deploy tokens, D1 batches in place of transactions, D1 guard rows, remote D1 under wrangler dev, native Temporal, a Worker's frozen clock, wrangler login from an agent, preview deployments' sign-in and AI key, _headers not applying to a Worker's responses, the Vitest plugin's new name and D1 per test file, and composite foreign keys per tenant. Read before DNS, Workers, R2 or Cloudflare token work."
+      description: "Agent tips for Cloudflare: moving nameservers, Worker custom domains and token permissions, workers.dev certificates, 404 pages with static assets, Worker entry exports, Real User Monitoring, least-privilege CI deploy tokens, D1 batches in place of transactions, D1 guard rows, remote D1 under wrangler dev, native Temporal, a Worker's frozen clock, wrangler login from an agent, preview deployments' sign-in and AI key, a preview per PR (Workers Previews and their own bindings), _headers not applying to a Worker's responses, the Vitest plugin's new name and D1 per test file, and composite foreign keys per tenant. Read before DNS, Workers, R2 or Cloudflare token work."
     - name: speckit.house-process.tips-data-analysis
       file: commands/speckit.house-process.tips-data-analysis.md
       description: "Agent tips for analysing measurements and the owner's data: step changes from a recalibrated source, plotting a series' shape before summarising it, trend versus level and model ensembles, verifying a fix against what the owner sees, and scanning the whole history. Read before analysing a data series, writing a data correction, or answering the owner's question about their data."
@@ -131,6 +134,11 @@ hooks:
     optional: true
     prompt: "Match this brief to software-factory's solutions catalogue before specifying?"
     description: "Offer the match step (reuse at each level, and the lane) before a spec is written, unless the brief in briefs/ already has its match"
+  before_tasks:
+    command: speckit.house-process.module-map
+    optional: true
+    prompt: "Draw the module map (modules, owned paths, contracts, parallel waves, reuse) before the tasks?"
+    description: "Offer the module map before tasks are generated, unless the feature already has its modules.md or the work is one module; it runs in the main conversation, since its question round needs the owner"
   after_plan:
     command: speckit.house-process.harvest-lessons
     optional: true
