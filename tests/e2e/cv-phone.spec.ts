@@ -17,13 +17,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loadCv, type ChangeView, type CvView } from '../../src/sections/cv/data/cv.ts';
 import { PREVIEW_STATES, previewStore } from '../fixtures/cv-preview/store.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const WIDTHS = [320, 375, 768] as const;
 const typical = loadCv(previewStore('typical'))!;
-
-test.beforeEach(({}, testInfo) => {
-  test.skip(testInfo.project.name !== 'mobile-360', 'the drill at phone widths; the landscape form from 1024 px is slice 3');
-});
 
 async function open(page: Page, state: string, hash = '') {
   // From a blank page each time: a new #hash on the same page is a same-document navigation, which has no response.
@@ -70,7 +67,7 @@ for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 780 });
     });
 
-    test('US1.1: the first screen shows the name, the headline and the start of the pitch', async ({ page }) => {
+    test('US1.1: the first screen shows the name, the headline and the start of the pitch', PHONE_ONLY, async ({ page }) => {
       await open(page, 'typical');
       const height = page.viewportSize()!.height;
       for (const el of [page.getByRole('heading', { level: 1, name: typical.page.name, exact: true }), page.getByText(typical.page.headline, { exact: true }), page.locator(`[data-cv-item="block:${typical.pitch.id}"] p`).first()]) {
@@ -79,14 +76,14 @@ for (const width of WIDTHS) {
       }
     });
 
-    test('the overview shows every theme, then roles, threads and where next', async ({ page }) => {
+    test('the overview shows every theme, then roles, threads and where next', PHONE_ONLY, async ({ page }) => {
       await open(page, 'typical');
       const names = await level(page).locator('.cv-tile-name').allTextContents();
       expect(names).toEqual([...typical.timeline.themes.map((t) => t.theme.name), 'Roles', 'Threads', 'Where next']);
       await expect(crumbs(page)).toBeHidden();
     });
 
-    test('SC-007: any card in two taps; the trail names where you are; back, browser back and Escape each go up one level', async ({ page }) => {
+    test('SC-007: any card in two taps; the trail names where you are; back, browser back and Escape each go up one level', PHONE_ONLY, async ({ page }) => {
       const theme = richTheme(typical);
       const change = theme.changes[1]!;
       await open(page, 'typical');
@@ -133,7 +130,7 @@ for (const width of WIDTHS) {
       await expect(page).toHaveURL(/\/cv-preview\/typical\//);
     });
 
-    test('previous and next walk the list and stop at the ends', async ({ page }) => {
+    test('previous and next walk the list and stop at the ends', PHONE_ONLY, async ({ page }) => {
       const theme = richTheme(typical);
       const [first, second] = theme.changes as [ChangeView, ChangeView];
       const last = theme.changes.at(-1)!;
@@ -152,7 +149,7 @@ for (const width of WIDTHS) {
       await expect(level(page).locator('h3').first()).toHaveText(theme.theme.name);
     });
 
-    test('"Follow this thread" opens the change in its thread, which then walks the thread', async ({ page }) => {
+    test('"Follow this thread" opens the change in its thread, which then walks the thread', PHONE_ONLY, async ({ page }) => {
       const thread = typical.timeline.threads.find((t) => t.changes.length >= 3) ?? typical.timeline.threads[0]!;
       const [first, second] = thread.changes as [ChangeView, ChangeView];
       await open(page, 'typical', `#change-${first.id}`);
@@ -171,7 +168,7 @@ for (const width of WIDTHS) {
       await expect(level(page).locator(`a.cv-row[href="#change-${second.id}-in-${thread.thread.id}"]`)).toBeFocused();
     });
 
-    test("a value change's panel reaches its value story, focus on the story", async ({ page }) => {
+    test("a value change's panel reaches its value story, focus on the story", PHONE_ONLY, async ({ page }) => {
       const change = typical.timeline.changes.find((c) => c.story)!;
       await open(page, 'typical', `#change-${change.id}`);
       await level(page).getByRole('link', { name: `Read the value story: ${change.story!.title}`, exact: true }).click();
@@ -182,7 +179,7 @@ for (const width of WIDTHS) {
       await expect(page.locator(`#change-${change.id}`)).toBeVisible();
     });
 
-    test('a shared #change link opens its card; back and Escape go to its theme list without leaving the page', async ({ page }) => {
+    test('a shared #change link opens its card; back and Escape go to its theme list without leaving the page', PHONE_ONLY, async ({ page }) => {
       const change = richTheme(typical).changes[2]!;
       for (const leave of ['back', 'escape'] as const) {
         await page.goto('about:blank');
@@ -200,7 +197,7 @@ for (const width of WIDTHS) {
       }
     });
 
-    test('an unknown timeline address shows the overview; other addresses change nothing', async ({ page }) => {
+    test('an unknown timeline address shows the overview; other addresses change nothing', PHONE_ONLY, async ({ page }) => {
       await open(page, 'typical', '#change-no-such-change');
       await expect(level(page)).toHaveClass(/cv-overview/);
       await open(page, 'typical', '#main');
@@ -209,7 +206,7 @@ for (const width of WIDTHS) {
   });
 }
 
-test('tiles sit in two columns from 768 to 1023 px and one at 375, the axis labels apart', async ({ page }) => {
+test('tiles sit in two columns from 768 to 1023 px and one at 375, the axis labels apart', PHONE_ONLY, async ({ page }) => {
   // From 1024 px the landscape form shows instead (tests/e2e/cv-landscape.spec.ts).
   for (const [width, columns] of [[768, 2], [1023, 2], [375, 1]] as const) {
     await page.setViewportSize({ width, height: 900 });
@@ -222,7 +219,7 @@ test('tiles sit in two columns from 768 to 1023 px and one at 375, the axis labe
 });
 
 for (const state of PREVIEW_STATES) {
-  test(`${state}: no sideways scroll and no two boxes overlapping at 320 px, at every level`, async ({ page }) => {
+  test(`${state}: no sideways scroll and no two boxes overlapping at 320 px, at every level`, PHONE_ONLY, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 780 });
     const cv = loadCv(previewStore(state))!;
     const { timeline: t } = cv;

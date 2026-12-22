@@ -2,7 +2,7 @@
 // sound heading outline, progress bars exposed as named meters, and a keyboard path from the skip
 // link through every link with a visible focus ring.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, outline, schemeTag } from '../helpers/a11y.ts';
 
 const PATH = '/running/goals/';
 
@@ -12,8 +12,7 @@ async function open(page: Page) {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`passes axe in ${colorScheme} mode`, async ({ page }) => {
-    sweepOnlyInDark(colorScheme);
+  test(`passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await open(page);
     expect(await axe(page)).toEqual([]);

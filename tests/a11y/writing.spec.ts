@@ -8,7 +8,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { loadWriting } from '../../src/sections/writing/data/writing.ts';
 import { briefPath, listPath, strandPath } from '../../src/sections/writing/paths.ts';
 import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from '../fixtures/writing-preview/store.ts';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, outline, schemeTag } from '../helpers/a11y.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 /** Every page of a state: the list, the intro and each brief. */
 function pages(state: PreviewState): string[] {
@@ -23,8 +24,7 @@ async function open(page: Page, path: string) {
 
 for (const state of PREVIEW_STATES) {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`${state}: every page passes axe in ${colorScheme} mode`, async ({ page }) => {
-      sweepOnlyInDark(colorScheme);
+    test(`${state}: every page passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       for (const path of pages(state)) {
         await open(page, path);
@@ -33,8 +33,7 @@ for (const state of PREVIEW_STATES) {
     });
   }
 
-  test(`${state}: every page passes axe in forced colours, the take and quotes keeping their borders`, async ({ page }) => {
-    test.skip(!fullSweep(), 'forced colours are swept in the phone project');
+  test(`${state}: every page passes axe in forced colours, the take and quotes keeping their borders`, PHONE_ONLY, async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     for (const path of pages(state)) {
       await open(page, path);

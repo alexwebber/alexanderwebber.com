@@ -5,7 +5,7 @@
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, fullSweep, outline, schemeTag } from '../helpers/a11y.ts';
 
 const runsDir = resolve(import.meta.dirname, '../../data/running/published/runs');
 const runIds = readdirSync(runsDir)
@@ -22,9 +22,8 @@ async function eachToggle(page: Page, check: () => Promise<void>) {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`the hub passes axe in ${colorScheme} mode, in every view and with the tables open`, async ({ page }) => {
+  test(`the hub passes axe in ${colorScheme} mode, in every view and with the tables open`, schemeTag(colorScheme), async ({ page }) => {
     // About eight full-page axe runs: ~10 s locally, past the 30 s default on the 2-core CI runner.
-    sweepOnlyInDark(colorScheme);
     test.slow();
     await page.emulateMedia({ colorScheme });
     await page.goto('/running/training/');
@@ -35,9 +34,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(await axe(page)).toEqual([]);
   });
 
-  test(`a year page and the latest run page pass axe in ${colorScheme} mode`, async ({ page }) => {
+  test(`a year page and the latest run page pass axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
     test.skip(runIds.length === 0, 'no runs published');
-    sweepOnlyInDark(colorScheme);
     await page.emulateMedia({ colorScheme });
     await page.goto(`/running/training/${latestYear}/`);
     expect(await axe(page)).toEqual([]);

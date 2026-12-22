@@ -8,8 +8,9 @@
 // every page type (tests/helpers/page-types.ts) in light and dark; the current tab's bar and the menu's
 // underline still drawn in forced colours, and only on the current ones; the "Site" menu not printed.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, fullSweep, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, schemeTag } from '../helpers/a11y.ts';
 import { open as openType, PAGE_TYPES } from '../helpers/page-types.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const PREVIEW = '/shell-preview/';
 
@@ -27,15 +28,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.use({ colorScheme });
 
     for (const path of ['/', PREVIEW]) {
-      test(`${path} passes axe`, async ({ page }) => {
-        sweepOnlyInDark(colorScheme);
+      test(`${path} passes axe`, schemeTag(colorScheme), async ({ page }) => {
         await open(page, path);
         await expectNoAxeViolations(page);
       });
     }
 
-    test('axe also passes with the data table open and another range chosen', async ({ page }) => {
-      test.skip(!fullSweep(), 'swept in the phone project');
+    test('axe also passes with the data table open and another range chosen', PHONE_ONLY, async ({ page }) => {
       await open(page, PREVIEW);
       await page.getByText('All time', { exact: true }).click();
       await page.getByText('Show the data').first().click();
@@ -62,8 +61,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.use({ colorScheme });
 
     for (const type of PAGE_TYPES) {
-      test(`${type.name} passes axe (SC-008)`, async ({ page }) => {
-        test.skip(!fullSweep(), 'swept in the phone project');
+      test(`${type.name} passes axe (SC-008)`, PHONE_ONLY, async ({ page }) => {
         test.setTimeout(120_000);
         for (const path of await type.paths(page)) {
           await openType(page, path, type.status);
@@ -76,8 +74,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 const siteNav = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: 'Site', exact: true });
 
-test("in forced colours the current tab's bar and the menu's underline are drawn, and only on the current ones (FR-007, R8)", async ({ page }) => {
-  test.skip(!fullSweep(), 'viewport-independent: the phone project');
+test("in forced colours the current tab's bar and the menu's underline are drawn, and only on the current ones (FR-007, R8)", PHONE_ONLY, async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await openType(page, '/running/goals/');
   const row = page.getByRole('main').getByRole('navigation', { name: 'Running', exact: true });
@@ -103,8 +100,7 @@ test("in forced colours the current tab's bar and the menu's underline are drawn
   expect(lines.filter((l) => !l.current).filter(underlined)).toEqual([]);
 });
 
-test('printed, no page carries the site\'s menu, the CV above all (R8)', async ({ page }) => {
-  test.skip(!fullSweep(), 'viewport-independent: the phone project');
+test('printed, no page carries the site\'s menu, the CV above all (R8)', PHONE_ONLY, async ({ page }) => {
   await page.emulateMedia({ media: 'print' });
   for (const path of ['/cv/', '/', '/running/']) {
     await openType(page, path);

@@ -1,29 +1,37 @@
 // The Health area's accessibility (T144; WCAG 2.2 AA): zero axe violations on the real health page
 // and the health preview (synthetic data with lab results, SHELL_PREVIEW=1), in light and dark,
-// in every range and with every data table open; a sound heading outline; charts exposed as images
-// with their key message; and the range choice operable from the keyboard.
+// in every range, and with every data table open on the fixed-size preview (the real page's tables
+// grow daily with weigh-ins and wellness, so sweeping their thousands of identical cells is bounded
+// to the preview); a sound heading outline; charts exposed as images with their key message; and
+// the range choice operable from the keyboard.
 import { expect, test } from '@playwright/test';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, fullSweep, outline, schemeTag } from '../helpers/a11y.ts';
 
-const PAGES = ['/running/health/', '/health-preview/'];
+const PAGES = ['/running/health/', '/health-preview/'] as const;
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`the health pages pass axe in ${colorScheme} mode, in every range and with the tables open`, async ({ page }) => {
-    sweepOnlyInDark(colorScheme);
-    test.slow();
-    await page.emulateMedia({ colorScheme });
-    for (const path of PAGES) {
-      await page.goto(path);
-      expect(await axe(page), path).toEqual([]);
-      if (!fullSweep()) continue;
-      for (const range of ['3 months', 'All time']) {
-        for (const label of await page.locator('fieldset.range-toggle label', { hasText: range }).all()) await label.click();
-        expect(await axe(page), `${path} (${range})`).toEqual([]);
-      }
-      for (const summary of await page.locator('details summary:visible').all()) await summary.click();
-      expect(await axe(page), `${path} (tables open)`).toEqual([]);
-    }
-  });
+for (const path of PAGES) {
+  const openTables = path === '/health-preview/';
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(
+      `${path} passes axe in ${colorScheme} mode, in every range${openTables ? ' and with the tables open' : ''}`,
+      schemeTag(colorScheme),
+      async ({ page }) => {
+        test.slow();
+        await page.emulateMedia({ colorScheme });
+        await page.goto(path);
+        expect(await axe(page), path).toEqual([]);
+        if (!fullSweep()) return;
+        for (const range of ['3 months', 'All time']) {
+          for (const label of await page.locator('fieldset.range-toggle label', { hasText: range }).all()) await label.click();
+          expect(await axe(page), `${path} (${range})`).toEqual([]);
+        }
+        if (openTables) {
+          for (const summary of await page.locator('details summary:visible').all()) await summary.click();
+          expect(await axe(page), `${path} (tables open)`).toEqual([]);
+        }
+      },
+    );
+  }
 }
 
 test('every page has a sound heading outline', async ({ page }) => {

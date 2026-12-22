@@ -16,7 +16,7 @@ import { loadWriting, type WritingView } from '../../src/sections/writing/data/w
 import { dayText, weekText } from '../../src/sections/writing/domain/weeks.ts';
 import { allBriefsPath, briefPath, feedPath, listPath, strandPath } from '../../src/sections/writing/paths.ts';
 import { PREVIEW_STATES, previewPaths, previewStore, type PreviewState } from '../fixtures/writing-preview/store.ts';
-import { PHONE_ONLY } from '../helpers/projects.ts';
+import { DESKTOP_ONLY, PHONE_ONLY } from '../helpers/projects.ts';
 
 const WIDTHS = [320, 375, 768, 1024, 1440];
 const view = (state: PreviewState): WritingView => loadWriting(previewStore(state))!;
@@ -135,8 +135,7 @@ for (const state of PREVIEW_STATES) {
     }
   });
 
-  test(`${state}: no sideways scroll and no overlapping boxes at ${WIDTHS.join(', ')} px`, async ({ page }) => {
-    test.skip(test.info().project.name !== 'desktop', 'the widths are set here, so one project covers them');
+  test(`${state}: no sideways scroll and no overlapping boxes at ${WIDTHS.join(', ')} px`, DESKTOP_ONLY, async ({ page }) => {
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
       for (const path of pages(state)) {

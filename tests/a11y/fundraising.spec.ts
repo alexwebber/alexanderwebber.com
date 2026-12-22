@@ -5,7 +5,8 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, outline, schemeTag } from '../helpers/a11y.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const STATES = ['active', 'first-day', 'no-target', 'zero', 'beaten', 'stale', 'race-day', 'after-race', 'after-result', 'finished', 'second-campaign', 'no-current', 'with-story'];
 const WITH_CARD = STATES.filter((state) => state !== 'no-current');
@@ -27,8 +28,7 @@ async function openTables(page: Page) {
 
 for (const path of PAGES) {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`${path}: passes axe in ${colorScheme} mode`, async ({ page }) => {
-      sweepOnlyInDark(colorScheme);
+    test(`${path}: passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await open(page, path);
       await openTables(page);
@@ -36,8 +36,7 @@ for (const path of PAGES) {
     });
   }
 
-  test(`${path}: passes axe in forced colours`, async ({ page }) => {
-    test.skip(!fullSweep(), 'forced colours are swept in the phone project');
+  test(`${path}: passes axe in forced colours`, PHONE_ONLY, async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await open(page, path);
     await openTables(page);

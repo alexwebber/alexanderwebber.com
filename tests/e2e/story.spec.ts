@@ -12,7 +12,7 @@ import { journeyChapterIds } from '../../src/sections/running/data/store/files.t
 import { parseProse, parseWhen } from '../../src/sections/running/domain/journey.ts';
 import { PREVIEW_STATES as STATES, type PreviewState as State } from '../fixtures/story-preview/store.ts';
 import { approvedText, inlineFigure as inline, readJourney, storyText, type JourneyFiles } from '../helpers/story-text.ts';
-import { PHONE_ONLY } from '../helpers/projects.ts';
+import { DESKTOP_ONLY, PHONE_ONLY } from '../helpers/projects.ts';
 
 /** The chapter list and back links show from four chapters on (FR-052): long, figures and four-chapters. */
 const LIST_AT = 4;
@@ -36,8 +36,6 @@ const chapterList = (page: Page) => story(page).locator('details.story-chapters'
 const sidebar = (page: Page) => page.locator('nav.story-sidebar');
 /** From 64rem the chapter list sits beside the text, and the closed list and back links are hidden. */
 const WIDE = 1024;
-const wide = (page: Page) => page.viewportSize()!.width >= WIDE;
-const narrowOnly = (page: Page) => test.skip(wide(page), 'from 64rem the chapter list sits beside the text (the sidebar tests)');
 
 for (const state of STATES) {
   const data = fixture(state);
@@ -296,8 +294,7 @@ test('each chapter is a region named by its heading, with its ID as its anchor (
 for (const state of ['four-chapters', 'long'] as const) {
   const data = fixture(state);
 
-  test(`${state}: the list is closed by default, one line under the title, and lists every chapter in page order`, async ({ page }) => {
-    narrowOnly(page);
+  test(`${state}: the list is closed by default, one line under the title, and lists every chapter in page order`, PHONE_ONLY, async ({ page }) => {
     await open(page, state);
     const list = chapterList(page);
     await expect(list).toHaveCount(1);
@@ -314,8 +311,7 @@ for (const state of ['four-chapters', 'long'] as const) {
     await expect(list.locator('ol')).toHaveCount(0);
   });
 
-  test(`${state}: closed, the list takes one line, so only opening it moves the first chapter down (FR-052, SC-001)`, async ({ page }) => {
-    narrowOnly(page);
+  test(`${state}: closed, the list takes one line, so only opening it moves the first chapter down (FR-052, SC-001)`, PHONE_ONLY, async ({ page }) => {
     await open(page, state);
     const list = chapterList(page);
     const summary = list.locator('summary');
@@ -348,8 +344,7 @@ for (const state of ['four-chapters', 'long'] as const) {
   test.describe(`${state}, with JavaScript off`, () => {
     test.use({ javaScriptEnabled: false });
 
-    test('any chapter is two taps from the top: open the list, tap its name (SC-010)', async ({ page }) => {
-      narrowOnly(page);
+    test('any chapter is two taps from the top: open the list, tap its name (SC-010)', PHONE_ONLY, async ({ page }) => {
       await open(page, state);
       const ids = await chapterIds(page);
       // The first, a middle one and the last.
@@ -363,8 +358,7 @@ for (const state of ['four-chapters', 'long'] as const) {
       }
     });
 
-    test('"Back to chapters" after each chapter lands on the list or its summary', async ({ page }) => {
-      narrowOnly(page);
+    test('"Back to chapters" after each chapter lands on the list or its summary', PHONE_ONLY, async ({ page }) => {
       await open(page, state);
       const ids = await chapterIds(page);
       await expect(story(page).locator('.story-back')).toHaveCount(ids.length);
@@ -387,8 +381,7 @@ for (const state of ['four-chapters', 'long'] as const) {
 for (const state of ['four-chapters', 'long'] as const) {
   const data = fixture(state);
 
-  test(`${state}: on a wide screen the chapters sit beside the text, in page order, and stay in view`, async ({ page }) => {
-    test.skip(!wide(page), 'the sidebar shows from 64rem');
+  test(`${state}: on a wide screen the chapters sit beside the text, in page order, and stay in view`, DESKTOP_ONLY, async ({ page }) => {
     await open(page, state);
     const nav = page.getByRole('navigation', { name: 'Chapters', exact: true });
     await expect(nav).toBeVisible();
@@ -511,8 +504,7 @@ for (const state of ['photos', 'long'] as const) {
     }
   });
 
-  test(`${state}: every photo file the page uses carries no metadata (FR-061, SC-007)`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'reads the built files once, not per device');
+  test(`${state}: every photo file the page uses carries no metadata (FR-061, SC-007)`, DESKTOP_ONLY, async ({ page }) => {
     const html = await (await open(page, state)).text();
     const urls = new Set([...html.matchAll(/\/_astro\/[^\s"',]+\.(?:avif|webp|jpe?g)/g)].map((m) => m[0]));
     // AVIF, WebP and JPEG at two widths for each photo.

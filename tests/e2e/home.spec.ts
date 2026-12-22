@@ -64,8 +64,7 @@ test.describe('the first screen (SC-001; research.md R11)', () => {
     [390, 844],
   ] as const) {
     for (const state of ['typical', 'no-photo'] as const) {
-      test(`${state} at ${width} x ${height}: the name, headline, the header's CV and Read my CV are in view`, async ({ page }) => {
-        test.skip(test.info().project.name !== 'mobile-360', 'phone sizes, on the phone project');
+      test(`${state} at ${width} x ${height}: the name, headline, the header's CV and Read my CV are in view`, PHONE_ONLY, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await open(page, state);
         const { text } = previewHome(state);

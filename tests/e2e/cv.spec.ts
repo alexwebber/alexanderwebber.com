@@ -14,12 +14,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { loadCv } from '../../src/sections/cv/data/cv.ts';
 import { formatDate } from '../../src/shared/format/dates.ts';
 import { PREVIEW_STATES, previewRoot, previewStore } from '../fixtures/cv-preview/store.ts';
+import { DESKTOP_ONLY } from '../helpers/projects.ts';
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920] as const;
-
-test.beforeEach(({}, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'the widths are set per test; once is enough');
-});
 
 async function open(page: Page, state: string) {
   const response = await page.goto(`/cv-preview/${state}/`);
@@ -80,7 +77,7 @@ function measure(page: Page) {
 for (const state of PREVIEW_STATES) {
   const roles = loadCv(previewStore(state))!.timeline.roles.map((r) => r.id);
   for (const width of WIDTHS) {
-    test(`${state} at ${width} px: no two labels or marks overlap, nothing scrolls sideways or reaches past the page`, async ({ page }) => {
+    test(`${state} at ${width} px: no two labels or marks overlap, nothing scrolls sideways or reaches past the page`, DESKTOP_ONLY, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, state);
       const landscape = width >= 1024;
@@ -110,7 +107,7 @@ for (const state of PREVIEW_STATES) {
 test.describe('the downloads', () => {
   const typical = loadCv(previewStore('typical'))!;
 
-  test('each PDF in typical answers 200 as application/pdf under its file name, and shows its date', async ({ page, request }) => {
+  test('each PDF in typical answers 200 as application/pdf under its file name, and shows its date', DESKTOP_ONLY, async ({ page, request }) => {
     expect(typical.downloads.map((d) => d.kind)).toEqual(['plain', 'visual']);
     await page.setViewportSize({ width: 320, height: 800 });
     await open(page, 'typical');
@@ -129,7 +126,7 @@ test.describe('the downloads', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 
-  test('minimal, with no PDFs, has no downloads block and no "Last updated"', async ({ page }) => {
+  test('minimal, with no PDFs, has no downloads block and no "Last updated"', DESKTOP_ONLY, async ({ page }) => {
     await open(page, 'minimal');
     await expect(page.locator('section.cv-downloads')).toHaveCount(0);
     await expect(page.locator('#main')).not.toContainText('Last updated');
@@ -144,7 +141,7 @@ test.describe('print', () => {
   const typical = loadCv(previewStore('typical'))!;
 
   for (const width of [375, 1440] as const) {
-    test(`typical at ${width} px, drilled into a card, prints every level in order with the swimlanes first`, async ({ page }) => {
+    test(`typical at ${width} px, drilled into a card, prints every level in order with the swimlanes first`, DESKTOP_ONLY, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, 'typical');
       await page.goto(`/cv-preview/typical/#change-${typical.timeline.changes[0]!.id}`);
@@ -171,7 +168,7 @@ test.describe('print', () => {
     });
   }
 
-  test('minimal, with no PDFs, prints no note', async ({ page }) => {
+  test('minimal, with no PDFs, prints no note', DESKTOP_ONLY, async ({ page }) => {
     await open(page, 'minimal');
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.cv-print-note')).toHaveCount(0);

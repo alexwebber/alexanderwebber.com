@@ -10,7 +10,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadCv, type CvView } from '../../src/sections/cv/data/cv.ts';
 import { previewStore } from '../fixtures/cv-preview/store.ts';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, outline, schemeTag } from '../helpers/a11y.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 const STATES = ['typical', 'stress'] as const;
 /** The drill and the no-script layout also over minimal (one theme, one change; T102): it has no thread or role for the landscape scenes. */
@@ -47,24 +48,29 @@ async function open(page: Page, state: string, hash: string) {
 for (const state of DRILL_STATES) {
   const cv = loadCv(previewStore(state))!;
   for (const hash of levels(cv)) {
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`${state} ${hash}: passes axe in ${colorScheme} mode`, async ({ page }) => {
-        sweepOnlyInDark(colorScheme);
+    // Light mode sweeps every state and drill level on both viewports. Dark and forced colours sweep
+    // every level on stress (the largest DOM) plus the overview (#cv) of typical and minimal, since
+    // all states share the same templates and CSS (decisions/2026-12-22-maint-lighthouse-playwright.md).
+    const fullThemeSweep = state === 'stress' || hash === '#cv';
+    const schemes: readonly ('light' | 'dark')[] = fullThemeSweep ? ['light', 'dark'] : ['light'];
+    for (const colorScheme of schemes) {
+      test(`${state} ${hash}: passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
         await page.emulateMedia({ colorScheme });
         await open(page, state, hash);
         expect(await axe(page)).toEqual([]);
       });
     }
 
-    test(`${state} ${hash}: passes axe in forced colours, boxes keeping their borders`, async ({ page }) => {
-      test.skip(!fullSweep(), 'forced colours are swept in the phone project');
-      await page.emulateMedia({ forcedColors: 'active' });
-      await open(page, state, hash);
-      expect(await axe(page)).toEqual([]);
-      for (const box of await page.locator('#cv .cv-level.is-current :is(.cv-tile, .cv-row, .cv-step, .cv-follow a, .cv-value-panel, .cv-thread-panel)').all()) {
-        await expect(box).not.toHaveCSS('border-top-style', 'none');
-      }
-    });
+    if (fullThemeSweep) {
+      test(`${state} ${hash}: passes axe in forced colours, boxes keeping their borders`, PHONE_ONLY, async ({ page }) => {
+        await page.emulateMedia({ forcedColors: 'active' });
+        await open(page, state, hash);
+        expect(await axe(page)).toEqual([]);
+        for (const box of await page.locator('#cv .cv-level.is-current :is(.cv-tile, .cv-row, .cv-step, .cv-follow a, .cv-value-panel, .cv-thread-panel)').all()) {
+          await expect(box).not.toHaveCSS('border-top-style', 'none');
+        }
+      });
+    }
 
     test(`${state} ${hash}: headings in order, the trail named, and Tab reaches every link and control in view`, async ({ page }) => {
       await open(page, state, hash);
@@ -106,9 +112,9 @@ for (const state of DRILL_STATES) {
   // so the no-script layout is checked by loading the page without its scripts' effects: the drill's
   // classes come off <html>, and every level shows in reading order, as it does without scripts
   // (tests/e2e/cv-noscript.spec.ts checks that page itself, with scripts off).
-  for (const colorScheme of ['light', 'dark'] as const) {
-    test(`${state}: the no-script layout (every level in order) passes axe in ${colorScheme} mode, headings in order`, async ({ page }) => {
-      sweepOnlyInDark(colorScheme);
+  const noscriptSchemes: readonly ('light' | 'dark')[] = state === 'stress' ? ['light', 'dark'] : ['light'];
+  for (const colorScheme of noscriptSchemes) {
+    test(`${state}: the no-script layout (every level in order) passes axe in ${colorScheme} mode, headings in order`, schemeTag(colorScheme), async ({ page }) => {
       // Every level shows at once: a long page for axe.
       test.setTimeout(120_000);
       await page.emulateMedia({ colorScheme });
@@ -155,10 +161,11 @@ const systemColour = (page: Page, keyword: string) =>
 
 for (const state of STATES) {
   const cv = loadCv(previewStore(state))!;
+  const landscapeFullTheme = state === 'stress';
   for (const scene of ['card open', 'thread followed', 'role zoomed'] as const) {
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`${state} landscape, ${scene}: passes axe in ${colorScheme} mode`, async ({ page }) => {
-        sweepOnlyInDark(colorScheme);
+    const schemes: readonly ('light' | 'dark')[] = landscapeFullTheme ? ['light', 'dark'] : ['light'];
+    for (const colorScheme of schemes) {
+      test(`${state} landscape, ${scene}: passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
         await page.emulateMedia({ colorScheme });
         await landscape(page, state, cv, scene);
         expect(await axe(page)).toEqual([]);
@@ -166,33 +173,34 @@ for (const state of STATES) {
       });
     }
 
-    test(`${state} landscape, ${scene}: in forced colours, lanes, value and the thread stay told apart`, async ({ page }) => {
-      test.skip(!fullSweep(), 'forced colours are swept in the phone project');
-      await page.emulateMedia({ forcedColors: 'active' });
-      await landscape(page, state, cv, scene);
-      expect(await axe(page)).toEqual([]);
-      const picture = page.locator('#cv [data-swimlanes]');
-      const text = await systemColour(page, 'CanvasText');
-      // Lanes by their names, in order.
-      await expect(picture.locator('.cv-sw-lane .cv-sw-name')).toHaveText([...(cv.timeline.roles.length > 0 ? ['Roles'] : []), ...cv.timeline.themes.map((th) => th.theme.name)]);
-      // Bars, dots and the value star in CanvasText; the open card's mark in Highlight.
-      for (const shape of await picture.locator('.cv-sw-layer.is-shown a:not(.is-current) :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-star)').all()) await expect(shape).toHaveCSS('fill', text);
-      // Value by the star's shape, wherever the layer shown has a value change (a zoom may have none).
-      for (const value of await picture.locator('.cv-sw-layer.is-shown a.is-value').all()) await expect(value.locator('.cv-sw-star')).toBeVisible();
-      if (scene === 'card open') {
-        const current = picture.locator('.cv-sw-layer.is-shown a.is-current :is(.cv-sw-bar, .cv-sw-dot)').first();
-        await expect(current).toHaveCSS('fill', await systemColour(page, 'Highlight'));
-      } else if (scene === 'role zoomed') {
-        // Zooming closed the card (owner, 9 Dec 2026, T117): the zoom is told by its bar's words.
-        await expect(page.locator('#cv [data-zoom-bar]')).toBeVisible();
-        await expect(page.locator('#cv [data-zoom-out]')).toHaveText('Whole career');
-      } else {
-        // The thread by the bar's words, not by colour.
-        const thread = cv.timeline.threads[0]!;
-        await expect(page.locator('#cv [data-thread-bar]')).toBeVisible();
-        await expect(page.locator('#cv [data-thread-name]')).toHaveText(`Thread: ${thread.thread.name}`);
-      }
-    });
+    if (landscapeFullTheme) {
+      test(`${state} landscape, ${scene}: in forced colours, lanes, value and the thread stay told apart`, PHONE_ONLY, async ({ page }) => {
+        await page.emulateMedia({ forcedColors: 'active' });
+        await landscape(page, state, cv, scene);
+        expect(await axe(page)).toEqual([]);
+        const picture = page.locator('#cv [data-swimlanes]');
+        const text = await systemColour(page, 'CanvasText');
+        // Lanes by their names, in order.
+        await expect(picture.locator('.cv-sw-lane .cv-sw-name')).toHaveText([...(cv.timeline.roles.length > 0 ? ['Roles'] : []), ...cv.timeline.themes.map((th) => th.theme.name)]);
+        // Bars, dots and the value star in CanvasText; the open card's mark in Highlight.
+        for (const shape of await picture.locator('.cv-sw-layer.is-shown a:not(.is-current) :is(.cv-sw-bar, .cv-sw-dot, .cv-sw-star)').all()) await expect(shape).toHaveCSS('fill', text);
+        // Value by the star's shape, wherever the layer shown has a value change (a zoom may have none).
+        for (const value of await picture.locator('.cv-sw-layer.is-shown a.is-value').all()) await expect(value.locator('.cv-sw-star')).toBeVisible();
+        if (scene === 'card open') {
+          const current = picture.locator('.cv-sw-layer.is-shown a.is-current :is(.cv-sw-bar, .cv-sw-dot)').first();
+          await expect(current).toHaveCSS('fill', await systemColour(page, 'Highlight'));
+        } else if (scene === 'role zoomed') {
+          // Zooming closed the card (owner, 9 Dec 2026, T117): the zoom is told by its bar's words.
+          await expect(page.locator('#cv [data-zoom-bar]')).toBeVisible();
+          await expect(page.locator('#cv [data-zoom-out]')).toHaveText('Whole career');
+        } else {
+          // The thread by the bar's words, not by colour.
+          const thread = cv.timeline.threads[0]!;
+          await expect(page.locator('#cv [data-thread-bar]')).toBeVisible();
+          await expect(page.locator('#cv [data-thread-name]')).toHaveText(`Thread: ${thread.thread.name}`);
+        }
+      });
+    }
   }
 
   test(`${state} landscape: every mark of the picture is named by its label, dates and lane`, async ({ page }) => {

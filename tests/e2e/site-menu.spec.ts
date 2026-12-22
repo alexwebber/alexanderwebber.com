@@ -16,11 +16,10 @@
 // 1920 px, light and dark.
 import { expect, test, type Page } from '@playwright/test';
 import { open, PAGE_TYPES, type PageType } from '../helpers/page-types.ts';
-import { PHONE_ONLY } from '../helpers/projects.ts';
+import { DESKTOP_ONLY, PHONE_ONLY } from '../helpers/projects.ts';
 
 const banner = (page: Page) => page.getByRole('banner');
 const siteNav = (page: Page) => banner(page).getByRole('navigation', { name: 'Site', exact: true });
-const onProject = (name: 'mobile-360' | 'desktop', why: string) => test.skip(test.info().project.name !== name, why);
 
 /** Every navigation's accessible name on the page (aria-label, or the text aria-labelledby points at). */
 const navNames = (page: Page) =>
@@ -120,8 +119,7 @@ for (const type of PAGE_TYPES) {
       }
     });
 
-    test('on a desktop the name sits on the left and the menu on the right of one line (US1.6)', async ({ page }) => {
-      onProject('desktop', 'a desktop check');
+    test('on a desktop the name sits on the left and the menu on the right of one line (US1.6)', DESKTOP_ONLY, async ({ page }) => {
       for (const path of await type.paths(page)) {
         await open(page, path, type.status);
         const h = await header(page);
@@ -131,8 +129,7 @@ for (const type of PAGE_TYPES) {
       }
     });
 
-    test('no sideways scroll at 320, 360, 768, 1024, 1440 and 1920 px, light and dark (SC-004)', async ({ page }) => {
-      onProject('mobile-360', 'the widths are set here, so one project covers them');
+    test('no sideways scroll at 320, 360, 768, 1024, 1440 and 1920 px, light and dark (SC-004)', PHONE_ONLY, async ({ page }) => {
       test.setTimeout(180_000);
       const paths = await type.paths(page);
       for (const colorScheme of ['light', 'dark'] as const) {
@@ -157,8 +154,7 @@ const ONE_LINE_ELSEWHERE = new Set(['each Running area', 'the CV']);
 test.describe('on a phone', () => {
   for (const type of PAGE_TYPES.filter((t) => !ONE_LINE_ELSEWHERE.has(t.name) && t.menu.length <= 2)) {
     for (const width of [320, 360]) {
-      test(`${type.name}: at ${width} px the name and the menu share one line, nothing swiping (US1.5, SC-005)`, async ({ page }) => {
-        onProject('mobile-360', 'phone widths');
+      test(`${type.name}: at ${width} px the name and the menu share one line, nothing swiping (US1.5, SC-005)`, PHONE_ONLY, async ({ page }) => {
         await page.setViewportSize({ width, height: 640 });
         for (const path of await type.paths(page)) {
           await open(page, path, type.status);
@@ -179,8 +175,7 @@ test.describe('on a phone', () => {
   const writing = PAGE_TYPES.find((t) => t.name === 'the Writing-live preview')!;
   const threeLinks = async (page: Page): Promise<string[]> => [...(await writing.paths(page)), '/running/', '/cv/'];
 
-  test('with three links at 320 px every link is in view and none swipes; where they don\'t fit beside the name, the menu sits on its own line under it, at its start (US3.4, SC-005)', async ({ page }, testInfo) => {
-    onProject('mobile-360', 'phone widths');
+  test('with three links at 320 px every link is in view and none swipes; where they don\'t fit beside the name, the menu sits on its own line under it, at its start (US3.4, SC-005)', PHONE_ONLY, async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const seen: string[] = [];
     for (const path of await threeLinks(page)) {
@@ -204,8 +199,7 @@ test.describe('on a phone', () => {
     testInfo.annotations.push({ type: 'measured', description: seen.join('; ') });
   });
 
-  test('with three links the menu shares the name\'s line exactly when the two fit, at every phone width (FR-005, R7)', async ({ page }, testInfo) => {
-    onProject('mobile-360', 'phone widths');
+  test('with three links the menu shares the name\'s line exactly when the two fit, at every phone width (FR-005, R7)', PHONE_ONLY, async ({ page }, testInfo) => {
     const seen: string[] = [];
     for (const path of await threeLinks(page)) {
       const lines: string[] = [];

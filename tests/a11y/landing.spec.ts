@@ -4,7 +4,7 @@
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, fullSweep, outline, schemeTag } from '../helpers/a11y.ts';
 
 const PATH = '/running/';
 const runsDir = resolve(import.meta.dirname, '../../data/running/published/runs');
@@ -16,8 +16,7 @@ async function open(page: Page, path = PATH) {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`passes axe in ${colorScheme} mode`, async ({ page }) => {
-    sweepOnlyInDark(colorScheme);
+  test(`passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await open(page);
     expect(await axe(page)).toEqual([]);
@@ -27,9 +26,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(await axe(page)).toEqual([]);
   });
 
-  test(`a run page passes axe in ${colorScheme} mode`, async ({ page }) => {
+  test(`a run page passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
     test.skip(runIds.length === 0, 'no runs published');
-    sweepOnlyInDark(colorScheme);
     await page.emulateMedia({ colorScheme });
     await open(page, `/running/runs/${runIds.sort().at(-1)}/`);
     expect(await axe(page)).toEqual([]);
