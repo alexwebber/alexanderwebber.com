@@ -34,6 +34,8 @@ const chapters = (page: Page) => story(page).locator('section.story-chapter');
 const chapterIds = (page: Page) => chapters(page).evaluateAll((els) => els.map((el) => el.id));
 const chapterList = (page: Page) => story(page).locator('details.story-chapters');
 const sidebar = (page: Page) => page.locator('nav.story-sidebar');
+/** From 64rem the chapter list sits beside the text, and the closed list and back links are hidden. */
+const WIDE = 1024;
 
 for (const state of STATES) {
   const data = fixture(state);
