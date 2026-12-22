@@ -159,19 +159,8 @@ test('US1.5: this week and the latest run, which links to its run page', PHONE_O
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-test('run pages show the date only, no time of day or map, and label treadmill runs (FR-011, FR-058)', PHONE_ONLY, async ({ page }) => {
-  test.setTimeout(240_000); // every published run, so it grows with the data
-  for (const run of runs) {
-    const response = await page.goto(`/running/runs/${run.id}/`);
-    expect(response?.status(), run.id).toBe(200);
-    const html = await page.content();
-    expect(html, run.id).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
-    expect(await page.locator('canvas, [data-race-map], .maplibregl-map').count(), run.id).toBe(0);
-    await expect(page.locator('[data-treadmill]'), run.id).toHaveCount(run.treadmill ? 1 : 0);
-    if (run.treadmill) await expect(page.locator('[data-treadmill]')).toHaveText('Treadmill');
-    await expect(page.locator('h1 + [data-garmin-attribution]'), run.id).toHaveText(/^Source: Garmin/);
-  }
-});
+// Run-page invariants across every published run (no time of day or map, treadmill label, Garmin
+// attribution) live in tests/e2e/run-detail.spec.ts so they aren't swept twice.
 
 test('a treadmill latest run carries the label on its card', PHONE_ONLY, async ({ page }) => {
   await open(page);

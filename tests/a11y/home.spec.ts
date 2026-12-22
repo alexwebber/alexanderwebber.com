@@ -6,7 +6,8 @@
 // The page over the repository's real data, `real` (T050), is swept with the made-up states.
 import { expect, test, type Page } from '@playwright/test';
 import { PREVIEW_STATES, REAL_STATE, previewHome, realHome, type PreviewState } from '../fixtures/home-preview/store.ts';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, outline, schemeTag } from '../helpers/a11y.ts';
+import { PHONE_ONLY } from '../helpers/projects.ts';
 
 type HomePreview = PreviewState | typeof REAL_STATE;
 const home = (state: HomePreview) => (state === REAL_STATE ? realHome() : previewHome(state));
@@ -18,16 +19,14 @@ async function open(page: Page, state: HomePreview) {
 
 for (const state of [...PREVIEW_STATES, REAL_STATE]) {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`${state}: passes axe in ${colorScheme} mode`, async ({ page }) => {
-      sweepOnlyInDark(colorScheme);
+    test(`${state}: passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await open(page, state);
       expect(await axe(page)).toEqual([]);
     });
   }
 
-  test(`${state}: passes axe in forced colours, the buttons and the bar keep an edge`, async ({ page }) => {
-    test.skip(!fullSweep(), 'forced colours are swept in the phone project');
+  test(`${state}: passes axe in forced colours, the buttons and the bar keep an edge`, PHONE_ONLY, async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await open(page, state);
     expect(await axe(page)).toEqual([]);

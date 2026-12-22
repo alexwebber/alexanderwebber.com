@@ -3,13 +3,12 @@
 // and dark, with every table open; a sound heading outline; the static map exposed as an image
 // with its text alternative; and the map button reachable and operable from the keyboard.
 import { expect, test } from '@playwright/test';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
+import { axe, fullSweep, outline, schemeTag } from '../helpers/a11y.ts';
 
 const PAGES = ['/running/races/', '/race-preview/', '/race-preview/riverside-half-2026/', '/race-preview/indoor-5k-2026/', '/race-preview/2019-example-10k/'];
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`the races pages and race pages pass axe in ${colorScheme} mode, with the tables open`, async ({ page }) => {
-    sweepOnlyInDark(colorScheme);
+  test(`the races pages and race pages pass axe in ${colorScheme} mode, with the tables open`, schemeTag(colorScheme), async ({ page }) => {
     test.slow();
     await page.emulateMedia({ colorScheme });
     for (const path of PAGES) {

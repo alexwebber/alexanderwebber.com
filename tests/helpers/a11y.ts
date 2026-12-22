@@ -6,11 +6,15 @@
 // mode.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE_ONLY } from './projects.ts';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** The project that runs the full axe sweeps (playwright.config.ts). */
 const SWEEP_PROJECT = 'mobile-360';
+
+/** Tag for a colour-scheme axe test: dark mode runs in the phone project only, never skipped at runtime. */
+export const schemeTag = (colorScheme: 'light' | 'dark') => (colorScheme === 'dark' ? PHONE_ONLY : {});
 
 /** axe's WCAG 2.2 AA violations on the page as it stands, one line each (rule: targets). */
 export async function axe(page: Page): Promise<string[]> {
@@ -28,9 +32,4 @@ export async function outline(page: Page): Promise<void> {
 /** True in the project that runs the full sweeps. Call inside a test. */
 export function fullSweep(): boolean {
   return test.info().project.name === SWEEP_PROJECT;
-}
-
-/** Skips a dark-mode axe test outside the sweep project. Call inside a test. */
-export function sweepOnlyInDark(colorScheme: 'light' | 'dark'): void {
-  test.skip(colorScheme === 'dark' && !fullSweep(), 'dark mode is swept in the phone project');
 }

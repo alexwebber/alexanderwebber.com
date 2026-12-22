@@ -19,13 +19,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadCv, type CvView } from '../../src/sections/cv/data/cv.ts';
 import { previewStore } from '../fixtures/cv-preview/store.ts';
+import { DESKTOP_ONLY } from '../helpers/projects.ts';
 
 const WIDTHS = [1024, 1440, 1920] as const;
 const STATES = ['typical', 'stress'] as const;
-
-test.beforeEach(({}, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'the landscape form is from 1024 px; the phone form is tests/e2e/cv-phone.spec.ts');
-});
 
 async function open(page: Page, state: string, hash = '') {
   await page.goto('about:blank');
@@ -63,7 +60,7 @@ for (const state of STATES) {
         await page.setViewportSize({ width, height: 900 });
       });
 
-      test('every change, role and next item is in the picture, and the phone overview is hidden', async ({ page }) => {
+      test('every change, role and next item is in the picture, and the phone overview is hidden', DESKTOP_ONLY, async ({ page }) => {
         await open(page, state);
         await expect(picture(page)).toBeVisible();
         await expect(page.locator('#cv .cv-overview')).toBeHidden();
@@ -76,7 +73,7 @@ for (const state of STATES) {
         await expect(picture(page).locator('.cv-sw-layer.is-shown .cv-sw-label')).toHaveCount(t.changes.length + t.roles.length);
       });
 
-      test('in a zoom, a label without room shows on hover and on focus, and not otherwise', async ({ page }) => {
+      test('in a zoom, a label without room shows on hover and on focus, and not otherwise', DESKTOP_ONLY, async ({ page }) => {
         await open(page, state);
         // The first role whose zoom has a mark without room for its label.
         const zoomTo = await picture(page).evaluate((svg) => svg.querySelector('.cv-sw-layer:not([data-zoom=""]) a[data-label-room="false"]')?.closest('.cv-sw-layer')?.getAttribute('data-zoom'));
@@ -98,7 +95,7 @@ for (const state of STATES) {
         await expect(tip).toBeVisible();
       });
 
-      test('the keyboard path: Tab in at the first item, arrows in time and between lanes, Enter opens, Escape returns to the mark', async ({ page }) => {
+      test('the keyboard path: Tab in at the first item, arrows in time and between lanes, Enter opens, Escape returns to the mark', DESKTOP_ONLY, async ({ page }) => {
         await open(page, state);
         await page.locator('#cv-heading').focus();
         await page.keyboard.press('Tab');
@@ -155,7 +152,7 @@ for (const state of STATES) {
         expect(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-swimlanes]')))).toBe(false);
       });
 
-      test("a Tab pressed before the back button's refocus runs keeps its place", async ({ page }) => {
+      test("a Tab pressed before the back button's refocus runs keeps its place", DESKTOP_ONLY, async ({ page }) => {
         // The page's timers wait on the test's paused clock, so the Tab always comes before the
         // history handler's refocus: the race #168's first CI run hit once. The refocus undoes only
         // the browser's own move to the address's element, never a key the reader pressed in between.
@@ -177,7 +174,7 @@ for (const state of STATES) {
         expect(await inPicture()).toBe(false);
       });
 
-      test("the dialog's close button and the back button close it; previous and next swap the card in place", async ({ page }) => {
+      test("the dialog's close button and the back button close it; previous and next swap the card in place", DESKTOP_ONLY, async ({ page }) => {
         const [first, second] = t.themes[0]!.changes;
         await open(page, state);
         await hit(page, `#change-${first!.id}`).click();
@@ -199,7 +196,7 @@ for (const state of STATES) {
         await expect(page.locator('#cv > .cv-levels')).toHaveCount(1);
       });
 
-      test('"Follow this thread" closes the card and lights the thread\'s marks, dimming the rest; "Done" ends it', async ({ page }) => {
+      test('"Follow this thread" closes the card and lights the thread\'s marks, dimming the rest; "Done" ends it', DESKTOP_ONLY, async ({ page }) => {
         const thread = t.threads.find((th) => th.changes.length >= 3) ?? t.threads[0]!;
         const [first, second] = thread.changes;
         await open(page, state);
@@ -229,7 +226,7 @@ for (const state of STATES) {
         await expect(mark(page, `#change-${other.id}`)).toHaveCSS('opacity', '1');
       });
 
-      test("a thread's address opens the card inside the thread, stepping through it", async ({ page }) => {
+      test("a thread's address opens the card inside the thread, stepping through it", DESKTOP_ONLY, async ({ page }) => {
         const thread = t.threads.find((th) => th.changes.length >= 3) ?? t.threads[0]!;
         const [first, second] = thread.changes;
         await open(page, state, `#change-${first!.id}-in-${thread.thread.id}`);
@@ -242,7 +239,7 @@ for (const state of STATES) {
         await expect(mark(page, `#change-${second!.id}`)).toHaveClass(/is-current/);
       });
 
-      test('a role zooms to its years; "Whole career" and Escape zoom out', async ({ page }) => {
+      test('a role zooms to its years; "Whole career" and Escape zoom out', DESKTOP_ONLY, async ({ page }) => {
         const role = t.roles[0]!;
         await open(page, state);
         await hit(page, `#role-${role.id}`).click();
@@ -278,7 +275,7 @@ for (const state of STATES) {
         expect(await focusedHref(page)).toBe(`#role-${role.id}`);
       });
 
-      test('Escape steps out one thing at a time: the card, then the thread, then the zoom', async ({ page }) => {
+      test('Escape steps out one thing at a time: the card, then the thread, then the zoom', DESKTOP_ONLY, async ({ page }) => {
         const { role, thread, change } = roleWithThread(cv);
         await open(page, state, `#role-${role.id}`);
         await level(page).getByRole('button', { name: 'Zoom to these years', exact: true }).click();
@@ -304,7 +301,7 @@ for (const state of STATES) {
     });
   }
 
-  test(`${state}: at 1023 px the phone form shows and the picture is hidden`, async ({ page }) => {
+  test(`${state}: at 1023 px the phone form shows and the picture is hidden`, DESKTOP_ONLY, async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 900 });
     await open(page, state);
     await expect(picture(page)).toBeHidden();

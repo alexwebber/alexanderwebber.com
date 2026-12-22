@@ -94,25 +94,76 @@ async function exists(baseUrl, path, local) {
   return res.ok;
 }
 
-async function startPreview() {
-  // CLAUDECODE/AI_AGENT cleared: Astro 7 backgrounds `astro preview` under a coding agent.
-  const [node, astro] = bin('astro');
-  const child = spawn(node, [astro, 'preview', '--port', String(PORT)], {
-    cwd: ROOT,
-    env: { ...process.env, CLAUDECODE: '', AI_AGENT: '' },
-    stdio: 'ignore',
+export const PREVIEW_ARGS = (port = PORT) => ['preview', '--port', String(port), '--ignore-lock'];
+
+/**
+ * Waits for a spawned preview server to answer on `url`, capturing its stdout/stderr so a failed
+ * start prints the child's own error instead of timing out silently. Once listening, drains the
+ * pipes so the server never blocks on a full stdio buffer.
+ */
+export async function waitForPreview(
+  child,
+  url,
+  { timeoutMs = 30_000, pollMs = 500, probe = async (u) => (await fetch(u)).ok } = {},
+) {
+  const output = [];
+  let bytes = 0;
+  const keep = (chunk) => {
+    const text = String(chunk);
+    if (bytes < 8192) {
+      output.push(text);
+      bytes += text.length;
+    }
+  };
+  child.stdout?.on('data', keep);
+  child.stderr?.on('data', keep);
+  let closed;
+  let spawnErr;
+  // Listen on `close` (not `exit`) so stdout/stderr have finished flushing before we report the error.
+  child.once('close', (code, signal) => {
+    closed = { code, signal };
   });
-  const url = `http://localhost:${PORT}/`;
-  for (let i = 0; i < 60; i++) {
+  child.once('error', (err) => {
+    spawnErr = err;
+  });
+  const detail = () => {
+    const text = output.join('').trim();
+    return text ? `\n${text}` : '';
+  };
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (spawnErr) throw new Error(`astro preview failed to start on ${url}: ${spawnErr.message}${detail()}`);
+    if (closed) {
+      const why = closed.signal ? `signal ${closed.signal}` : `exit code ${closed.code}`;
+      throw new Error(`astro preview exited before listening on ${url} (${why})${detail()}`);
+    }
     try {
-      if ((await fetch(url)).ok) return { url, stop: () => child.kill() };
+      if (await probe(url)) {
+        child.stdout?.removeListener('data', keep);
+        child.stderr?.removeListener('data', keep);
+        child.stdout?.resume();
+        child.stderr?.resume();
+        return { url, stop: () => child.kill() };
+      }
     } catch {
       // not listening yet
     }
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, pollMs));
   }
   child.kill();
-  throw new Error(`astro preview did not start on ${url}`);
+  throw new Error(`astro preview did not start on ${url} within ${timeoutMs / 1000} s${detail()}`);
+}
+
+async function startPreview() {
+  // CLAUDECODE/AI_AGENT cleared: Astro 7 backgrounds `astro preview` under a coding agent.
+  // --ignore-lock lets Lighthouse serve on :4322 even when another preview server is running elsewhere.
+  const [node, astro] = bin('astro');
+  const child = spawn(node, [astro, ...PREVIEW_ARGS(PORT)], {
+    cwd: ROOT,
+    env: { ...process.env, CLAUDECODE: '', AI_AGENT: '' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return waitForPreview(child, `http://localhost:${PORT}/`);
 }
 
 // Asynchronous, so the event loop keeps running during the 10-20 s Lighthouse takes. A blocking
@@ -216,38 +267,42 @@ function report(results, skipped) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
 }
 
-const baseArg = process.argv.find((a) => a.startsWith('--base-url='))?.slice('--base-url='.length);
-// Pages that only exist as test previews are measured with the same settings and budgets, by path.
-const onlyPaths = process.argv.filter((a) => a.startsWith('--path=')).map((a) => a.slice('--path='.length));
-const pageTypes = onlyPaths.length > 0 ? onlyPaths.map((path) => ({ type: path, path: () => path })) : PAGE_TYPES;
-const local = !baseArg;
-if (local && !existsSync(DIST)) {
-  console.error('lighthouse-budget: dist/ not found; run `npm run build` first');
-  process.exit(1);
-}
-const server = local ? await startPreview() : undefined;
-const baseUrl = baseArg ?? server.url;
-const results = [];
-const skipped = [];
-try {
-  for (const page of pageTypes) {
-    const path = page.path();
-    if (!path || !(await exists(baseUrl, path, local))) {
-      skipped.push(page.type);
-      continue;
-    }
-    const url = new URL(path, baseUrl).href;
-    let result = await checkPage(page, url, await runLighthouse(url));
-    if (result.perf < BUDGET.performance) {
-      const runs = [result];
-      for (let i = 0; i < 2; i++) runs.push(await checkPage(page, url, await runLighthouse(url)));
-      const scores = runs.map((r) => r.perf);
-      result = { ...runs.toSorted((a, b) => a.perf - b.perf)[1], scores };
-    }
-    results.push(result);
+async function main() {
+  const baseArg = process.argv.find((a) => a.startsWith('--base-url='))?.slice('--base-url='.length);
+  // Pages that only exist as test previews are measured with the same settings and budgets, by path.
+  const onlyPaths = process.argv.filter((a) => a.startsWith('--path=')).map((a) => a.slice('--path='.length));
+  const pageTypes = onlyPaths.length > 0 ? onlyPaths.map((path) => ({ type: path, path: () => path })) : PAGE_TYPES;
+  const local = !baseArg;
+  if (local && !existsSync(DIST)) {
+    console.error('lighthouse-budget: dist/ not found; run `npm run build` first');
+    process.exit(1);
   }
-} finally {
-  server?.stop();
+  const server = local ? await startPreview() : undefined;
+  const baseUrl = baseArg ?? server.url;
+  const results = [];
+  const skipped = [];
+  try {
+    for (const page of pageTypes) {
+      const path = page.path();
+      if (!path || !(await exists(baseUrl, path, local))) {
+        skipped.push(page.type);
+        continue;
+      }
+      const url = new URL(path, baseUrl).href;
+      let result = await checkPage(page, url, await runLighthouse(url));
+      if (result.perf < BUDGET.performance) {
+        const runs = [result];
+        for (let i = 0; i < 2; i++) runs.push(await checkPage(page, url, await runLighthouse(url)));
+        const scores = runs.map((r) => r.perf);
+        result = { ...runs.toSorted((a, b) => a.perf - b.perf)[1], scores };
+      }
+      results.push(result);
+    }
+  } finally {
+    server?.stop();
+  }
+  report(results, skipped);
+  if (results.some((r) => r.failures.length > 0)) process.exit(1);
 }
-report(results, skipped);
-if (results.some((r) => r.failures.length > 0)) process.exit(1);
+
+if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/lighthouse-budget.mjs')) await main();

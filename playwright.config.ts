@@ -32,10 +32,11 @@ export default defineConfig({
     {
       name: 'mobile-360',
       use: { ...devices['Pixel 7'], viewport: { width: 360, height: 780 } },
+      grepInvert: /@desktop-only/,
     },
-    // Tests of data, links and text read the same on any viewport, so they run on the phone only:
-    // each is tagged PHONE_ONLY (tests/helpers/projects.ts). Layout, motion, interaction and axe run
-    // on both.
+    // Tests of data, links, text and viewport-independent sweeps (dark mode, forced colours) run on
+    // the phone project only: each is tagged PHONE_ONLY (tests/helpers/projects.ts). Layout, motion,
+    // interaction and light-mode axe run on both. Desktop-only tests are tagged DESKTOP_ONLY.
     { name: 'desktop', use: { ...devices['Desktop Chrome'] }, grepInvert: /@phone-only/ },
   ],
   webServer: drillsOnly

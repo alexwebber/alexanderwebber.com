@@ -7,10 +7,8 @@
 // "Chapters" summary to a chapter and back.
 import { expect, test, type Page } from '@playwright/test';
 import { PREVIEW_STATES as STATES } from '../fixtures/story-preview/store.ts';
-import { axe, fullSweep, outline, sweepOnlyInDark } from '../helpers/a11y.ts';
-
-/** From 64rem the chapter list sits beside the text, and the closed list and back links are hidden. */
-const narrowOnly = (page: Page) => test.skip(page.viewportSize()!.width >= 1024, 'from 64rem the chapter list sits beside the text');
+import { axe, outline, schemeTag } from '../helpers/a11y.ts';
+import { DESKTOP_ONLY, PHONE_ONLY } from '../helpers/projects.ts';
 
 async function open(page: Page, state: string) {
   const response = await page.goto(`/story-preview/${state}/`);
@@ -19,16 +17,14 @@ async function open(page: Page, state: string) {
 
 for (const state of STATES) {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`${state}: passes axe in ${colorScheme} mode`, async ({ page }) => {
-      sweepOnlyInDark(colorScheme);
+    test(`${state}: passes axe in ${colorScheme} mode`, schemeTag(colorScheme), async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await open(page, state);
       expect(await axe(page)).toEqual([]);
     });
   }
 
-  test(`${state}: passes axe in forced colours, the takeaway keeping its border and label`, async ({ page }) => {
-    test.skip(!fullSweep(), 'forced colours are swept in the phone project');
+  test(`${state}: passes axe in forced colours, the takeaway keeping its border and label`, PHONE_ONLY, async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await open(page, state);
     expect(await axe(page)).toEqual([]);
@@ -52,11 +48,10 @@ for (const state of STATES) {
 }
 
 // The chapter list, closed and open (FR-052). Closed is the sweep above; these open it first.
+// From 64rem the chapter list sits beside the text, so the collapsible list is narrow-screen only.
 for (const state of ['four-chapters', 'long']) {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`${state}: passes axe in ${colorScheme} mode with the chapter list open`, async ({ page }) => {
-      sweepOnlyInDark(colorScheme);
-      narrowOnly(page);
+    test(`${state}: passes axe in ${colorScheme} mode with the chapter list open`, PHONE_ONLY, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await open(page, state);
       await page.locator('.story-page details.story-chapters > summary').click();
@@ -65,9 +60,7 @@ for (const state of ['four-chapters', 'long']) {
     });
   }
 
-  test(`${state}: passes axe in forced colours with the list closed and open, its rules kept`, async ({ page }) => {
-    test.skip(!fullSweep(), 'forced colours are swept in the phone project');
-    narrowOnly(page);
+  test(`${state}: passes axe in forced colours with the list closed and open, its rules kept`, PHONE_ONLY, async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await open(page, state);
     const list = page.locator('.story-page details.story-chapters');
@@ -77,8 +70,7 @@ for (const state of ['four-chapters', 'long']) {
     expect(await axe(page)).toEqual([]);
   });
 
-  test(`${state}: the keyboard opens the list, reaches a chapter, and comes back to the list`, async ({ page }) => {
-    narrowOnly(page);
+  test(`${state}: the keyboard opens the list, reaches a chapter, and comes back to the list`, PHONE_ONLY, async ({ page }) => {
     await open(page, state);
     const list = page.locator('.story-page details.story-chapters');
     const focused = () => page.evaluate(() => {
@@ -117,8 +109,7 @@ for (const state of ['four-chapters', 'long']) {
 // On a wide screen (owner, 2026-11-07): the sidebar comes first in the source, so Tab reaches its
 // chapters before the story's own links, and Enter on one brings that chapter into view.
 for (const state of ['four-chapters', 'long']) {
-  test(`${state}: on a wide screen Tab reaches the chapter sidebar first, and Enter goes to a chapter`, async ({ page }) => {
-    test.skip(page.viewportSize()!.width < 1024, 'the sidebar shows from 64rem');
+  test(`${state}: on a wide screen Tab reaches the chapter sidebar first, and Enter goes to a chapter`, DESKTOP_ONLY, async ({ page }) => {
     await open(page, state);
     const nav = page.getByRole('navigation', { name: 'Chapters', exact: true });
     const first = nav.getByRole('link').first();
@@ -181,8 +172,7 @@ test.describe('the real story page', () => {
   }
 
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`passes axe in ${colorScheme} mode, the chapter list closed and open`, async ({ page }) => {
-      sweepOnlyInDark(colorScheme);
+    test(`passes axe in ${colorScheme} mode, the chapter list closed and open`, schemeTag(colorScheme), async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await openReal(page);
       expect(await axe(page)).toEqual([]);
@@ -196,8 +186,7 @@ test.describe('the real story page', () => {
     });
   }
 
-  test('passes axe in forced colours', async ({ page }) => {
-    test.skip(!fullSweep(), 'forced colours are swept in the phone project');
+  test('passes axe in forced colours', PHONE_ONLY, async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await openReal(page);
     expect(await axe(page)).toEqual([]);

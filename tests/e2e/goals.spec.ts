@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { parse } from 'yaml';
-import { PHONE_ONLY } from '../helpers/projects.ts';
+import { DESKTOP_ONLY, PHONE_ONLY } from '../helpers/projects.ts';
 
 const PATH = '/running/goals/';
 const REPO = resolve(import.meta.dirname, '../..');
@@ -123,8 +123,7 @@ test('needs no client JS beyond the shared freshness script', PHONE_ONLY, async 
 test.describe('US2.7: a malformed goal stops the build', () => {
   test.setTimeout(180_000);
 
-  test('names the file, goal and field, and leaves dist/ untouched', async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'builds once, not per device');
+  test('names the file, goal and field, and leaves dist/ untouched', DESKTOP_ONLY, async () => {
     const root = mkdtempSync(join(tmpdir(), 'aw-build-'));
     try {
       for (const entry of ['src', 'schemas', 'data', 'public', 'package.json', 'astro.config.mjs', 'tsconfig.json']) {
