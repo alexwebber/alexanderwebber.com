@@ -26,6 +26,7 @@ export default {
 
 	coreNpm: ['astro', '@astrojs/check', 'wrangler', 'satori', 'maplibre-gl', 'typescript'],
 	holds: {
+		astro: '7.5.3 held at 7.5.2: a `?url` CSS import leaves an empty chunk that race maps load before the click (astro #19147, fix in #19148, tested 2026-12-23); take the first release with the fix and restore the ^ range (decisions/2026-12-23-core-versions.md)',
 		typescript: 'deliberate pin: astro check refuses TypeScript 7.x (tested 7.1.2 on 2026-12-20); @astrojs/ts-content-mapper (0.2.1) is still experimental (decisions/2026-12-20-core-versions.md)',
 	},
 	settled: {
