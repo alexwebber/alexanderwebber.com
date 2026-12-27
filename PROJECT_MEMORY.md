@@ -127,9 +127,11 @@ read on demand (search for the topic at hand); this file keeps what's next and h
   its source; work sources come through the repo's `briefs/`, run by the owner at work, outputs in
   `C:\temp\career-sources\` (raw files never committed anywhere). Its PRs follow the house rule.
 - **Standing notes:**
-  - **Secrets from the owner** come through a local file outside the repo (`C:\temp\keys.txt`,
-    `NAME: value` lines) that the agent passes to `gh secret set --body` and the user environment,
-    printing nothing. Never a PowerShell pipe, which adds a BOM to the secret.
+  - **Secrets from the owner** are one file each outside the repo, `C:\keys\site\<NAME>.txt` (the value
+    and nothing else), which the agent passes to `gh secret set --body`, printing nothing. Never a
+    PowerShell pipe, which adds a BOM to the secret. A local run that needs them goes through
+    `scripts/setup/with-keys.ps1 <command>`; they aren't in the Windows user environment (owner,
+    2026-12-27, `decisions/2026-12-27-local-keys-one-file-each.md`).
   - **Private terms** for `/pr-ready` are in `C:\temp\private-terms.txt`. Add one whenever the owner
     shares a private name, place or detail.
   - **Spec Kit upgrades:** run `C:\Projects\software-factory\scripts\upgrade-speckit.ps1` from the
