@@ -117,6 +117,9 @@ uv run pytest                            # contract and unit tests (no network)
 uv run ruff check . && uv run ruff format --check .
 ```
 
+On the owner's PC, put `..\scripts\setup\with-keys.ps1` in front of a command that needs a key: it sets
+them for that command only.
+
 Without `--archive r2` the archive is the local folder in `AWINGEST_ARCHIVE_DIR` (default
 `.archive`, gitignored).
 
