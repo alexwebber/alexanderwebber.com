@@ -1,8 +1,12 @@
 // The site's own process helpers (scripts/process/lib.ts) and its settings for the house process scripts
 // (process/hooks.ts): the pytest mapping, the suites pr-ready picks, and the main check's two rules.
-import { describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import hooks from '../../process/hooks.ts';
 import { directCommits, suitesFor } from '../../.specify/extensions/house-process/scripts/node/process/lib.mjs';
+import { astroBin } from '../../scripts/process/astro.ts';
 import { parseMainLog, REFRESH_EMAIL, touchedTests, writingRefreshCommits, type MainCommit } from '../../scripts/process/lib.ts';
 
 describe('the suites pr-ready picks (hooks.suites)', () => {
@@ -134,5 +138,38 @@ describe("main's commits: Writing's files (spec 005, FR-016)", () => {
     expect(writingRefreshCommits(parseMainLog(text)).map((c) => c.sha)).toEqual(['w2', 'w1']);
     // The house main check flags them too: session-start prints both.
     expect(direct(text)).toEqual(['w2', 'w1']);
+  });
+});
+
+describe('the Astro each side of the build comparison uses (astroBin, hooks.build)', () => {
+  let repo: string;
+  const install = (folder: string) => {
+    const astro = join(folder, 'node_modules', 'astro');
+    mkdirSync(astro, { recursive: true });
+    writeFileSync(join(astro, 'package.json'), '{"name":"astro","version":"0.0.0"}');
+    return join(astro, 'bin', 'astro.mjs');
+  };
+  // Two worktrees, as Node remembers where it found a package for each folder.
+  const worktree = (name: string) => {
+    const folder = join(repo, '.process', name);
+    mkdirSync(folder, { recursive: true });
+    return folder;
+  };
+  beforeAll(() => {
+    repo = realpathSync(mkdtempSync(join(tmpdir(), 'astro-bin-')));
+  });
+  afterAll(() => rmSync(repo, { recursive: true, force: true }));
+
+  it("uses a worktree's own install when it has one, and the repo's when it doesn't", () => {
+    const repos = install(repo);
+    const withInstall = worktree('own');
+    const own = install(withInstall);
+    expect(astroBin(repo)).toBe(repos);
+    expect(astroBin(withInstall)).toBe(own);
+    expect(astroBin(worktree('bare'))).toBe(repos);
+  });
+
+  it("never names one install's Astro in the build command", () => {
+    expect(hooks.build.command).not.toContain('node_modules');
   });
 });

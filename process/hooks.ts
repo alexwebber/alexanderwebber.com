@@ -8,8 +8,11 @@ import type { Hooks, Step } from '../.specify/extensions/house-process/scripts/n
 
 const ROOT = join(import.meta.dirname, '..');
 const ASTRO = join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs');
-/** A deploy build: no test previews (SHELL_PREVIEW unset); `astro check` is left to the gate. */
-const BUILD = `node scripts/gen-types.ts && node "${ASTRO}" build --silent`;
+/**
+ * A deploy build: no test previews (SHELL_PREVIEW unset); `astro check` is left to the gate. pr-ready
+ * also runs it in the base's worktree, so Astro comes from the folder it runs in, never from `ASTRO`.
+ */
+const BUILD = `node scripts/gen-types.ts && node "${join(ROOT, 'scripts', 'process', 'astro.ts')}" build --silent`;
 const STALE_HOURS = 6;
 
 const hoursAgo = (iso: string) => `${((Date.now() - Date.parse(iso)) / 3_600_000).toFixed(1)} h ago`;
