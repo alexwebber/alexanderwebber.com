@@ -73,7 +73,8 @@ work/
 
 ### `draft` (permissions: {}; secret: `CLAUDE_CODE_OAUTH_TOKEN` only)
 
-1. Download the `work` artifact into a fresh folder; set `HOME` to an empty temporary folder.
+1. Download the `work` artifact into a fresh folder; set `HOME` to an empty temporary folder, and run with
+   `--safe-mode`, so no `CLAUDE.md` in a parent folder loads (R10).
 2. Install the pinned Claude Code.
 3. Run, in `work/`, the command in research.md R10, with `--model` and `--max-turns` from the repository's
    variables.
