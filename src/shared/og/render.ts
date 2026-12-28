@@ -1,13 +1,12 @@
 // Share-preview images (T075, FR-072): satori lays a card out as SVG, sharp rasterises it to a
 // 1200 x 630 PNG, at build time only. Text is drawn with the bundled Inter (OFL 1.1, fontsource
 // 5.3.0, Latin subset; see fonts/OFL.txt), so the images look the same on every build machine.
-// Satori reads WOFF but not WOFF2.
 //
 // Pages link to /og/<name>.png (contracts/routes.md); each image is a static endpoint built with
 // ogEndpoint(). Sections pass their own colours, so shared code holds no section identity.
 //
 // `font: 'display'` (spec 006 T026; research.md R9) draws the title in the professional look's display
-// face, Space Grotesk 700, read from its @fontsource package's WOFF as the CV's card does; the rest
+// face, Space Grotesk 700, read from its @fontsource package's WOFF2 as the CV's card does; the rest
 // stays Inter. Without it a card renders exactly as before.
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -62,7 +61,7 @@ export const PROFESSIONAL_OG_COLOURS: OgColours = {
 const FONT_DIR = 'src/shared/og/fonts';
 // Resolved as Node resolves a package from the repo root, walking up to the nearest node_modules: a
 // drill's scratch copy of the site has none of its own (tests/helpers/scratch-site.ts).
-const DISPLAY_FONT = '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff';
+const DISPLAY_FONT = '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2';
 const DISPLAY_FAMILY = 'Space Grotesk';
 
 type Fonts = Parameters<typeof satori>[1]['fonts'];

@@ -6,8 +6,7 @@
 // The CV draws its own card rather than going through the shared ogEndpoint: that card is words only,
 // in Inter, and the plan keeps src/shared unchanged for this feature (plan.md *Structure Decision*).
 // It renders the same way (satori lays the card out as SVG, sharp rasterises it to a 1200 x 630 PNG,
-// at build time only) at the shared size, with Space Grotesk 700 from its @fontsource package's WOFF
-// (satori can't read WOFF2).
+// at build time only) at the shared size, with Space Grotesk 700 from its @fontsource package's WOFF2.
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -37,7 +36,7 @@ export const CV_OG_COLOURS = {
 
 // Resolved as Node resolves a package from the repo root (builds run there), walking up to the nearest
 // node_modules: a drill's scratch copy of the site has none of its own (tests/helpers/scratch-site.ts).
-const FONT = '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff';
+const FONT = '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2';
 
 /** The layout's fixed measures, in pixels of the 1200 x 630 card. */
 export const LAYOUT = {

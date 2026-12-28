@@ -6,8 +6,8 @@
 // Writing draws its own card rather than the shared cardTree, which adds the site name and has no room
 // for a list of headlines, and src/shared gains nothing in this feature (plan.md *Structure Decision*;
 // T050). It renders as the shared one does (satori lays the card out as SVG, sharp rasterises it, at
-// build time only), at the shared size, with the shared Inter WOFF files (satori can't read WOFF2:
-// research.md R6). Satori sizes boxes content-box, so the sized root has no padding (share-images tips).
+// build time only), at the shared size, with the shared Inter WOFF files
+// (research.md R6). Satori sizes boxes content-box, so the sized root has no padding (share-images tips).
 // A headline too long for its line ends in an ellipsis, a title is clamped at three lines (an
 // 80-character title needs three at most), and a word longer than a line breaks anywhere, so a long
 // brief never spills off the card.
