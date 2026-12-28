@@ -9,13 +9,13 @@
 // label size, also domain/labels.ts) changes. Commit the result. tests/unit/cv-labels.test.ts fails
 // while the committed file differs from what this script writes.
 //
-// How: the fonts' WOFF 1 files (zlib-compressed tables) are read with Node's zlib, so no font library
+// How: the fonts' WOFF2 files (one Brotli stream) are read with Node's zlib, so no font library
 // is needed (none is a dependency of this project). From each: `head` (units per em), `hhea` (how many
 // full metrics), `hmtx` (advance widths) and `cmap` (character to glyph, formats 4 and 12). Kerning is
 // left out: it mostly narrows a pair, so the estimate stays on the wide side, which labels.ts wants.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { inflateSync } from 'node:zlib';
+import { brotliDecompressSync } from 'node:zlib';
 import { isMain } from './lib/walk.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -23,8 +23,8 @@ const ROOT = join(import.meta.dirname, '..');
 export const LABEL_SIZE = 13;
 export const METRICS_FILE = join(ROOT, 'src', 'sections', 'cv', 'domain', 'metrics.json');
 const FONTS = {
-  '400': 'node_modules/@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff',
-  '600': 'node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff',
+  '400': 'node_modules/@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff2',
+  '600': 'node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2',
 } as const;
 
 export interface FontMetrics {
@@ -41,20 +41,48 @@ export interface Metrics {
   weights: Record<keyof typeof FONTS, FontMetrics>;
 }
 
-/** The sfnt tables of a WOFF 1 file, decompressed, by tag. */
-export function woffTables(woff: Buffer): Map<string, Buffer> {
-  if (woff.toString('latin1', 0, 4) !== 'wOFF') throw new Error('not a WOFF 1 file');
-  const count = woff.readUInt16BE(12);
-  const tables = new Map<string, Buffer>();
+/** The WOFF2 format's numbers for the tables read here; any other table is only stepped over. */
+const TAGS: Record<number, string> = { 0: 'cmap', 1: 'head', 2: 'hhea', 3: 'hmtx' };
+/** `glyf` and `loca`: the two tables whose version 0 is the transformed form, not the plain one. */
+const OUTLINES = [10, 11];
+
+/** The sfnt tables of a WOFF2 file that this script reads, decompressed, by tag. */
+export function woff2Tables(woff2: Buffer): Map<string, Buffer> {
+  if (woff2.toString('latin1', 0, 4) !== 'wOF2') throw new Error('not a WOFF2 file');
+  if (woff2.toString('latin1', 4, 8) === 'ttcf') throw new Error('a font collection, not one font');
+  const count = woff2.readUInt16BE(12);
+  const compressed = woff2.readUInt32BE(20);
+  let at = 48;
+  // A length is written in base 128, the high bit set on every byte but the last.
+  const length = () => {
+    let value = 0;
+    for (;;) {
+      const byte = woff2.readUInt8(at++);
+      value = value * 128 + (byte & 0x7f);
+      if (byte < 0x80) return value;
+    }
+  };
+  const entries: { tag?: string; stored: number }[] = [];
   for (let i = 0; i < count; i++) {
-    const at = 44 + i * 20;
-    const tag = woff.toString('latin1', at, at + 4);
-    const offset = woff.readUInt32BE(at + 4);
-    const compLength = woff.readUInt32BE(at + 8);
-    const origLength = woff.readUInt32BE(at + 12);
-    const raw = woff.subarray(offset, offset + compLength);
-    tables.set(tag, compLength < origLength ? inflateSync(raw) : Buffer.from(raw));
+    const flags = woff2.readUInt8(at++);
+    const known = flags & 0x3f;
+    const version = flags >> 6;
+    if (known === 0x3f) at += 4; // a tag spelled out: none of ours
+    const plain = length();
+    const transformed = OUTLINES.includes(known) ? version !== 3 : version !== 0;
+    const tag = TAGS[known];
+    if (tag && transformed) throw new Error(`the ${tag} table is stored transformed, which this script doesn't read`);
+    entries.push({ tag, stored: transformed ? length() : plain });
   }
+  // Every table sits in one Brotli stream, in the directory's order.
+  const data = brotliDecompressSync(woff2.subarray(at, at + compressed));
+  const tables = new Map<string, Buffer>();
+  let offset = 0;
+  for (const { tag, stored } of entries) {
+    if (tag) tables.set(tag, data.subarray(offset, offset + stored));
+    offset += stored;
+  }
+  if (offset !== data.length) throw new Error("the WOFF2 file's tables don't add up to its data");
   return tables;
 }
 
@@ -110,8 +138,8 @@ export function cmap(table: Buffer): Map<number, number> {
 const up = (v: number) => Math.ceil(v * 100) / 100;
 
 /** One font file's advance widths at `size`, for every character it maps that isn't a control character. */
-export function fontMetrics(woff: Buffer, size = LABEL_SIZE): FontMetrics {
-  const tables = woffTables(woff);
+export function fontMetrics(woff2: Buffer, size = LABEL_SIZE): FontMetrics {
+  const tables = woff2Tables(woff2);
   const need = (tag: string) => {
     const t = tables.get(tag);
     if (!t) throw new Error(`no ${tag} table`);
