@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.self-merge.md
-  version: 0.32.0
+  version: 0.35.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -24,7 +24,8 @@ the category and the checks. It isn't a judgement the agent makes.
    them. `--check` says what it would do and changes nothing.
 3. **Act on what it prints:**
    - `SELF-MERGED`: done. session-start lists it for a week, so the owner sees it in their next review.
-     Tidy the local branch and worktree as after a merge. A record PR needs no after-merge record
+     Tidy the local branch and worktree as after a merge (a worktree's `node_modules` junction is
+     removed first: tips-windows-cloud). A record PR needs no after-merge record
      of its own: session-start's check of main's workflows catches a red Gate.
    - `NOT A RECORD PR`: it waits for the owner like any PR. Each line says why: a file outside the
      records, an unticked box, a check not green, a label. Don't reshape a PR to get it through: a

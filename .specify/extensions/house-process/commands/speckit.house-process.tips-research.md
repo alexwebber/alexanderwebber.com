@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, fit to the core interaction before reuse, recurring options' monthly cost, and WebFetch saving long pages to a file; and Claude in Chrome's javascript_exec limits, a second vendor's usage groups. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
+description: "Agent tips for research: reading a platform's terms first, product-specific API subscriptions, docs that need a real browser, verifying what a form is for before sending the owner to it, trying a test environment's existing items before calling it broken, shortlists that cover the whole brief, re-testing decisions when a new source arrives, listing sites and a retailer's whole stock, per-variant specification sheets, a buyer's own duties, vendors' end-of-feature notices, publishers that refuse automated reads, fit to the core interaction before reuse, recurring options' monthly cost, and WebFetch saving long pages to a file; and Claude in Chrome's javascript_exec limits, a second vendor's usage groups, framing a fan-out with a floor and exclusions, critics recomputing the sums, pricing a fan-out in tokens, naming each agent's model. Read before researching a platform, an API, a purchase or a sign-up step for the owner."
 ---
 
 # Agent tips: Research
@@ -84,3 +84,25 @@ candidates* in the moment, and the lesson harvest adds it here.
   usage panel,** not only its pricing page. One plan offered the same Claude model, but in a
   separate group with small limits of its own: one session used half that group's week. The
   plan's real capacity is its own models; the others are a reserve for a short task.
+- **Frame a costly fan-out with a floor and exclusions.** Before research agents rank options
+  against a goal, the frame round asks two questions beside the measures: the smallest result
+  that would make an option worth pursuing, and what is ruled out even if it scored best. Without
+  them, a fan-out can rank first what the owner would never pick, or keep survivors all below a
+  bar nobody stated. Asked up front, one cheap pass estimating each area's best plausible result
+  rules most options out before the full research and critics run.
+- **A critic recomputes the figures the verdict rests on.** Name them in its brief, and have it
+  recompute each from the source, the researcher's own sums and assumptions above all: is the
+  measure circular, is the figure read as the source gives it, how many of the counted cases are
+  independent? In one round half the critics overturned their page's proposal on its own
+  arithmetic: a metric that was zero by construction, an effect misread tenfold from its source,
+  and a sample counted several times over. A critic told only to "check the figures" confirms the
+  links and misses these.
+- **Price a fan-out in tokens before it starts.** Count about 200k tokens for each web researcher
+  and 100k for each critic, multiply by the agents, and say the figure. A guess of "about a fifth
+  of the window" for twelve agents came to well over a million tokens and nearly exhausted the
+  window, which is shared with every other session running at the time.
+- **Name the model on every research and critic agent.** One left unnamed inherits the main
+  session's model: in one fan-out the critics inherited a costlier main session's, and the run
+  used a large share of the plan's allowance. Research and critic agents run on Opus unless
+  the owner asks for more; a main session on a costlier model says what the fan-out will cost
+  before it starts, and a session that only orchestrates one is started on Opus.

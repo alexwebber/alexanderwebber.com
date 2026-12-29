@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.match-solutions.md
-  version: 0.32.0
+  version: 0.35.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -18,7 +18,7 @@ anything is built, the agent searches the catalogue, proposes a reuse at each le
 confirms it in the first question round. The owner sees the reuse before it is built, and the
 brief's record later shows how much it saved.
 
-It runs for every piece of work, in either lane: a new app (before `new-project.ps1`, since an app
+It runs for every piece of work, in either lane: a new app (before `new-project.mjs`, since an app
 match may mean copying a project instead), a feature of an existing project (offered before
 `/speckit-specify`), and each light-lane brief.
 
@@ -58,8 +58,8 @@ has its match, and otherwise stops and says the match step hasn't run.
    Check each candidate's *Doesn't fit when* against the brief, and drop the ones it rules out.
    `proven-with` is a record, not a recommendation: re-check each version against its current
    release when the reuse is planned (*Research before choosing dependencies*). For each building
-   block kept, check that its code is still where `lives:` says: `pwsh
-   .specify/extensions/house-process/scripts/powershell/resolve-lives.ps1 -Entry <ids> -Fetch`
+   block kept, check that its code is still where `lives:` says: `node
+   .specify/extensions/house-process/scripts/node/resolve-lives.mjs --entry <ids> --fetch`
    lists the files at the source's `origin/main` and exits 2 on a path that has moved. A moved
    path goes on the harvest's list.
 

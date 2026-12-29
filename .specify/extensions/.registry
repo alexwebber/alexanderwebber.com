@@ -17,12 +17,12 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-20T21:30:54.726357+00:00"
+      "installed_at": "2026-12-29T07:47:58.468774+00:00"
     },
     "house-process": {
-      "version": "0.32.0",
+      "version": "0.35.0",
       "source": "local",
-      "manifest_hash": "sha256:a93662c492943cd62fd80c8eaba79c6b1d589181c8a257eacb71cd4205b2eae1",
+      "manifest_hash": "sha256:0afcff6c63bd86e7b1d99cb0be3696e34bf170c20c965f4507e0dcf030904877",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -67,7 +67,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-20T21:30:58.387585+00:00"
+      "installed_at": "2026-12-29T07:48:01.719712+00:00"
     }
   }
 }

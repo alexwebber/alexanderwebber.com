@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for shell commands and processes: stopping servers safely (stop-dev-server.ps1 for wrangler, vite and astro), workspace members' bins, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1's trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, lists passed through pwsh -File, $ patterns in String.replace, Node 24 reading stdin as TypeScript, commands that background themselves, Node's floor for running .ts files, and backslash-f in Windows paths; and Write or Edit in place of heredocs, execFileSync's maxBuffer, .NET file calls ignoring Set-Location. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh."
+description: "Agent tips for shell commands and processes: stopping servers safely (stop-dev-server.mjs for wrangler, vite and astro), workspace members' bins, heredocs and backslashes, reading test output, Git Bash path rewriting, sed and node -e on Windows, generator reruns under autocrlf, User-Agents and re-reading settings, PowerShell 5.1's trailing backslashes, byte-order marks and CRLF splices, wait loops without jq, lists passed through pwsh -File, $ patterns in String.replace, Node 24 reading stdin as TypeScript, commands that background themselves, Node's floor for running .ts files, and backslash-f in Windows paths; and Write or Edit in place of heredocs, execFileSync's maxBuffer, .NET file calls ignoring Set-Location. Read before starting or stopping a long-running process, writing files from a shell, or scripting gh."
 ---
 
 # Agent tips: Shell and processes
@@ -19,8 +19,8 @@ candidates* in the moment, and the lesson harvest adds it here.
   failures were read as passes.
 - **One preview or dev server at a time.** Stop your own before running end-to-end tests, or
   Playwright's `webServer` can fail to start.
-- **Stop a dev server with `stop-dev-server.ps1 -Port <port>`** (`pwsh
-  .specify/extensions/house-process/scripts/powershell/stop-dev-server.ps1`). `wrangler dev` is
+- **Stop a dev server with `stop-dev-server.mjs --port <port>`** (`node
+  .specify/extensions/house-process/scripts/node/stop-dev-server.mjs`). `wrangler dev` is
   two `node` processes over two `workerd` processes and an `esbuild` service; stopping only the
   one holding the port leaves the rest running or restarting it. The script finds the
   listener, checks it is a dev server, and stops it with its `node` parents and everything

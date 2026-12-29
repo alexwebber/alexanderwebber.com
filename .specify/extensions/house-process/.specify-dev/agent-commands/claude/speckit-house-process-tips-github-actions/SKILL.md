@@ -1,11 +1,11 @@
 ---
 name: speckit-house-process-tips-github-actions
-description: 'Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets by plan, a gate without branch protection, path filters on required checks, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch; and conflicting PRs that get no runs. Read before writing or changing a workflow, a composite action, or CI checks.'
+description: 'Agent tips for GitHub Actions: unreliable schedule triggers, billed minutes per job, read-only builds with a separate write job, bash -e in retry loops, setup-node, Playwright installs, red non-required checks, continue-on-error, jq, rulesets by plan, a gate without branch protection, path filters on required checks, npm overrides, finding runs by commit, createdAt in run listings, CodeQL PR alerts and path-injection, proving a step ran, and whether a merge publishes by itself or needs a dispatch; and conflicting PRs that get no runs, any run that must happen needing a reliable trigger. Read before writing or changing a workflow, a composite action, or CI checks.'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-github-actions.md
-  version: 0.32.0
+  version: 0.35.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -23,6 +23,10 @@ candidates* in the moment, and the lesson harvest adds it here.
   token holding Actions: write on that repo only). Keep `schedule` as a sparse backup whose
   first job skips the run if a dispatched run is recent, and opens an issue when dispatches stop,
   so a dead external trigger isn't silent.
+- **The same goes for any run that must happen,** not only fresh data: a nightly check, a drill,
+  a report. One was put on `schedule` because it wasn't about freshness, and its first night never
+  ran. Give it a reliable trigger (a dispatch from an external cron, or from the last job of a
+  workflow that is itself dispatched) and something that notices when a night is missing.
 - **Minutes are billed per job, each rounded up to a whole minute.** Estimate jobs per run ×
   runs per day, not run time. A 2-hourly refresh split into many short jobs used about 55
   minutes a day, against an estimate based on run time. The runs `timing` API reported 0

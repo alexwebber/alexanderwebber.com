@@ -21,3 +21,5 @@ data/home/**/*.yaml text eol=lf
 tests/fixtures/home-preview/**/data/**/*.yaml text eol=lf
 tests/fixtures/home-preview/**/data/**/*.json text eol=lf
 *.jpg binary
+# Bash can't run a script with CRLF line endings (a Windows checkout with core.autocrlf).
+*.sh text eol=lf

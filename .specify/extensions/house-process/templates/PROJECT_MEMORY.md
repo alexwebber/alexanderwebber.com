@@ -100,7 +100,7 @@ Update this as decisions get made — treat it as the source of truth alongside
   that matter: new releases of core components (Spec Kit, the main framework, key libraries),
   security fixes that affect us, and fixes/features we'd benefit from. New dependencies start on
   their current release. Routine bumps of supporting tools that work fine can be skipped — the
-  agent recommends rather than blanket-upgrading. Run software-factory's `scripts/check-versions.ps1`
+  agent recommends rather than blanket-upgrading. Run software-factory's `scripts/check-versions.mjs`
   at the start of a work session. A deliberate pin of a core component gets a decisions-log
   entry saying why.
 - **Research before choosing dependencies.** Verify a library/service is current and maintained

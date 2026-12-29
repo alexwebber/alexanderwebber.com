@@ -1,11 +1,11 @@
 ---
-description: "Upgrade Spec Kit or the house bundle in a project: check the release notes, upgrade the specify CLI, run scripts/upgrade-speckit.ps1 in a worktree of the project's main, review the diff, record it and raise a PR. Use when the session-start version check shows a new Spec Kit release, or after a house-process or preset change has merged in software-factory."
+description: "Upgrade Spec Kit or the house bundle in a project: check the release notes, upgrade the specify CLI, run scripts/upgrade-speckit.mjs in a worktree of the project's main, review the diff, record it and raise a PR. Use when the session-start version check shows a new Spec Kit release, or after a house-process or preset change has merged in software-factory."
 ---
 
 # Upgrade Spec Kit or the house bundle
 
 `PLAYBOOK.md` > *Upgrading Spec Kit* is the full procedure; this command runs it for one project.
-A new Spec Kit release is an important update (`scripts/check-versions.ps1`), so it isn't skipped.
+A new Spec Kit release is an important update (`scripts/check-versions.mjs`), so it isn't skipped.
 
 ## Steps
 
@@ -22,13 +22,17 @@ A new Spec Kit release is an important update (`scripts/check-versions.ps1`), so
    (`git worktree add -b chore-speckit-<version> ../<project>-upgrade origin/main`: without `-b` the
    worktree is detached), so streams working side by side in the
    shared checkout aren't switched under them. A project with one stream can use its clean,
-   fast-forwarded `main` instead. Run `C:\Projects\software-factory\scripts\upgrade-speckit.ps1`
-   there; running it twice is harmless (family-admin). It makes its own
+   fast-forwarded `main` instead. Run `node <software-factory>/scripts/upgrade-speckit.mjs`
+   there (or from anywhere with `--project-dir <path>`); running it twice is harmless. It makes its own
    `chore-speckit-<version>` branch off `origin/main` (from `main`, or on a detached worktree); a
    branch made by hand first is left empty.
    It backs up, re-inits, reinstalls extensions then presets then the playbook's extensions,
-   restores the backups and compares `extensions.yml` as parsed YAML.
-5. **Review the diff** with `git diff --ignore-cr-at-eol --stat` (on a `core.autocrlf` checkout
+   restores the backups and compares `extensions.yml` as parsed YAML. It also makes the project work
+   in a cloud session: the SessionStart hook where the project has none, LF for `.sh` files, and
+   their executable bits, which it stages. **A project still on the `ps` scripts moves to `sh` in the
+   same run with `--script sh`**, unless it has a reason not to: `sh` runs on a laptop (through Git
+   Bash on Windows) and in the cloud, which has no PowerShell.
+5. **Review the diff** with `git diff HEAD --ignore-cr-at-eol --stat` (on a `core.autocrlf` checkout
    most files show as modified). Act on each line the script reported: real `extensions.yml`
    differences, skills added or removed, a constitution template that no longer resolves to the
    house preset. Check the project's own skills that wrap Spec Kit commands still match.

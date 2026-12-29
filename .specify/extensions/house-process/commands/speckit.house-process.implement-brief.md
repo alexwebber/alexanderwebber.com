@@ -123,7 +123,7 @@ answer. A subagent can't ask, so the brief says how each one runs without the ow
   the design has a pipeline or an agent write, the check names where it first lands and who can
   read it there before approval. One plan's check passed a design that put an agent's unapproved
   draft in a public repository's PR; only `/speckit-analyze` caught it.
-- **Branch:** `setup-plan.ps1` reports the feature from `.specify/feature.json`, not the branch
+- **Branch:** `setup-plan` reports the feature from `.specify/feature.json`, not the branch
   that's checked out. Name the branch in the brief and have the subagent check it before
   committing. On a branch not named `NNN-feature` (e.g. `004-interactive-cv-tasks`), the setup
   scripts ignore `SPECIFY_FEATURE` and fail ("Feature directory not found"): give
@@ -146,7 +146,7 @@ is settled:
 - **Its own worktree** (`git worktree add`, then copy `.specify/feature.json` in) whenever
   another session may use the main checkout: one session switched the branch under a running
   subagent, which would have read old files and committed onto the wrong branch.
-- **Check the feature folder before implementing.** `check-prerequisites.ps1 -Json` on a slice
+- **Check the feature folder before implementing.** `check-prerequisites` (`--json`, or `-Json` for the ps scripts) on a slice
   branch reported an older spec's folder from a stale feature pointer. The subagent compares
   `FEATURE_DIR`'s number with the branch's before trusting it.
 - **`/speckit-constitution`:** amend the file in place (an amendment isn't rebuilt from the
@@ -156,26 +156,27 @@ is settled:
   proposed wording.
 - **Hooks:** say which mandatory hooks run and which are replaced (e.g. `speckit.git.commit` by
   `speckit-house-process-commit-step`).
-- **Ticking tasks:** `pwsh .specify/extensions/house-process/scripts/powershell/tick-tasks.ps1
-  -File <tasks.md> -Tasks T011,T012` ticks them, and `-Note "<text>"` (with `-NoTick` for a task
-  left open) adds a note line under the first task named. It keeps CRLF, the encoding and every
+- **Ticking tasks:** `node .specify/extensions/house-process/scripts/node/tick-tasks.mjs
+  --file <tasks.md> --tasks T011,T012` ticks them, and `--note "<text>"` (with `--no-tick` for a
+  task left open) adds a note line under the first task named. It keeps CRLF, the encoding and every
   other byte, where sed and one-off scripts didn't on Windows checkouts.
-- **Copy and port tasks** (a building block from the catalogue): the subagent first runs `pwsh
-  .specify/extensions/house-process/scripts/powershell/resolve-lives.ps1 -Entry <ids> -Fetch
-  -Export <scratch folder>`. It resolves each entry's `lives:` line against the source project's
+- **Copy and port tasks** (a building block from the catalogue): the subagent first runs `node
+  .specify/extensions/house-process/scripts/node/resolve-lives.mjs --entry <ids> --fetch
+  --export <scratch folder>`. It resolves each entry's `lives:` line against the source project's
   `origin/main`, not a sibling checkout that may be behind or dirty, and exports those exact
   files to read from. Exit 2 means a `lives:` path has moved: report it for the harvest and find
   the file at that commit rather than guessing. `IMPORTED` lines are files the copies import
   that `lives:` doesn't list (exported too): copy a helper, and report it for the entry; replace
   the source project's own code in the port. The provenance lines it prints (entry, project,
-  commit) go in the PR body; the harvest's `reused-by` lines come from them. `-Tasks` prints the
+  commit) go in the PR body; the harvest's `reused-by` lines come from them. `--tasks` prints the
   same as copy-task lines, for `/speckit-tasks`.
 - **Proving checks fail** (a new checker or its tests, a gate drill): write the breaks as a JSON
-  plan and run `pwsh .specify/extensions/house-process/scripts/powershell/prove-fails.ps1 -Plan
+  plan and run `node .specify/extensions/house-process/scripts/node/prove-fails.mjs --plan
   <plan.json>`. It checks every edit first, runs the commands on the clean tree, plants every
-  break in one batch (`-Mode Each` for one at a time), and reports which command stopped each
+  break in one batch (`--mode each` for one at a time), and reports which command stopped each
   break and whether a `mustNotPrint` value was printed. Then it restores every byte from a
-  journal; after a killed run, `-Restore` does it. Keep the plan in the scratch folder, not
+  journal; after a killed run, `--restore` does it. A plan's commands
+  run in the system's shell, so keep them to `npm run <script>` or `node <file>`. Keep the plan in the scratch folder, not
   the repo: it holds the planted values. Its table goes in the PR body.
 
 ## When it returns

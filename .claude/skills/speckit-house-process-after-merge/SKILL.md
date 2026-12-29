@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.after-merge.md
-  version: 0.32.0
+  version: 0.35.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -25,7 +25,11 @@ checks are set in its `process/hooks.ts`.
    - From Git Bash, prefix `MSYS_NO_PATHCONV=1` (or use PowerShell): Git Bash rewrites `/path/`
      into a Windows path, and the script refuses it.
 2. When it finishes, act on each `!` line:
-   - **Unticked boxes**: ask the owner now, or record that they answered elsewhere.
+   - **Unticked boxes**: ask the owner now, as one quick question with the recommended option
+     first (an unticked box has usually meant "as recommended"), or record that they answered
+     elsewhere; the record settles it for the next session-start.
+   - **A worktree to remove**: one whose `node_modules` is a junction to the main checkout's has
+     the junction removed first (tips-windows-cloud).
    - **The PR's checks or a workflow weren't green**: find out why from the run's failed log. A
      failed deploy after a green Gate may heal with the next deploy: say so, and check that it did.
    - **A live page doesn't answer as expected**: a real fault until shown otherwise. Check the

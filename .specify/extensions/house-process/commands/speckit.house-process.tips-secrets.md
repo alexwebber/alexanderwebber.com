@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for handling secrets: never printing a secrets file's lines, taking secrets from a file, no PowerShell pipes into gh secret set, keeping throwaway probes to what they may print, wrangler secret bulk, wrangler dev printing --env-file values, and Cloudflare's token prefixes. Read before reading, checking or setting any token, key or credential."
+description: "Agent tips for handling secrets: never printing a secrets file's lines, taking secrets from a file, no PowerShell pipes into gh secret set, keeping throwaway probes to what they may print, wrangler secret bulk, wrangler dev printing --env-file values, and Cloudflare's token prefixes; and a final newline before appending to a secrets file. Read before reading, checking or setting any token, key or credential."
 ---
 
 # Agent tips: Secrets
@@ -30,3 +30,8 @@ candidates* in the moment, and the lesson harvest adds it here.
   any other way of passing secrets before relying on it. (2026-12-06, wrangler 4.171.0.)
 - **Cloudflare API tokens now carry prefixes** (`cfut_`, `cfat_`, `cfk_`, `cfoat_`), and older
   40-character tokens still work, so a secret scan matches both. (2026-12-09, family-admin.)
+- **Check for a final newline before appending to a secrets or settings file.** An append
+  (`Add-Content`, `>>`) joined the new entry onto the last key's line, because the file didn't end
+  in a newline; a listing of names only caught it before anything read the key. Read the last
+  byte first and add a newline if it's missing, then confirm the line count went up by one,
+  listing names, never values.
