@@ -454,6 +454,59 @@ export function diffTrees(before, after) {
   return diff;
 }
 
+/**
+ * Pairs an added file with a removed one of the same content, folder and name but for the hash in it
+ * (`start.Ab12.js`, `start.Cd34.js`): a bundler's hash can depend on the folder it built in. The pairs move
+ * from `added` and `removed` to `renamed`; a file that could pair with two others stays where it is.
+ */
+export function pairRenamed(diff, before, after) {
+  const key = (path, hash) => `${path.replace(/[^/]*$/, (name) => name.replace(/[.-][\w-]{6,}(?=\.\w+$)/, ''))} ${hash}`;
+  const group = (paths, tree) => Map.groupBy(paths, (path) => key(path, tree.get(path)));
+  const [old, fresh] = [group(diff.removed, before), group(diff.added, after)];
+  const renamed = [...fresh].filter(([k, to]) => to.length === 1 && old.get(k)?.length === 1).map(([k, [to]]) => ({ from: old.get(k)[0], to }));
+  const [from, to] = [new Set(renamed.map((r) => r.from)), new Set(renamed.map((r) => r.to))];
+  return { ...diff, added: diff.added.filter((p) => !to.has(p)), removed: diff.removed.filter((p) => !from.has(p)), renamed };
+}
+
+/**
+ * A checkout's own path taken out of a built file's text, however it was written (either slash, a JSON
+ * string's doubled backslashes, any case on Windows), so two checkouts' builds compare equal. `roots` are
+ * the paths that mean "this checkout"; the longest is replaced first.
+ */
+export function maskRoots(text, roots, { windows = process.platform === 'win32' } = {}) {
+  let out = text;
+  for (const root of [...roots].sort((a, b) => b.length - a.length)) {
+    const pattern = root.split(/[\\/]+/).map(escapeRegExp).join('[\\\\/]+');
+    out = out.replace(new RegExp(`${pattern}(?![\\p{L}\\p{N}_-])`, windows ? 'giu' : 'gu'), '<root>');
+  }
+  return out;
+}
+
+/** A JSON file's text with every object's keys sorted, so key order doesn't count; other text as it is. */
+export function sortedJson(text) {
+  const sort = (value) =>
+    Array.isArray(value) ? value.map(sort) : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, sort(value[key])])) : value;
+  try {
+    return JSON.stringify(sort(JSON.parse(text)));
+  } catch {
+    return text;
+  }
+}
+
+/**
+ * The changed files of a diffTrees that are the same once each side's text is normalised, moved from
+ * `changed` to `masked`. `before(path)` and `after(path)` give a file's bytes; `normalise.before` and
+ * `.after` change its text. A binary file (a NUL byte in it) is never normalised.
+ */
+export function settleChanged(diff, { before, after, normalise }) {
+  const text = (bytes) => (bytes.includes(0) ? undefined : bytes.toString('utf8'));
+  const masked = diff.changed.filter((path) => {
+    const [a, b] = [text(before(path)), text(after(path))];
+    return a !== undefined && b !== undefined && normalise.before(a, path) === normalise.after(b, path);
+  });
+  return { ...diff, changed: diff.changed.filter((path) => !masked.includes(path)), masked };
+}
+
 /** Up to `limit` paths listed, then a count by extension. */
 export function summarisePaths(paths, limit) {
   if (paths.length <= limit) return paths;

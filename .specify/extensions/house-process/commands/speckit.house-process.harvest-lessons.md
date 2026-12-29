@@ -63,7 +63,7 @@ still says what the project now does.
      entry in the catalogue's format, with the project that proved it and the versions it used.
      The brief's *Built new* line is the first place to look.
    - **Reuse.** Each entry the work reused (the brief's *The match*) gains this project in its
-     `reused-by`, with the level and the source commit the PR body recorded (`resolve-lives.ps1`
+     `reused-by`, with the level and the source commit the PR body recorded (`resolve-lives.mjs`
      prints it), and any `lives:` path the work found moved is corrected. When that is a building
      block's second project, propose
      extracting its code into the factory as its own piece of work (the catalogue's *Extracting*),
@@ -93,7 +93,7 @@ still says what the project now does.
      `~/.claude/CLAUDE.md`.
    - **SDD-general** → the software-factory repo. Prefer encoding it where it applies
      automatically — a template (`PROJECT_MEMORY.md` working norms, `CLAUDE.md`, constitution
-     preset), a hook/command, or `scripts/new-project.ps1` — and fall back to `PLAYBOOK.md`
+     preset), a hook/command, or `scripts/new-project.mjs` — and fall back to `PLAYBOOK.md`
      (Lessons, Windows gotchas, or the relevant procedure) only when it can't be automated. A
      technical tip for one area (a framework, CI, a host, a shell) goes in the matching topic
      skill, `commands/speckit.house-process.tips-<topic>.md`, or a new topic; a procedure any

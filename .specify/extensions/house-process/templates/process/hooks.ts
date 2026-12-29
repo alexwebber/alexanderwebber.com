@@ -66,8 +66,15 @@ export default {
 
 	// The build whose output pr-ready compares with the branch's base on main. `command` runs in the
 	// repo and in a temporary worktree at .process/base/ (inside the repo, so the project's
-	// node_modules are found by walking up: name tools by absolute path, e.g. from import.meta.dirname),
-	// `output` is the folder it writes, relative to either.
+	// node_modules are found by walking up), `output` is the folder it writes, relative to either.
+	// Resolve the build's tool from the working directory (e.g. `npx --no-install astro build`), not
+	// by absolute path from the repo root: when the lockfile changed, the base gets its own `npm ci`,
+	// and a tool named from the root runs the branch's new version against the base's old packages.
+	// A checkout's own path is masked in text files. What else changes on every build (a build time) is
+	// best pinned through `env`, since it can change hashed file names too: for SvelteKit, set
+	// `version: { name: process.env.BUILD_VERSION ?? Date.now().toString() }` in Kit's config and
+	// `env: { BUILD_VERSION: 'compare' }` here. `normalise(text, file)` takes the rest out of a file's text
+	// (a service worker's list of files, whose order follows their hashes: sort it).
 	// build: { command: 'npm run build', output: 'dist', env: {} },
 
 	// --- after-merge ---------------------------------------------------------------------------

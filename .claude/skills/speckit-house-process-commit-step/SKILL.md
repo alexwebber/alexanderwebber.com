@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.commit-step.md
-  version: 0.32.0
+  version: 0.35.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -23,19 +23,17 @@ running a `/speckit-*` step use it too.
 1. List exactly what the step wrote (e.g. the feature folder, plus `PROJECT_MEMORY.md` only if the
    brief says you own that edit). Never pass `.`. To delete a file, use `rm`, not `git rm`:
    `git rm` stages it, and the script refuses when anything is already staged. Name the deleted
-   path in `-Paths`.
+   path in `--paths`.
 2. Run, from the repo root:
 
-   ```powershell
-   pwsh .specify/extensions/house-process/scripts/powershell/commit-step.ps1 `
-     -Message "<type>(<feature>): <what>" `
-     -Paths <path1>,<path2> `
-     -CoAuthor "<the model name and email from your attribution instructions>"
+   ```sh
+   node .specify/extensions/house-process/scripts/node/commit-step.mjs --message "<type>(<feature>): <what>" --paths <path1>,<path2> --co-author "<the model name and email from your attribution instructions>"
    ```
 
-   Commas or separate array items both work (`pwsh file.ps1` passes `a,b` as one string; the
-   script splits it). The co-author is the one your session's attribution reminder gives, not a
-   remembered one.
+   Paths are from the repository's root and taken literally (`[state].astro` is a file's name); give
+   `--paths` more than once if you prefer. The co-author is the one your session's attribution
+   reminder gives, not a remembered one. If a commit hook refuses, nothing is committed and the
+   paths are unstaged again.
 3. Read the file list it prints. If something unexpected is in it, `git reset --soft HEAD~1` and
    fix the paths.
 

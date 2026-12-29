@@ -21,7 +21,6 @@ import {
   checkboxes,
   directCommits,
   dueTriggers,
-  has,
   loadContext,
   MAIN_LOG_FORMAT,
   makeReport,
@@ -221,14 +220,12 @@ const builtIns = [
       } else {
         console.log('  No core packages listed (hooks coreNpm).');
       }
-      // software-factory's version check (Spec Kit, the bundle): PowerShell until CLOUD.md's item 4.
+      // software-factory's version check (Spec Kit and the tools).
       const factory = process.env.SOFTWARE_FACTORY_DIR ?? resolve(root, '..', 'software-factory');
-      const script = join(factory, 'scripts', 'check-versions.ps1');
-      const shell = ['pwsh', 'powershell'].find((s) => has(s, ['-NoProfile', '-Command', 'exit 0']));
-      if (!existsSync(script)) console.log(`  check-versions: no software-factory checkout at ${factory} (set SOFTWARE_FACTORY_DIR).`);
-      else if (!shell) console.log('  check-versions: not available here (no PowerShell; CLOUD.md, gap 3).');
+      const script = join(factory, 'scripts', 'check-versions.mjs');
+      if (!existsSync(script)) console.log(`  check-versions: no up-to-date software-factory checkout at ${factory} (pull it, or set SOFTWARE_FACTORY_DIR).`);
       else {
-        const out = run(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], root);
+        const out = run(process.execPath, [script], root);
         for (const line of out.split(/\r?\n/).filter((l) => /\S/.test(l))) console.log(`    ${line.trimEnd()}`);
       }
     },

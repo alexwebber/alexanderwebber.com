@@ -80,7 +80,13 @@ export interface Hooks {
   touchedTests?(files: string[], ctx: PrContext): Step[] | undefined;
   touchedSuites?: string[];
   suites?: { name: string; when: RegExp | ((file: string) => boolean); steps: Step[] }[];
-  build?: { command: string; output: string; env?: Record<string, string | undefined> };
+  build?: {
+    command: string;
+    output: string;
+    env?: Record<string, string | undefined>;
+    /** Takes out of a built text file what changes on every build; `file` is relative to `output`. */
+    normalise?(text: string, file: string): string;
+  };
   afterMerge?: { workflows?: string[]; deployJob?: RegExp; graceMinutes?: number };
   live?: {
     url?: string | ((ctx: Context) => string | undefined | Promise<string | undefined>);

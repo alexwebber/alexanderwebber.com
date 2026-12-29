@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.tips-git.md
-  version: 0.32.0
+  version: 0.35.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -31,7 +31,8 @@ candidates* in the moment, and the lesson harvest adds it here.
   which uses the viewer's sign-in (family-admin).
 - **`git worktree add` onto a folder an earlier worktree left behind fails, but still creates
   the branch.** Run `git worktree list` first, and reuse the old folder with `git switch` once its
-  branch is verified merged.
+  branch is verified merged. After a failed add, delete the branch it left behind (`git cherry`
+  shows nothing on it) before retrying, or the retry fails with "a branch named ... already exists".
 - **A label must exist before `gh issue create --label` uses it** (`gh label create` first).
 - **`gh event listen` fails with 403** where event subscriptions aren't enabled on the account
   (gh 2.106.0 suggests it in place of polling a PR). Wait for a merge with a background loop on

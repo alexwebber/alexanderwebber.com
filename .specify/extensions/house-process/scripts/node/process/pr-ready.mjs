@@ -18,13 +18,15 @@
 //
 // Build output: the base commit (merge-base with origin/main) is built in a temporary worktree under
 // .process/base/ (kept out of git through .git/info/exclude), the branch in place (kept with
-// --reuse-build if no suite ran), and every file under the hooks' `build.output` compared.
+// --reuse-build if no suite ran), and every file under the hooks' `build.output` compared. A text file
+// that differs only by its checkout's own path, by a file name's hash that follows from it, by a JSON file's key order, or by what the
+// hooks' `build.normalise` takes out, counts as identical, and the count says how many did.
 //
 // Exits 1 when something needs action. With no PR yet it says "no PR checks yet", never "checks green".
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import {
   addedLines,
   choosePr,
@@ -36,10 +38,14 @@ import {
   hashTree,
   loadContext,
   makeReport,
+  maskRoots,
   mergeEnv,
   nameMatches,
+  pairRenamed,
   playwrightCounts,
   readTerms,
+  settleChanged,
+  sortedJson,
   suitesFor,
   summarisePaths,
   tail,
@@ -226,12 +232,34 @@ const builtIns = [
         // With the branch's node_modules, a dependency bump read "269 identical" while the bundle had
         // changed: when the lockfile changed, the base gets its own install first (found before the
         // repo's by the walk up).
-        if (changed.includes('package-lock.json') && !step({ label: `npm ci for ${base.slice(0, 7)} (the lockfile changed)`, command: 'npm ci --no-audit --no-fund --loglevel=error', cwd: WORKTREE })) return;
+        const lockfileChanged = changed.includes('package-lock.json');
+        if (lockfileChanged && maskRoots(hooks.build.command, [root]).includes('<root>')) {
+          report.flag(false, "build.command names a tool by its path in this checkout, so both sides build with this branch's version: name it from the folder the build runs in (process/hooks.ts).");
+        }
+        if (lockfileChanged && !step({ label: `npm ci for ${base.slice(0, 7)} (the lockfile changed)`, command: 'npm ci --no-audit --no-fund --loglevel=error', cwd: WORKTREE })) return;
         if (!step({ ...build, label: `build of ${base.slice(0, 7)}`, cwd: WORKTREE })) return;
         const reuse = args.has('--reuse-build') && suites.length === 0 && existsSync(join(root, hooks.build.output));
         if (!reuse && !step({ ...build, label: 'build of this branch' })) return;
-        const diff = diffTrees(hashTree(join(WORKTREE, hooks.build.output)), hashTree(join(root, hooks.build.output)));
-        console.log(`  ${diff.same} identical, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed`);
+        const [was, now] = [join(WORKTREE, hooks.build.output), join(root, hooks.build.output)];
+        const own = (text, path) => {
+          const out = hooks.build.normalise?.(text, path) ?? text;
+          return path.endsWith('.json') ? sortedJson(out) : out;
+        };
+        const [wasTree, nowTree] = [hashTree(was), hashTree(now)];
+        const paired = pairRenamed(diffTrees(wasTree, nowTree), wasTree, nowTree);
+        const renames = (text) => paired.renamed.reduce((t, r) => t.replaceAll(posix.basename(r.from), posix.basename(r.to)), text);
+        const diff = settleChanged(paired, {
+          before: (path) => readFileSync(join(was, path)),
+          after: (path) => readFileSync(join(now, path)),
+          normalise: {
+            // The base finds the repo's node_modules two folders up; its paths there mean the same place.
+            before: (text, path) => own(renames(maskRoots(text, [WORKTREE, root]).replaceAll('../../node_modules/', 'node_modules/')), path),
+            after: (text, path) => own(maskRoots(text, [root]), path),
+          },
+        });
+        const settled = diff.masked.length + diff.renamed.length;
+        const how = settled ? ` (${settled} of them but for the build folder's path or key order${hooks.build.normalise ? ' or what build.normalise takes out' : ''})` : '';
+        console.log(`  ${diff.same + settled} identical${how}, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed`);
         for (const [label, paths] of [['Changed', diff.changed], ['Added', diff.added], ['Removed', diff.removed]]) {
           if (paths.length === 0) continue;
           console.log(`  ${label}:`);

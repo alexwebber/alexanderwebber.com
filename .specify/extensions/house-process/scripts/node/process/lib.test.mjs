@@ -1,5 +1,6 @@
 // Tests for lib.mjs and usage.mjs's pure functions: `node --test "extensions/house-process/scripts/node/**/*.test.mjs"`
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   addedLines,
@@ -15,7 +16,9 @@ import {
   expandPath,
   findTerms,
   followVerdict,
+  maskRoots,
   mergeEnv,
+  pairRenamed,
   parseCandidates,
   parseMainLog,
   parseTerms,
@@ -26,11 +29,14 @@ import {
   recordProblems,
   repoFromRemote,
   rollup,
+  settleChanged,
+  sortedJson,
   suitesFor,
   summarisePaths,
   todayIn,
   withExtras,
 } from './lib.mjs';
+import * as lib from './lib.mjs';
 import { logFolderName, sumLog } from '../usage.mjs';
 
 test('repoFromRemote reads https, ssh and the cloud proxy', () => {
@@ -284,4 +290,41 @@ test('checkProblems: every check green, and at least one', () => {
     ])),
     ['gate: still in_progress', 'terms: failure'],
   );
+});
+
+test('lib.d.mts declares exactly what lib.mjs exports', () => {
+  const types = readFileSync(new URL('./lib.d.mts', import.meta.url), 'utf8');
+  const declared = [...types.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]);
+  assert.deepEqual(declared.sort(), Object.keys(lib).sort());
+});
+
+test('maskRoots takes a checkout path out, however it is written', () => {
+  const roots = ['C:\\Projects\\app\\.process\\base', 'C:\\Projects\\app'];
+  const mask = (text) => maskRoots(text, roots, { windows: true });
+  assert.equal(mask('"C:\\\\Projects\\\\app\\\\.process\\\\base\\\\src" c:/projects/app/src'), '"<root>\\\\src" <root>/src');
+  assert.equal(mask('C:/Projects/app-two C:/Projects/app'), 'C:/Projects/app-two <root>');
+  assert.equal(maskRoots('/home/me/app/x /home/ME/app/x', ['/home/me/app'], { windows: false }), '<root>/x /home/ME/app/x');
+});
+
+test('pairRenamed pairs the same content under another hash, and nothing doubtful', () => {
+  const before = new Map([['js/start.Ab12Cd34.js', 'h1'], ['js/x.Ab12Cd34.js', 'h2'], ['js/two.aaaaaaaa.js', 'h3'], ['js/two.bbbbbbbb.js', 'h3'], ['a/old.js', 'h4']]);
+  const after = new Map([['js/start.Zz98Yy76.js', 'h1'], ['js/x.Zz98Yy76.js', 'changed'], ['js/two.cccccccc.js', 'h3'], ['b/old.js', 'h4']]);
+  const diff = pairRenamed(diffTrees(before, after), before, after);
+  assert.deepEqual(diff.renamed, [{ from: 'js/start.Ab12Cd34.js', to: 'js/start.Zz98Yy76.js' }]);
+  assert.deepEqual(diff.added, ['b/old.js', 'js/two.cccccccc.js', 'js/x.Zz98Yy76.js']);
+  assert.equal(diff.removed.length, 4);
+});
+
+test('sortedJson ignores key order, never list order', () => {
+  assert.equal(sortedJson('{"b":{"y":1,"x":[2,1]},"a":1}'), sortedJson('{ "a": 1, "b": { "x": [2, 1], "y": 1 } }'));
+  assert.notEqual(sortedJson('[1,2]'), sortedJson('[2,1]'));
+  assert.equal(sortedJson('not json'), 'not json');
+});
+
+test('settleChanged moves only files equal once normalised, and no binary one', () => {
+  const before = { 'a.js': 'at BASE', 'b.js': 'one', 'c.png': 'BASE\0' };
+  const after = { 'a.js': 'at HERE', 'b.js': 'two', 'c.png': 'HERE\0' };
+  const from = (files) => (path) => Buffer.from(files[path]);
+  const diff = settleChanged({ added: ['x'], removed: [], changed: ['a.js', 'b.js', 'c.png'], same: 3 }, { before: from(before), after: from(after), normalise: { before: (t) => t.replace('BASE', 'R'), after: (t) => t.replace('HERE', 'R') } });
+  assert.deepEqual(diff, { added: ['x'], removed: [], changed: ['b.js', 'c.png'], same: 3, masked: ['a.js'] });
 });

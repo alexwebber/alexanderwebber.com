@@ -29,7 +29,10 @@ candidates* in the moment, and the lesson harvest adds it here.
   removes the rest. Remove a worktree from the main checkout, never from a shell inside it:
   Windows refuses with "Permission denied".
 - **To remove a scratch folder holding a junction, delete the junction first** with
-  `cmd /c rmdir`: a recursive delete could reach the junction's target.
+  `cmd /c rmdir`: a recursive delete could reach the junction's target. The same holds for a
+  worktree whose `node_modules` is a junction to the main checkout's: `cmd /c rmdir
+  <worktree>\node_modules` before `git worktree remove`, and leave the folder first, or the delete
+  fails with "Permission denied" after git has already unregistered the worktree.
 - **A watcher that must outlive the editor starts through WMI** (`Invoke-CimMethod Win32_Process
   Create`). `Start-Process` from the agent's shell sits in VS Code's process tree and may be
   killed with it. A watcher waiting for VS Code to close can wait forever: its `Code` processes
@@ -39,8 +42,17 @@ candidates* in the moment, and the lesson harvest adds it here.
   `CLAUDE_CODE_REMOTE`, installs gated on lockfile hashes) rather than the environment's setup
   script: it's versioned and reviewed in a PR, and needs no settings screen. Only the network
   allowlist still needs the owner.
-- **A cloud image may have no `pwsh`,** so Spec Kit's PowerShell prerequisite scripts can't run
-  there. Take the feature folder from `.specify/feature.json` instead.
+- **A cloud image may have no `pwsh`,** so a project on Spec Kit's `ps` scripts can't run its
+  prerequisite checks there. Move it to the `sh` ones (software-factory's `upgrade-speckit.mjs
+  --script sh`), which also run on Windows through Git Bash; until then, take the feature folder from
+  `.specify/feature.json`. Not the `py` ones for a project used on both: `specify init` writes the
+  Python command it finds on that machine (`python` on one, `python3` on another) into the skills.
+- **A `.sh` file made on Windows needs two things to run elsewhere:** LF line endings (`*.sh text
+  eol=lf` in `.gitattributes`, since `core.autocrlf` checks it out with CRLF) and its executable bit
+  (`git update-index --chmod=+x`, since git on Windows records none).
+- **Name a temp folder uniquely, never by the time.** Two upgrades started in the same second shared
+  a backup folder named to the second, and one project was given the other's constitution. Use
+  `mkdtemp`.
 - **A cloud image's preinstalled Chromium may not match the project's Playwright.** Build 1243
   was installed where Playwright 1.64.1 wanted 1248; symlinking `/opt/pw-browsers/chromium*-1248`
   to the 1243 folders ran the whole suite without `playwright install`.

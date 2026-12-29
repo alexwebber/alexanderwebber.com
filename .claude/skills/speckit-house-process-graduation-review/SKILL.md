@@ -5,7 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: Alex Webber
   source: house-process:commands/speckit.house-process.graduation-review.md
-  version: 0.32.0
+  version: 0.35.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -115,7 +115,7 @@ them first.
    (a scratch file), so the PR lists them in that order with their answers. Many "can it deploy"
    questions are best proven together by a drill script that plants one fault at a time on a
    scratch copy, with a sentinel word in every text field, printing one line per fault:
-   `prove-fails.ps1 -Mode Each` (house-process scripts) runs such a plan, with the sentinel in
+   `prove-fails.mjs --mode each` (house-process scripts) runs such a plan, with the sentinel in
    `mustNotPrint`.
 4. **Triage the findings** into a table: finding, severity, outcome.
    - **Medium or worse**: fix it in this PR, with a test that fails without the fix.

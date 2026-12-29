@@ -12,7 +12,7 @@ read on demand (search for the topic at hand); this file keeps what's next and h
   003's launch is done: live checks (T087), guided review (T088), reader test skipped (T089). The
   review's desktop changes are live (#134 to #137): on a wide screen the chapter list sits beside the
   text, 18 px from 1200 px, the usual frame. The first nightly Quality run with the story passed every
-  page type. House-process 0.32.0 (record PRs merge themselves, 2026-12-20) and Spec Kit 1.5.1 (2026-12-17) are installed. Open: 003's standing follow-ups (T090–T092, below).
+  page type. House-process 0.35.0 (its scripts in Node, 2026-12-29) and Spec Kit 1.5.1 (2026-12-17) are installed. Open: 003's standing follow-ups (T090–T092, below).
 - **Spec 004, the interactive CV (2026-12-10):** all seven slices are merged and the real CV is live at
   `/cv/`, unlisted (#187, 9 Dec; T116's live checks passed). T117's review with the owner on 10 Dec: the
   phone reads well; the desktop's two faults (most bars named only on hover; the card opening out of
@@ -134,7 +134,7 @@ read on demand (search for the topic at hand); this file keeps what's next and h
     2026-12-27, `decisions/2026-12-27-local-keys-one-file-each.md`).
   - **Private terms** for `/pr-ready` are in `C:\temp\private-terms.txt`. Add one whenever the owner
     shares a private name, place or detail.
-  - **Spec Kit upgrades:** run `C:\Projects\software-factory\scripts\upgrade-speckit.ps1` from the
+  - **Spec Kit upgrades:** run `node C:/Projects/software-factory/scripts/upgrade-speckit.mjs` from the
     project folder after upgrading the CLI (PLAYBOOK > Upgrading Spec Kit).
   - **A refresh that logs "Publishing: the last refresh's deploy didn't finish"** redeployed after
     a failed deploy (002 T108). Check why the earlier deploy failed.
@@ -235,7 +235,7 @@ project-specific notes.
   security fixes that affect us, and fixes/features we'd benefit from. New dependencies start on
   their current release. Routine bumps of supporting tools that work fine can be skipped — the
   agent recommends rather than blanket-upgrading. `/session-start` runs software-factory's
-  `scripts/check-versions.ps1` and checks the core npm packages. A deliberate pin of a core
+  `scripts/check-versions.mjs` and checks the core npm packages. A deliberate pin of a core
   component gets a file in `decisions/` saying why, and a line in `holds` in
   `process/hooks.ts`.
 - **Research before choosing dependencies.** Verify a library/service is current and maintained

@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for content written with or about the owner: interviews and the private details people volunteer, figures from data exports, a draft reviewed once at the end, briefs for personal stories, reading an owner's screenshot, interviews that build a record, public facts and rough eras, framings checked against the record, briefs for other agents, and public text gated on a private matter; and private reasons behind public decisions, copies taking approval from their source, convention changes reaching every builder. Read before interviewing the owner, drafting a personal story or page text, or acting on an owner's review."
+description: "Agent tips for content written with or about the owner: interviews and the private details people volunteer, figures from data exports, a draft reviewed once at the end, briefs for personal stories, reading an owner's screenshot, interviews that build a record, public facts and rough eras, framings checked against the record, briefs for other agents, and public text gated on a private matter; and private reasons behind public decisions, copies taking approval from their source, convention changes reaching every builder, re-reading the rules for a kind of text before drafting it. Read before interviewing the owner, drafting a personal story or page text, or acting on an owner's review."
 ---
 
 # Agent tips: Owner content
@@ -55,3 +55,8 @@ candidates* in the moment, and the lesson harvest adds it here.
   builder and check for the old pattern in the same change, and read the generated output.
   Markers went from `[approved]` to `[approved 2026-12-04]`; the step that strips them matched
   only the bare form, and the approved PDF printed the marker for four days with nothing failing.
+- **Before drafting public text in the owner's voice** (a post, a profile block, an email),
+  re-read the project's own rules for that kind of text, not only the approved wording it reuses.
+  A draft reused an approved phrase in a place the rules said it shouldn't appear, and only the
+  owner's review caught it. Approved wording settles how to say something, not whether to say it
+  there.

@@ -1,5 +1,5 @@
 ---
-description: "Agent tips for testing, unit and end-to-end: path-filtered jobs and bot data, fakes for store interfaces, expectations taken from the data, every Playwright project locally, pointer-interception, font-dependent layout checks, timeouts, beforeAll per project, exact and scoped locators, fixture seeds, absence checks, proving checks fail, per-project counts, lazy images and screenshots, toBeInViewport on focused links, accessible names of SVGs, failures from a sleeping machine, touched tests locally and full suites in CI, rolling windows at their edges, phone widths in headless Chrome, restoring planted data, axe on no-script pages, holding timers with pauseAt, content checks over real documents, Buffer views and small fixtures, print emulation, screenshots at the stress state, empty it.each lists, Vitest 5's hooks in projects, a DOM tsconfig for Playwright, Lighthouse on the system Chrome, lockfile diffs for removed packages, screenshots encoded in the browser, and CI time: Playwright shards and fullyParallel, tests on the viewports they are about, drills in their own job, path filters that cover data, and timing a suite before reshaping it; and first-screen guards for shared layout changes, npm scripts and their pre steps, reuseExistingServer serving another checkout, generators that never rewrite committed fixtures, headless screenshots that return early, raw PDF bytes. Read before writing or debugging tests, Playwright ones especially, or changing how CI runs them."
+description: "Agent tips for testing, unit and end-to-end: path-filtered jobs and bot data, fakes for store interfaces, expectations taken from the data, every Playwright project locally, pointer-interception, font-dependent layout checks, timeouts, beforeAll per project, exact and scoped locators, fixture seeds, absence checks, proving checks fail, per-project counts, lazy images and screenshots, toBeInViewport on focused links, accessible names of SVGs, failures from a sleeping machine, touched tests locally and full suites in CI, rolling windows at their edges, phone widths in headless Chrome, restoring planted data, axe on no-script pages, holding timers with pauseAt, content checks over real documents, Buffer views and small fixtures, print emulation, screenshots at the stress state, empty it.each lists, Vitest 5's hooks in projects, a DOM tsconfig for Playwright, Lighthouse on the system Chrome, lockfile diffs for removed packages, screenshots encoded in the browser, and CI time: Playwright shards and fullyParallel, tests on the viewports they are about, drills in their own job, path filters that cover data, and timing a suite before reshaping it; and first-screen guards for shared layout changes, npm scripts and their pre steps, reuseExistingServer serving another checkout, generators that never rewrite committed fixtures, headless screenshots that return early, raw PDF bytes, filtering the drills on everything the build reads. Read before writing or debugging tests, Playwright ones especially, or changing how CI runs them."
 ---
 
 # Agent tips: Testing and End-to-end testing
@@ -48,7 +48,7 @@ candidates* in the moment, and the lesson harvest adds it here.
 - **An exact-text helper that swaps tags for spaces hides a missing space between inline
   elements.** Drop tags without adding spaces, and also compare the browser's `innerText`.
 - **Prove new checks fail by breaking them in one batch:** every CSS and markup break in one
-  build and one spec run (32 checks in about a minute), then restore the files. `prove-fails.ps1`
+  build and one spec run (32 checks in about a minute), then restore the files. `prove-fails.mjs`
   (house-process scripts) does it from a JSON plan. Each break's `match` (the failing test's
   name, or the planted file's path) ties a failure to its break when they share a run. It
   counts a timeout as a miss, flags any `mustNotPrint` value a command printed, and restores
@@ -165,9 +165,12 @@ CI ran in one job on 2 workers in 8 to 11 minutes (alexanderwebber.com, December
   tests ran on both, and their second copies added about 17 of the 76 minutes. Move them with a
   `grep`/`grepInvert` tag or a `testIgnore` per project, and list every move in the PR.
 - **Put the drills in their own job.** Tests that run the build gate or a whole build in a
-  subprocess (45 of them, 14 of the 76 minutes) only need to run when the gate's scripts,
-  schemas or data change: a path-filtered job, plus a nightly run on `main`, not every PR that
-  touches the source.
+  subprocess (45 of them, 14 of the 76 minutes) gain from a job of their own: it runs beside the
+  page shards, so it adds no wait unless it is the slowest (one suite went from about 9 minutes
+  to 4 to 5.5, the drills' job under 2). Filter that job on everything the build reads, the
+  source included, not only the gate's scripts, schemas and data: a drill that builds the whole
+  site and checks an absence ("no page links to a section that isn't live") breaks on a source
+  change, such as a header that links to every section. Add a nightly run on `main`.
 - **A path filter must cover the data its tests read.** A unit-test job filtered to code paths
   skipped a data-only PR's tests, so the agent ran the full suites locally to cover them, for
   most of a 41-minute session. Widen the filter to the data folders.
