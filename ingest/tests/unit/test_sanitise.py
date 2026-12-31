@@ -7,12 +7,13 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 
 import pytest
-from builders import LONDON, activity, garmin_zones
+from builders import LONDON, activity, garmin_zones, samples
 
 from awingest.process.overrides import RaceLink, RunOverride
 from awingest.process.sanitise import MAX_SERIES_POINTS, Unpublishable, sanitise_run, series
 from awingest.process.titles import neutral_title, run_title
 from awingest.providers.base import Dynamics, Sample
+from awingest.providers.intervals.normalise import km_splits
 from awingest.publish.writer import canonical_json
 from awingest.schemas import PACKAGE_REPO, SchemaSet
 
@@ -251,3 +252,17 @@ def test_no_start_time_coordinate_free_text_or_provider_id_survives():
             "name",
             "description",
         }
+
+
+@pytest.mark.parametrize("jump_m", [5_000, 21_000, 30_000, 200_000])
+def test_a_jump_in_the_distance_stream_still_gives_a_publishable_run(jump_m):
+    # 5 km at 300 s/km whose distance leaps in one second halfway: the splits and efforts inside
+    # the jump round to 0, which the schema refuses, so they are left out.
+    points = samples([(5000, 300)], step_s=1.0, hr=150.0)
+    half = len(points) // 2
+    points = tuple(
+        p if i < half else replace(p, dist_m=p.dist_m + jump_m) for i, p in enumerate(points)
+    )
+    glitched = activity(samples=points, splits=km_splits(points), distance_m=5000.0)
+    run = valid(sanitise_run(glitched, run_id=RUN))
+    assert [s["km"] for s in run["splits"]][:2] == [1, 2]
