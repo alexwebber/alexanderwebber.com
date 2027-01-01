@@ -310,6 +310,32 @@ def test_a_limit_stops_calls_until_it_passes(alpha, archive, error, code):
     assert read_state(archive)["alpha"]["rate_limited_until"] is None
 
 
+@pytest.mark.parametrize("seconds", [float("9" * 20), float("inf"), 250_000_000_000.0])
+def test_a_wait_longer_than_a_day_is_a_day_and_the_next_campaign_is_read(repo, archive, seconds):
+    write_campaigns(repo, "alpha", "beta")
+    write_published(repo, "alpha")
+    write_published(repo, "beta")
+    provider = FakeProvider(alpha=QuotaExhausted("403", retry_after=seconds))
+    result = read(provider, archive, repo)
+    assert (result.outcome, result.read, result.failed) == ("partial", 1, 1)
+    entries = read_state(archive)
+    assert entries["alpha"]["rate_limited_until"] == "2026-11-11T09:17:03Z"
+    assert entries["beta"]["last_success_at"] == STAMP
+
+
+@pytest.mark.parametrize("entry", [None, [], EARLIER])
+def test_a_state_entry_that_is_not_an_object_is_logged_and_written_afresh(repo, archive, entry):
+    write_campaigns(repo, "alpha", "beta")
+    write_published(repo, "alpha")
+    write_published(repo, "beta")
+    put_state(archive, alpha=entry, beta={"last_success_at": EARLIER, "consecutive_failures": 0})
+    stream = io.StringIO()
+    result = read(FakeProvider(), archive, repo, stream=stream)
+    assert (result.outcome, result.read) == ("ok", 2)
+    assert read_state(archive)["alpha"]["last_success_at"] == STAMP
+    assert stream.getvalue().count("state_entry_dropped") == 1
+
+
 def test_a_backing_off_campaign_makes_the_run_partial(repo, archive):
     write_campaigns(repo, "alpha", "beta")
     put_state(

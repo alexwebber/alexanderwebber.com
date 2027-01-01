@@ -198,6 +198,13 @@ def test_a_429_without_retry_after_backs_off_15_minutes(provider, api, archive):
     assert status["rate_limited_until"] == "2026-10-17T11:15:00Z"
 
 
+def test_a_retry_after_longer_than_a_day_backs_off_a_day(provider, api, archive):
+    api.fail("/athlete/0/activities", (429, {"retry-after": "9" * 20}, b""))
+    assert run_fetch(provider, archive, log=log(), now=NOW).exit_code == 11
+    status = read(archive, FETCH_STATUS)["intervals"]
+    assert status["rate_limited_until"] == "2026-10-18T11:00:00Z"
+
+
 def test_reimport_refetches_everything_and_leaves_cursors(provider, api, archive):
     run_fetch(provider, archive, log=log(), now=NOW, reimport_from=date(2026, 1, 1))
     assert not archive.exists(CURSOR)

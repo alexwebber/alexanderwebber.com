@@ -56,6 +56,7 @@ from awingest.state import (
 LONDON = ZoneInfo("Europe/London")
 RELIST_DAYS = 14  # FR-008
 DEFAULT_BACKOFF_S = 900  # a 429 without Retry-After
+MAX_BACKOFF_S = 86_400  # no quota here takes longer to reset; a longer Retry-After is a mistake
 MAX_TRANSIENT_STREAK = 3  # consecutive network failures before the run gives up
 MARKER = "fetch.json"
 _EMPTY = {b"", b"[]", b"{}", b"null"}
@@ -249,6 +250,7 @@ def record_failure(status: StateDoc, source: str, exc: BaseException, now: datet
     entry["consecutive_failures"] += 1
     if isinstance(exc, RateLimited):
         wait = exc.retry_after if exc.retry_after is not None else DEFAULT_BACKOFF_S
+        wait = min(wait, MAX_BACKOFF_S)
         entry["rate_limited_until"] = utc_iso(now + timedelta(seconds=wait))
 
 

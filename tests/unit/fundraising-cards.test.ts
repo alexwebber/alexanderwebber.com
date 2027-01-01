@@ -453,6 +453,12 @@ describe('the fundraising page (US2, FR-041 to FR-043)', () => {
     expect(html).toContain('/og/running-fundraising.png');
   });
 
+  it('once the campaign is finished, its description gives the final total and no way to give (FR-023)', async () => {
+    const html = await pageHtml({ ...ACTIVE, campaigns: [campaignOn('seaside-2027', { finished: true })] });
+    expect(html).toContain(`content="Alexander Webber's fundraising for Example hospice at the Seaside Marathon, 4 April 2027: the final total."`);
+    expect(html).not.toContain('how to give');
+  });
+
   it('carries no Garmin attribution', async () => {
     expect(await pageHtml(ACTIVE)).not.toContain('data-garmin-attribution');
   });
