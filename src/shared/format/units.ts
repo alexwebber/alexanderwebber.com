@@ -13,6 +13,11 @@ export function formatAxisKm(km: number): string {
   return formatKm(km * 1000, Number.isInteger(km) ? 0 : 1);
 }
 
+/** A chart axis figure, with the decimals its tick needs: "55", "52.5" (a whole label would name a line it isn't at). */
+export function formatAxisNumber(value: number): string {
+  return formatNumber(value, 0, 2);
+}
+
 /** "8.2 km" (metres in). */
 export function formatKm(metres: number, decimals = 1): string {
   return `${formatNumber(metres / 1000, decimals)} km`;

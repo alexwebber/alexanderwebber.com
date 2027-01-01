@@ -85,6 +85,20 @@ describe('races page with no races yet (owner, 2026-10-24)', () => {
     expect(html).toContain('aria-current="page"');
   });
 
+  it('names the earliest race as the next and the first, though the focus race leads the list', async () => {
+    const tuneUp: UpcomingRace = { id: 'harbour-half-2027', name: 'Harbour Half', date: '2027-02-21', distance: 'half' };
+    setRunningStore(store(TODAY_RUNS, { upcomingRaces: [BRIGHTON, tuneUp] }));
+    const html = clean(await container.renderToString(Races, { request: new Request('https://alexanderwebber.com/running/races/') }));
+    const upcoming = text(section(html, 'data-upcoming-races'));
+    expect(upcoming.indexOf('Brighton Marathon')).toBeLessThan(upcoming.indexOf('Harbour Half'));
+    expect(text(section(html, 'data-race-history'))).toBe('Race history No races yet: Harbour Half on 21 Feb 2027 will be the first.');
+    const coastal: UpcomingRace = { id: 'coastal-marathon-2027', name: 'Coastal Marathon', date: '2027-03-07', distance: 'marathon' };
+    const [marathon] = (await loadRaces('2026-10-24', store(TODAY_RUNS, { upcomingRaces: [BRIGHTON, coastal] }))).pbs.filter((row) => row.upcoming);
+    expect(marathon!.upcoming!.name).toBe('Coastal Marathon');
+    expect(html).toMatch(/<meta name="description" content="[^"]*Next up: Harbour Half on 21 Feb 2027\./);
+    expect(racesCard(await loadRaces()).subtitle).toBe('Next: Harbour Half, 120 days to go. No races yet.');
+  });
+
   it('lists races newest first once there are some, with the PB badge and watch-time label', async () => {
     const race = run('2026-10-18-p2rt', { is_race: true, title: 'Harbour 10k', distance_m: 10_060, elapsed_s: 2671 });
     const races: Race[] = [

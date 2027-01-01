@@ -212,6 +212,9 @@ export function validateRunning(root: string, options: ValidateOptions = {}): Da
     if (goal.linked_race && !upcomingIds.has(goal.linked_race)) {
       error(file, entry, 'linked_race', `"${goal.linked_race}" is not an id in upcoming-races.yaml`);
     }
+    if (goal.achieved_override && goal.achieved_override.date > today) {
+      error(file, entry, 'achieved_override.date', `${goal.achieved_override.date} is in the future`);
+    }
     if (goal.featured && !goal.retired) {
       featured++;
       const other = featuredPriorities.get(goal.priority);

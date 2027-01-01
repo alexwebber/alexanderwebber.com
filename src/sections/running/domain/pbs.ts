@@ -68,6 +68,8 @@ function counts(entry: RaceHistoryEntry, overrides: ReadonlyMap<string, RunOverr
 }
 
 export function personalBests({ history, efforts, overrides = [], upcoming = [], today, highlightDays }: PbInput): PbRow[] {
+  // By date: the races page's list leads with the focus race instead.
+  const byDate = [...upcoming].sort((a, b) => a.date.localeCompare(b.date));
   const byId = new Map(overrides.map((o) => [o.id, o]));
   const raced = history.filter((entry) => counts(entry, byId));
   const distances = [...PB_DISTANCES];
@@ -89,7 +91,7 @@ export function personalBests({ history, efforts, overrides = [], upcoming = [],
 
     const best = effort ?? race;
     const age = best ? daysBetween(best.date, today) : undefined;
-    const next = best ? undefined : upcoming.find((u) => {
+    const next = best ? undefined : byDate.find((u) => {
       const d = raceDistance(u);
       return d !== undefined && sameDistance(d, distance);
     });

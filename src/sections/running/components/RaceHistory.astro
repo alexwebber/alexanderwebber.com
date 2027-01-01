@@ -19,7 +19,7 @@ export interface Props {
   races: readonly RaceHistoryEntry[];
   /** Slug -> newly set, for races holding a PB. */
   pbSlugs?: ReadonlyMap<string, boolean>;
-  /** The next upcoming race, named while the history is empty. */
+  /** The earliest race without a result, named while the history is empty. */
   next?: UpcomingRace;
   heading?: 2 | 3;
   id?: string;

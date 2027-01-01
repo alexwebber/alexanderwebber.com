@@ -16,7 +16,7 @@ export interface Props {
   title: string;
   desc: string;
   points: readonly Point[];
-  /** Formats y values for the axis and the reference label. */
+  /** Formats y values for the axis, where a tick may fall between whole figures. */
   format?: (value: number) => string;
   /** Formats x values for the axis. */
   formatX?: (value: number) => string;

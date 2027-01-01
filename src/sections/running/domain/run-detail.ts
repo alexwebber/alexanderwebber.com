@@ -6,7 +6,7 @@
 // no time of day at all. Pace plots with faster higher (as on Garmin Connect), on a range cut to
 // the 2nd–98th percentile (cadence and power too), so a few seconds of standing still don't
 // flatten the line; the summary and table still give the full range.
-import { formatDuration, formatKm, formatMetres, formatNumber } from '../../../shared/format/units.ts';
+import { formatAxisNumber, formatDuration, formatKm, formatMetres, formatNumber } from '../../../shared/format/units.ts';
 import type { Run } from '../data/store/index.ts';
 import { formatPace } from './pace.ts';
 
@@ -130,6 +130,8 @@ export interface SeriesChart {
   title: string;
   /** Formats a value of this series. */
   format: (value: number) => string;
+  /** Formats a y-axis tick, which may fall between whole figures (52.5 m). */
+  formatAxis: (value: number) => string;
   /** Table column heading. */
   column: string;
   invert: boolean;
@@ -160,12 +162,12 @@ export function elevationNote(run: Pick<Run, 'elev_drift_m' | 'elev_drift_method
   return `The watch's altimeter drifted ${size} ${direction} over this run, so the line is levelled evenly across it to end where Garmin's climb and descent totals put it.`;
 }
 
-const SERIES: { key: SeriesKey; title: string; column: string; format: (v: number) => string }[] = [
-  { key: 'pace', title: 'Pace', column: 'Pace', format: (v) => formatPace(v) },
-  { key: 'hr', title: 'Heart rate', column: 'Heart rate', format: (v) => `${Math.round(v)} bpm` },
-  { key: 'elev', title: 'Elevation', column: 'Elevation', format: (v) => formatMetres(v) },
-  { key: 'cadence', title: 'Cadence', column: 'Cadence', format: (v) => `${Math.round(v)} spm` },
-  { key: 'power', title: 'Power', column: 'Power', format: (v) => `${Math.round(v)} W` },
+const SERIES: Pick<SeriesChart, 'key' | 'title' | 'column' | 'format' | 'formatAxis'>[] = [
+  { key: 'pace', title: 'Pace', column: 'Pace', format: (v) => formatPace(v), formatAxis: (v) => formatPace(v) },
+  { key: 'hr', title: 'Heart rate', column: 'Heart rate', format: (v) => `${Math.round(v)} bpm`, formatAxis: (v) => `${formatAxisNumber(v)} bpm` },
+  { key: 'elev', title: 'Elevation', column: 'Elevation', format: (v) => formatMetres(v), formatAxis: (v) => `${formatAxisNumber(v)} m` },
+  { key: 'cadence', title: 'Cadence', column: 'Cadence', format: (v) => `${Math.round(v)} spm`, formatAxis: (v) => `${formatAxisNumber(v)} spm` },
+  { key: 'power', title: 'Power', column: 'Power', format: (v) => `${Math.round(v)} W`, formatAxis: (v) => `${formatAxisNumber(v)} W` },
 ];
 
 function quantile(sorted: readonly number[], q: number): number {

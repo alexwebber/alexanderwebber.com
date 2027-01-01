@@ -77,6 +77,7 @@ interface Fixture {
   refresh?: RefreshRecord;
   predictions?: OwnerData['manualMetrics']['race_predictions'];
   health?: Partial<Record<HealthMetric, { date: string; value: number }[]>>;
+  races?: OwnerData['races'];
   campaigns?: Campaign[];
   figures?: CampaignFigures[];
 }
@@ -97,6 +98,7 @@ function store(f: Fixture = {}): RunningStore {
         goals: f.goals ?? GOALS,
         upcomingRaces: f.upcoming ?? [BRIGHTON],
         manualMetrics: { training_status: [], race_predictions: f.predictions ?? [{ as_of: '2026-10-01', marathon: '3:28:40', '10k': '44:10' }] },
+        races: f.races ?? [],
         campaigns: f.campaigns ?? [],
       }),
   };
@@ -342,6 +344,17 @@ describe('landing page (US1)', () => {
     const hero = text((await page()).match(/data-hero[\s\S]*?<\/section>/)![0]);
     expect(hero).toContain('Result coming soon');
     expect(hero).not.toContain('Garmin predicts'); // the prediction is moot once the race is run
+  });
+
+  it('gives the result in the share image and its text alternative once it is recorded', async () => {
+    const alt = async () => /<meta property="og:image:alt" content="([^"]*)"/.exec(await page())![1];
+    expect(await alt()).toBe('Brighton Marathon: 182 days to go');
+    vi.setSystemTime(new Date('2027-04-06T08:00:00Z'));
+    use();
+    expect(await alt()).toBe('Brighton Marathon: Result coming soon');
+    use({ upcoming: [{ ...BRIGHTON, result_ref: 'brighton-2027' }], races: [{ slug: 'brighton-2027', name: 'Brighton Marathon', date: '2027-04-04', distance: 'marathon', official_time: '3:07:31' }] });
+    expect(await alt()).toBe('Brighton Marathon: 3:07:31');
+    expect(landingCard((await loadLanding()).focus).title).toBe('Brighton Marathon: 3:07:31');
   });
 
   it('renders without a focus race (no section.yaml): no hero, and the rest still shows', async () => {
