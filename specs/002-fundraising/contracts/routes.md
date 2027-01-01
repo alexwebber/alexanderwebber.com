@@ -88,8 +88,8 @@ do. In order:
    shows its last-updated line and, past the threshold, the notice. With no current campaign the page
    leads with this list.
 
-Title "Fundraising · Running · Alexander Webber", a description naming the race and charity, `garmin`
-off. The page's `SectionLayout` still shows Running's own "Last updated" line; the fundraising line says
+Title "Fundraising · Running · Alexander Webber", a description naming the race and charity (with "the final
+total" in place of how to give once the campaign is finished), `garmin` off. The page's `SectionLayout` still shows Running's own "Last updated" line; the fundraising line says
 "Figures updated" to keep them apart.
 
 ## Preview routes (tests, and for the owner's review)

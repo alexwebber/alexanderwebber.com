@@ -50,8 +50,9 @@ export interface Props {
 const { data, image, title, logo, now } = Astro.props;
 const { current, past, today } = data;
 const lead = current ?? past[0];
+// A finished campaign has a final total and no Donate (FR-023), so its description offers neither.
 const description = lead
-  ? `Alexander Webber's fundraising for ${lead.campaign.charity.name} at the ${lead.race.name}, ${formatLongDate(lead.race.date)}: the total so far, and how to give.`
+  ? `Alexander Webber's fundraising for ${lead.campaign.charity.name} at the ${lead.race.name}, ${formatLongDate(lead.race.date)}: ${lead.finished ? 'the final total.' : 'the total so far, and how to give.'}`
   : "Alexander Webber's fundraising for charity: the total so far, and how to give.";
 const imageAlt = lead ? `Alexander Webber's fundraising for ${lead.campaign.charity.name}` : "Alexander Webber's fundraising";
 const registered = current && registeredText(current.campaign.charity);

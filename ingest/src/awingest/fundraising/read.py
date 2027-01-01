@@ -211,6 +211,11 @@ def run_fundraising_read(
         schemas = SchemaSet(repo_root / "schemas")
         active = [c for c in load_campaigns(repo_root, schemas) if not c.finished]
         doc = StateDoc(archive, FUNDRAISING_STATE)
+        # An entry that isn't an object reads as empty, as in the alert and the publish stage:
+        # the campaign starts afresh instead of stopping every read.
+        for campaign_id in [cid for cid, entry in doc.value.items() if not isinstance(entry, dict)]:
+            log.warning("state_entry_dropped", campaign=campaign_id)
+            del doc.value[campaign_id]
     except (OwnerDataInvalid, ArchiveError) as exc:
         log.error("read_not_started", exc=exc)
         result.fail(exc)
