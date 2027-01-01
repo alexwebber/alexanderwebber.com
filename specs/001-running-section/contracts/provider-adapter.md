@@ -12,8 +12,9 @@ reconsidered only if intervals.icu cannot supply something required.
 class ActivityProvider(Protocol):
     name: str
     def list_activities(self, oldest: date, newest: date) -> Iterable[ActivityRef]
-        # running activities only (FR-009): Run, TrailRun, VirtualRun; refs carry id +
-        # start_date_local + a hash of the list row (change detection) + the row itself
+        # refs carry id + start_date_local + a hash of the list row (change detection) + the row
+        # itself + is_run (FR-009: Run, TrailRun, VirtualRun). The fetch stage skips one that
+        # isn't a run unless it is already archived, i.e. its type was corrected (FR-008)
     bundle_layout: int
         # goes up when the adapter adds a part (intervals: 2 = original.fit added)
     def fetch_activity(self, ref: ActivityRef) -> RawBundle
@@ -44,7 +45,7 @@ class Provider(ActivityProvider, HealthProvider):
   `alexanderwebber.com-ingest/<version> (+https://alexanderwebber.com)`. Cloudflare in front of
   intervals.icu returns 403 with an HTML challenge page for Python's default `Python-urllib/x.y`.
 - **Endpoints** (OpenAPI 3: `https://intervals.icu/api/v1/docs`):
-  - `GET /athlete/0/activities?oldest=&newest=` — list (filtered to running types).
+  - `GET /athlete/0/activities?oldest=&newest=` — list (each marked as a run or not).
   - `GET /activity/{id}?intervals=true` — detail (running
     dynamics `average_stance_time`/`_balance`, `average_vertical_oscillation`/`_ratio`,
     `average_stride`, `device_watts`, `icu_training_load`, `race`, `type`, `trainer`).
@@ -88,7 +89,8 @@ class Provider(ActivityProvider, HealthProvider):
    text used by alerts (table in [pipeline.md](pipeline.md)).
 4. **Incremental by date window**: the fetch stage calls `list_activities(oldest=cursor - 14 days,
    newest=today)` (FR-008 re-list) and fetches parts only for new activities or ones whose list-row
-   hash changed; wellness is re-fetched over the same window. `--reimport-from/--reimport-to`
+   hash changed. A non-run is fetched only if it was archived earlier as a run, so processing
+   unpublishes it; nothing of any other is archived. Wellness is re-fetched over the same window. `--reimport-from/--reimport-to`
    override the window.
 5. **Pacing**: >= 1 s with jitter between provider calls; on 429 honour `Retry-After` (24 hours at most) and record
    `rate_limited_until` in `state/fetch-status.json`. History is fetched in re-import windows

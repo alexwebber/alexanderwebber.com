@@ -43,7 +43,8 @@ def bundles(provider, api) -> dict[str, RawBundle]:
     """Every listed run's raw bundle, keyed by its fixture folder name."""
     with provider.session() as session:
         refs = session.list_activities(*ALL)
-        return {api.names[r.provider_id]: session.fetch_activity(r) for r in refs}
+        runs = [r for r in refs if r.is_run]
+        return {api.names[r.provider_id]: session.fetch_activity(r) for r in runs}
 
 
 @pytest.fixture
@@ -57,8 +58,30 @@ def runs(provider, api) -> dict[str, NormalisedActivity]:
 def test_only_running_activities_are_listed(provider, api):
     with provider.session() as session:
         refs = session.list_activities(*ALL)
-    names = sorted(api.names[r.provider_id] for r in refs)
+    names = sorted(api.names[r.provider_id] for r in refs if r.is_run)
     assert names == ["race", "run-basic", "run-dynamics", "trail", "trainer-run", "treadmill"]
+    assert len([r for r in refs if not r.is_run]) == 1  # the gym session
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"type": None},
+        {"type": ""},
+        {"type": "Walk", "id": None},
+        {"type": "Walk", "start_date_local": "soon"},
+        {"type": "Walk", "start_date_local": "0001-01-01T00:00:00+05:00"},
+        {"type": "Walk", "name": "a cut-off emoji \ud83d"},
+    ],
+)
+def test_an_odd_row_that_is_not_a_run_is_left_out(provider, api, fields):
+    """Only a run's row is checked strictly: a stub from another source can't stop the fetch, and
+    a row that lost its type isn't taken for a corrected one."""
+    row = next(r for r in api.rows if r["id"] == "i90000001")
+    row.update(fields)
+    with provider.session() as session:
+        refs = session.list_activities(*ALL)
+    assert "run-dynamics" not in {api.names[r.provider_id] for r in refs}
 
 
 def test_refs_carry_a_stable_row_hash_and_hide_the_id(provider):

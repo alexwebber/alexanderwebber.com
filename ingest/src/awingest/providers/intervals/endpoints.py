@@ -81,7 +81,11 @@ def _window(oldest: date, newest: date) -> dict[str, str]:
 
 
 def list_activities(client: IntervalsClient, oldest: date, newest: date) -> Iterator[ActivityRef]:
-    """Running activities only (``Run``, ``TrailRun``, ``VirtualRun``; FR-009)."""
+    """Every typed activity; ``is_run`` for ``Run``, ``TrailRun`` and ``VirtualRun`` (FR-009).
+
+    Other types are listed so that a run whose type was corrected is noticed (FR-008). Their rows
+    get no strict checks: one without a type, a plain ID or a start time is left out.
+    """
     rows, _ = client.get_json(f"/athlete/{ATHLETE}/activities", _window(oldest, newest))
     if not isinstance(rows, list):
         raise ProviderChanged("GET /athlete/{id}/activities did not return a list")
@@ -90,18 +94,27 @@ def list_activities(client: IntervalsClient, oldest: date, newest: date) -> Iter
             raise ProviderChanged(
                 "GET /athlete/{id}/activities returned a row that is not an object"
             )
-        if row.get("type") not in RUN_TYPES:
+        kind = row.get("type")
+        if not isinstance(kind, str) or not kind.strip():
             continue
-        provider_id = row.get("id")
-        # The ID becomes an archive key segment, so it must be a plain token.
-        if not isinstance(provider_id, str) or not _ID.fullmatch(provider_id):
-            raise ProviderChanged("an activity row has no id, or an id of an unexpected form")
-        data = canonical(row)
+        is_run = kind in RUN_TYPES
+        try:
+            provider_id = row.get("id")
+            # The ID becomes an archive key segment, so it must be a plain token.
+            if not isinstance(provider_id, str) or not _ID.fullmatch(provider_id):
+                raise ProviderChanged("an activity row has no id, or an id of an unexpected form")
+            start = start_local(row)
+            data = canonical(row)
+        except (ProviderChanged, ValueError, OverflowError):  # a far date, or broken text
+            if is_run:
+                raise
+            continue
         yield ActivityRef(
             provider_id=provider_id,
-            start_local=start_local(row),
+            start_local=start,
             row_hash=hashlib.sha256(data).hexdigest(),
             row=data,
+            is_run=is_run,
         )
 
 
