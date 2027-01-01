@@ -125,7 +125,9 @@ def best_efforts(samples: Sequence[Sample], extra: Iterable[float] = ()) -> list
         if dist[-1] - dist[0] < target:
             break
         best = fastest(dist, time, target)
-        if best is None or best.time_s <= 0:
+        # Rounded as published: a jump in the distance stream can cover a distance in under 0.05 s,
+        # and the schema needs a time above 0.
+        if best is None or round(best.time_s, 1) <= 0:
             continue
         fastest_km = None
         if target >= KM:

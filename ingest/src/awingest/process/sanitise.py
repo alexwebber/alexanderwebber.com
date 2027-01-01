@@ -138,10 +138,16 @@ def _splits(activity: NormalisedActivity) -> list[dict[str, Any]]:
     for split in activity.splits:
         if split.time_s <= 0 or split.distance_m <= 0:
             continue
+        time_s = _num(split.time_s, 1)
+        pace_s_per_km = _num(pace(split.time_s, split.distance_m), 1)
+        if time_s <= 0 or pace_s_per_km <= 0:
+            # A jump in the distance stream: the schema needs both above 0, so one glitched split
+            # would stop every run's publish.
+            continue
         item: dict[str, Any] = {
             "km": split.km,
-            "time_s": _num(split.time_s, 1),
-            "pace_s_per_km": _num(pace(split.time_s, split.distance_m), 1),
+            "time_s": time_s,
+            "pace_s_per_km": pace_s_per_km,
         }
         hr = _in_range(split.avg_hr, 0, MAX_BPM)
         if hr is not None:
