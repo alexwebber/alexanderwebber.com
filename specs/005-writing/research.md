@@ -198,14 +198,15 @@ Read on 2026-12-04 from npm and GitHub:
   a summary and the terms allow reading the page.
 - **`page-list`**: a list page and a link pattern, for a source with no feed (the Anthropic engineering blog),
   then each new article through Readability.
-- **`releases`**: a GitHub repository's public releases feed (`https://github.com/<owner>/<repo>/releases.atom`),
-  which needs no token.
+- **`releases`**: a GitHub repository's public releases through GitHub's REST API, which needs no token
+  *(changed 22 Dec 2026: the releases feed first named here is an `.atom` address, which github.com's robots.txt
+  bars for every agent)*.
 
 **Politeness**: a fixed user agent with no personal details (`AgenticPerspectivesFetcher/1.0`, with the
 public intro page's address as its `+` URL: open question 3 in the plan); one request at a time per host and
 at least 2 s apart (more if `Crawl-delay` asks); conditional requests (`If-None-Match`, `If-Modified-Since`)
 from stored validators; 20 s timeout; up to three retries on 429 and 5xx, honouring `Retry-After`; at most
-10 new items per source per run; responses over 2 MB dropped; robots.txt read once per host per run.
+10 new items per source per run; responses over 4 MB dropped *(2 MB until 22 Dec 2026: one source's feed is 3.2 MB)*; robots.txt read once per host per run.
 
 **robots.txt rule**: a path is fetched only if it is allowed for our user agent **and** for each of Anthropic's
 published agents (`ClaudeBot`, `Claude-User`, `Claude-SearchBot`, `anthropic-ai`), because the text is read by
@@ -234,6 +235,7 @@ claude -p "<fixed instruction: read INSTRUCTIONS.md and do what it says>"
   --permission-mode dontAsk                  # anything not pre-approved is denied, never prompted
   --max-turns <cap>                          # 30 to start (R13)
   --model <input, default opus>              # the owner's pick, 4 Dec
+  --safe-mode                                # no CLAUDE.md from any parent folder (28 Dec)
   --no-session-persistence
   --output-format stream-json --verbose
 ```
@@ -254,6 +256,10 @@ What the documentation says, and how each is used:
   folder (and `CLAUDE_CONFIG_DIR` too if the CLI reads it: checked on the day), so nothing from his profile can
   load. It is rehearsed on Wed 9 or Thu 10 Dec over one made-up stored item, and the init check must print
   `mcp: none` before the real run.
+- **`--safe-mode` is part of the command** *(added 28 Dec 2026, from the rehearsal)*. An empty home folder isn't
+  enough: the CLI reads `CLAUDE.md` and `.claude/CLAUDE.md` from every parent of the working folder, so a run in a
+  folder under the owner's profile loaded his own instructions. `--safe-mode` stops that, and `check-init.ts` fails
+  a run that had memory on.
 
 **Isolation around the step** (one job, `draft`):
 

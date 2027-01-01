@@ -94,7 +94,8 @@ node scripts/fetch.ts
 2. In `<scratch>/work`, run the locked-down command from research.md R10, by hand, with
    `CLAUDE_CODE_OAUTH_TOKEN` from the local secrets file (`claude setup-token`) and `HOME` and `USERPROFILE`
    both pointed at an empty folder (and `CLAUDE_CONFIG_DIR` too if the CLI reads it: check on the day), so
-   nothing from the owner's own profile loads; keep its stream. `node scripts/check-init.ts <stream>` prints
+   nothing from the owner's own profile loads, and with `--safe-mode`, so no `CLAUDE.md` in a parent folder does
+   either (R10); keep its stream. `node scripts/check-init.ts <stream>` prints
    `tools: Read, Write, Edit, Glob, Grep; mcp: none; ok` and the usage figures (the first figure for R13). The
    same command was rehearsed on Wed 9 or Thu 10 Dec over one made-up stored item, and printed `mcp: none`.
 3. `node scripts/check-draft.ts <scratch>/work/out/brief.yaml` (manifest against the store, overlap, quotes,
