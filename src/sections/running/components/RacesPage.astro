@@ -10,6 +10,7 @@ import { formatDuration } from '../../../shared/format/units.ts';
 import type { RacesData } from '../data/races.ts';
 import { runDevices } from '../domain/attribution.ts';
 import { distanceLabel } from '../domain/goal-text.ts';
+import { nextRaces } from '../domain/races.ts';
 import { raceHref, runHref } from '../links.ts';
 import PBTable from './PBTable.astro';
 import RaceHistory from './RaceHistory.astro';
@@ -31,7 +32,7 @@ const sources = [
   ...pbs.flatMap((row) => [...(row.race?.entry.run ? [row.race.entry.run] : []), ...(row.effort?.run_id ? [{ date: row.effort.date, device: row.effort.device }] : [])]),
   ...history.flatMap((race) => (race.run ? [race.run] : [])),
 ].sort((a, b) => b.date.localeCompare(a.date));
-const next = upcoming[0];
+const { next, first } = nextRaces(upcoming);
 const bests = pbs
   .filter((row) => row.best)
   .slice(0, 2)
@@ -47,7 +48,7 @@ const description = [
   <div class="races-page">
     <UpcomingRaces races={upcoming} />
     <PBTable rows={pbs} raceLink={raceLink} runLink={runLink} />
-    <RaceHistory races={history} pbSlugs={data.pbSlugs} next={next?.race} raceLink={raceLink} />
+    <RaceHistory races={history} pbSlugs={data.pbSlugs} next={first?.race} raceLink={raceLink} />
   </div>
 </SectionLayout>
 

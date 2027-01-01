@@ -29,6 +29,7 @@ import { charityLogo } from '../data/logos.ts';
 import { sectionSettings } from '../data/load.ts';
 import { viewAttribution } from '../domain/attribution.ts';
 import { countdownText } from '../domain/races.ts';
+import { landingCard } from '../og/landing.ts';
 
 const PATH = '/running/';
 const data = await loadLanding();
@@ -46,6 +47,8 @@ const [count, unit] = focus ? countdownText(focus.days) : ['', ''];
 const raceLine = focus
   ? `${focus.race.name} on ${formatDate(focus.race.date)}: ${focus.state === 'completed' ? 'finished' : `${count}${unit ? ` ${unit}` : ''}`.toLowerCase()}${focus.target ? `, aiming for ${focus.target}` : ''}, for ${focus.charity}. `
   : '';
+// Once the result is in, the share image shows it, so its text alternative does too.
+const imageAlt = !focus ? "Alexander Webber's running" : focus.state === 'completed' ? landingCard(focus).title : `${focus.race.name}: ${count} ${unit}`.trim();
 const description = `Alexander Webber's running: ${raceLine}Goals, this week's training and the latest run.`;
 ---
 
@@ -54,7 +57,7 @@ const description = `Alexander Webber's running: ${raceLine}Goals, this week's t
   title="Running · Alexander Webber"
   description={description}
   image={ogPath(PATH)}
-  imageAlt={focus ? `${focus.race.name}: ${count} ${unit}`.trim() : "Alexander Webber's running"}
+  imageAlt={imageAlt}
   garmin={attribution ?? false}
 >
   {

@@ -77,6 +77,15 @@ describe('validate-data', () => {
     ]);
   });
 
+  it('refuses a goal marked achieved on a day that has not come', () => {
+    owner();
+    const done = (date: string) => repo.write('data/running/owner/goals.yaml', `- { id: first, type: milestone, title: First, priority: 1, featured: false, achieved_override: { date: "${date}" } }\n`);
+    done('2026-10-01');
+    expect(errors()).toEqual([]);
+    done('2099-10-01');
+    expect(errors()).toEqual(['data/running/owner/goals.yaml  goal "first"  field achieved_override.date: 2099-10-01 is in the future']);
+  });
+
   it('warns when a goal and its race disagree on the target', () => {
     owner();
     repo.write(

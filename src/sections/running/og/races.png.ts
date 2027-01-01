@@ -3,12 +3,12 @@
 // page), so no Garmin attribution.
 import { ogEndpoint, type OgCard } from '../../../shared/og/render.ts';
 import { loadRaces, type RacesData } from '../data/races.ts';
-import { countdownText } from '../domain/races.ts';
+import { countdownText, nextRaces } from '../domain/races.ts';
 import { RUNNING_OG_COLOURS } from './colours.ts';
 
 /** The card's words (exported for tests). */
 export function racesCard({ history, upcoming }: Pick<RacesData, 'history' | 'upcoming'>): OgCard {
-  const next = upcoming[0];
+  const { next } = nextRaces(upcoming);
   const races = history.length === 0 ? 'No races yet' : `${history.length} race${history.length === 1 ? '' : 's'} so far`;
   const countdown = next && countdownText(next.days).filter(Boolean).join(' ');
   return {

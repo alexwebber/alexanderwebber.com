@@ -16,7 +16,7 @@ export interface Props {
   title: string;
   desc: string;
   points: readonly Point[];
-  /** Formats y values for the axis and the reference label. */
+  /** Formats y values for the axis, where a tick may fall between whole figures. */
   format?: (value: number) => string;
   /** Formats x values for the axis. */
   formatX?: (value: number) => string;
@@ -49,6 +49,9 @@ const present = points.filter((p): p is { x: number; y: number } => p.y !== null
 const ys = present.map((p) => p.y);
 const [lo, hi] = Astro.props.domain ?? (ys.length ? [Math.min(...ys), Math.max(...ys)] : [0, 1]);
 const ticks = niceTicks(lo, hi, { count: 4 });
+const labels = ticks.values.map((v) => format(v));
+/** "167.5 spm" needs a wider label column than "60 m", or it runs over the card's edge. */
+const wideLabels = labels.some((label) => label.length > 8);
 const y = linearScale(ticks.domain, invert ? [0, PLOT] : [PLOT, 0]);
 const xMax = points.length ? Math.max(...points.map((p) => p.x)) : 1;
 const xTicks = Astro.props.xTicks ?? niceTicks(0, xMax, { zero: true, count: 4 }).values.filter((v) => v <= xMax);
@@ -77,9 +80,9 @@ const path = linePath(
 );
 ---
 
-<div class="chart xy-chart">
+<div class:list={['chart', 'xy-chart', { 'wide-labels': wideLabels }]}>
   <div class="chart-y" aria-hidden="true">
-    {ticks.values.map((v) => <span style={`top: ${percent(y(v))}`}>{format(v)}</span>)}
+    {ticks.values.map((v, i) => <span style={`top: ${percent(y(v))}`}>{labels[i]}</span>)}
   </div>
   <div class="chart-plot">
     <svg viewBox={`0 0 ${PLOT} ${PLOT}`} preserveAspectRatio="none" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
@@ -110,5 +113,9 @@ const path = linePath(
     --chart-y-width: 3.25rem;
     /* Room for the last x label, which sits right-aligned on the plot's edge */
     --chart-end-space: 0.5rem;
+  }
+
+  .xy-chart.wide-labels {
+    --chart-y-width: 4.5rem;
   }
 </style>

@@ -65,7 +65,7 @@ const axes: { axis: Axis; label: string; xs: number[]; formatX: (v: number) => s
                     title={`${c.title} against ${a.axis === 'distance' ? 'distance' : 'elapsed time'}`}
                     desc={c.summary}
                     points={a.xs.map((x, i) => ({ x, y: c.values[i] ?? null }))}
-                    format={c.format}
+                    format={c.formatAxis}
                     formatX={a.formatX}
                     {...(a.ticks ? { xTicks: a.ticks } : {})}
                     {...(c.domain ? { domain: c.domain } : {})}

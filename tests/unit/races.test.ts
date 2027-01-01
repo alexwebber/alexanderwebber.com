@@ -5,6 +5,7 @@ import {
   countdownText,
   daysRemaining,
   focusRace,
+  nextRaces,
   raceDistance,
   raceResult,
   raceState,
@@ -62,6 +63,18 @@ describe('the focus race and upcoming order', () => {
   it('lists the focus race first, then by date, without completed races (FR-056)', () => {
     expect(upcomingRaces([done, brighton, paris], 'brighton-2027', '2026-10-04').map((r) => r.id)).toEqual(['brighton-2027', 'paris-2027']);
     expect(upcomingRaces([done, brighton, paris], undefined, '2026-10-04').map((r) => r.id)).toEqual(['paris-2027', 'brighton-2027']);
+  });
+
+  it('names the next race by date, skipping one awaiting its result, and the first of all', () => {
+    const on = (today: string, races = [brighton, paris]) => {
+      const { next, first } = nextRaces(races.map((race) => ({ race, state: raceState(race, today) })));
+      return [next?.race.id, first?.race.id];
+    };
+    expect(on('2026-10-04')).toEqual(['paris-2027', 'paris-2027']);
+    expect(on('2027-02-01')).toEqual(['paris-2027', 'paris-2027']);
+    expect(on('2027-02-02')).toEqual(['brighton-2027', 'paris-2027']);
+    expect(on('2027-04-05', [brighton])).toEqual(['brighton-2027', 'brighton-2027']);
+    expect(on('2026-10-04', [])).toEqual([undefined, undefined]);
   });
 
   it('reads named and metre distances', () => {

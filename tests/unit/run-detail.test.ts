@@ -126,6 +126,22 @@ describe('run detail domain', () => {
     expect(seriesCharts(fullRun({ elev_drift_m: -10.6 })).filter((c) => c.note).map((c) => c.key)).toEqual(['elev']);
   });
 
+  it('labels each y gridline with the value it is drawn at, decimals and all', async () => {
+    const n = 61;
+    const even = (a: number, b: number) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
+    const steady = fullRun({ series: { x_dist_m: even(0, 6000), x_elapsed_s: even(0, 1800), elev: even(50, 60), cadence: even(168, 177), hr: even(120, 160) } });
+    const html = await render(steady);
+    const labels = (key: string) => {
+      const chart = html.slice(html.indexOf(`data-series="${key}"`));
+      return [.../<div class="chart-y"[^>]*>([\s\S]*?)<\/div>/.exec(chart)![1]!.matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map((m) => m[1]);
+    };
+    expect(labels('elev')).toEqual(['50 m', '52.5 m', '55 m', '57.5 m', '60 m']);
+    expect(labels('cadence')).toEqual(['167.5 spm', '170 spm', '172.5 spm', '175 spm', '177.5 spm']);
+    expect(labels('hr')).toEqual(['120 bpm', '130 bpm', '140 bpm', '150 bpm', '160 bpm']);
+    // The words and the table stay in whole figures.
+    expect(seriesCharts(steady).find((c) => c.key === 'elev')!.summary).toContain('Between 50 m and 60 m');
+  });
+
   it('tabulates a series per kilometre or per 5 minutes, ending at the run itself', () => {
     const rows = tableRows([0, 0.5, 1, 1.5, 2, 2.4], [300, 310, 290, null, 280, 270], 'distance', 2.5);
     expect(rows).toEqual([

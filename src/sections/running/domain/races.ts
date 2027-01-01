@@ -56,6 +56,18 @@ export function upcomingRaces(races: readonly UpcomingRace[], focusId: string | 
     .sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId) || a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
+/**
+ * The races the page's words name, by date rather than by their place in the list, where the focus
+ * race leads: `next` is the earliest still to come (or, with none, the first in the list, awaiting its
+ * result), and `first` the earliest of all, which starts the history.
+ */
+export function nextRaces<T extends { race: UpcomingRace; state: RaceState }>(upcoming: readonly T[]): { next?: T; first?: T } {
+  const [first] = [...upcoming].sort((a, b) => a.race.date.localeCompare(b.race.date));
+  if (!first) return {};
+  const [toCome] = upcoming.filter((u) => u.state !== 'awaiting_result').sort((a, b) => a.race.date.localeCompare(b.race.date));
+  return { next: toCome ?? upcoming[0]!, first };
+}
+
 /** "sub-3:25" for 3:25:00, "sub-44:30" for 44:30: whole minutes drop their seconds past an hour. */
 export function targetLabel(targetTime: string): string | undefined {
   const seconds = parseTime(targetTime);
