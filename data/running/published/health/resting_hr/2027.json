@@ -1,1 +1,1 @@
-{"metric":"resting_hr","points":[{"date":"2027-01-01","value":47.0}],"schema_version":1,"unit":"bpm"}
+{"metric":"resting_hr","points":[{"date":"2027-01-01","value":47.0},{"date":"2027-01-02","value":49.0}],"schema_version":1,"unit":"bpm"}
