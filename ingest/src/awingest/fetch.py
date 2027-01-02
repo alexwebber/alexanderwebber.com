@@ -9,6 +9,9 @@ Provider -> raw archive, incrementally by date window:
 - **Change detection**: an activity's parts are fetched only when it is new or its list row
   changed. Its ``fetch.json`` marker (row hash, part names and the adapter's bundle layout) is
   written after all its parts, so a marker means a complete set.
+- **Corrected types**: an activity that isn't a run is skipped, and nothing of it is archived,
+  unless it was archived earlier as a run. Then it is fetched like any changed activity, so the
+  process stage sees its new type and unpublishes it (FR-008, FR-009).
 - **Top-ups**: an unchanged activity archived under an older bundle layout (before the adapter
   added a part, e.g. ``original.fit``) gets only the new parts, then a new marker. Normal runs top
   up what their window lists; for older history, ``--missing-only`` with a re-import window tops
@@ -192,9 +195,14 @@ def fetch_activities(
     layout = provider.bundle_layout
     streak = 0
     for ref in refs:
-        counts.listed += 1
         prefix = activity_prefix(provider.name, ref)
-        marker = None if force else _marker(archive, prefix)
+        marker = None if force and ref.is_run else _marker(archive, prefix)
+        if not ref.is_run:
+            if marker is None:
+                continue  # never a run here
+            if force:
+                marker = None
+        counts.listed += 1
         top_up = marker is not None and marker.get("row_hash") == ref.row_hash
         if top_up and marker_layout(marker) >= layout:
             counts.unchanged += 1

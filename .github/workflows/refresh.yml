@@ -249,6 +249,17 @@ jobs:
             break
           done
           echo "redeploy=$redeploy" >> "$GITHUB_OUTPUT"
+          # How the last completed refresh ended. A backup run that guard skipped fetched nothing and ends
+          # green, so it says nothing about the refresh before it: step over it.
+          last_refresh() {
+            local runs id conclusion fetched
+            runs=$(gh run list --workflow refresh.yml --branch main --status completed --limit 5 --json databaseId,conclusion --jq '.[] | "\(.databaseId) \(.conclusion)"') || return 1
+            while read -r id conclusion; do
+              [ -n "$id" ] || continue
+              fetched=$(gh run view "$id" --json jobs --jq '[.jobs[] | select(.name == "fetch")][0].conclusion // ""' </dev/null) || return 1
+              if [ "$fetched" != skipped ]; then echo "$conclusion"; return 0; fi
+            done <<< "$runs"
+          }
           if [ "$EVENT" = push ]; then reason='owner files changed'
           elif [ "$redeploy" = true ]; then reason="the last refresh's deploy didn't finish"
           elif [ "$FETCH" != success ]; then reason="the fetch step's outcome was $FETCH"
@@ -259,7 +270,7 @@ jobs:
           elif ! idle=$(jq -r '.outcome == "ok" and .activities.fetched == 0 and .activities.topped_up == 0 and .wellness.written == 0' "$summary"); then
             reason="the fetch summary couldn't be read"
           elif [ "$idle" != true ]; then reason='the fetch archived new data or was partial'
-          elif ! last=$(gh run list --workflow refresh.yml --branch main --status completed --limit 1 --json conclusion --jq '.[0].conclusion // ""'); then
+          elif ! last=$(last_refresh); then
             reason="the last refresh couldn't be checked"
           elif [ "$last" != success ]; then reason="the last refresh ended '${last:-unknown}'"
           else reason=''

@@ -94,7 +94,7 @@ class UnsupportedActivity(ValueError):
 
 @dataclass(frozen=True)
 class ActivityRef:
-    """One running activity from a provider's activity list."""
+    """One activity from a provider's activity list."""
 
     provider_id: str = field(repr=False)
     start_local: datetime
@@ -102,6 +102,9 @@ class ActivityRef:
     row_hash: str
     # The list row itself (provider-specific bytes), archived with the activity's other parts.
     row: bytes = field(default=b"", repr=False, compare=False)
+    # False for any other activity type. The fetch stage leaves it alone unless it archived the
+    # activity earlier, as a run: its type has been corrected since, so it must be unpublished.
+    is_run: bool = True
 
 
 @dataclass(frozen=True)
@@ -250,7 +253,8 @@ class ActivityProvider(Protocol):
     bundle_layout: int
 
     def list_activities(self, oldest: date, newest: date) -> Iterable[ActivityRef]:
-        """Running activities only (FR-009) started between ``oldest`` and ``newest``."""
+        """Activities started between ``oldest`` and ``newest``, each marked ``is_run`` or not
+        (FR-009). One the provider gives no type for is left out."""
         ...
 
     def fetch_activity(self, ref: ActivityRef) -> RawBundle:

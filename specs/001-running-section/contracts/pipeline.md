@@ -33,7 +33,8 @@ fully successful point; `process` writes nothing if any validation fails.
   catches up with `main`; 2026-11-01, specs/002-fundraising T108). There is
   no `FETCH_MODE` and no PC fallback.
   **Idle runs skip `publish`** (2026-10-23, Actions minutes; each job bills at least a minute):
-  only when the fetch succeeded with nothing new archived, the last refresh succeeded, it is not an
+  only when the fetch succeeded with nothing new archived, the last refresh succeeded (a backup
+  run that `guard` skipped doesn't count as one), it is not an
   owner-file push or a re-import, it is not the 00:17 UTC daily catch-all (which reprocesses
   after a processor change on a day with no new data), and the last deploy didn't fail. Any doubt
   publishes.
